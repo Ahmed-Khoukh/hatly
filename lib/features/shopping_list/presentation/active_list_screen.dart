@@ -1,8 +1,12 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../app/config/theme.dart';
+import '../../../core/widgets/app_image_view.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/glass_dialog.dart';
+import '../../../core/widgets/glass_image_viewer.dart';
 import '../../../core/widgets/hatly_header_bar.dart';
 import '../../../core/widgets/reassign_dialog.dart';
 import '../../auth/presentation/auth_controller.dart';
@@ -26,6 +30,7 @@ class ActiveListScreen extends ConsumerStatefulWidget {
 class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
   final _quickAddController = TextEditingController();
   String _selectedCategory = 'Supermarket';
+  File? _pendingLiveItemImage;
 
   @override
   void dispose() {
@@ -33,15 +38,120 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
     super.dispose();
   }
 
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(
+        source: source,
+        maxWidth: 800,
+        maxHeight: 800,
+        imageQuality: 75,
+      );
+      if (picked != null) {
+        setState(() {
+          _pendingLiveItemImage = File(picked.path);
+        });
+      }
+    } catch (_) {}
+  }
+
+  void _showImageSourcePicker() {
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppTheme.surfaceContainer,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Attach Item Reference Photo',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Shoppers will see this photo when buying this item',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: primaryColor.withValues(alpha: 0.15),
+                    ),
+                    child: Icon(Icons.camera_alt_rounded, color: primaryColor),
+                  ),
+                  title: const Text('Take Photo (Camera)',
+                      style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickImage(ImageSource.camera);
+                  },
+                ),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: primaryColor.withValues(alpha: 0.15),
+                    ),
+                    child: Icon(Icons.photo_library_rounded, color: primaryColor),
+                  ),
+                  title: const Text('Choose from Gallery',
+                      style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickImage(ImageSource.gallery);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   void _addItem() async {
     final text = _quickAddController.text.trim();
     if (text.isEmpty) return;
 
+    final image = _pendingLiveItemImage;
     _quickAddController.clear();
+    setState(() {
+      _pendingLiveItemImage = null;
+    });
+
     await ref.read(shoppingListControllerProvider.notifier).addItemToList(
           listId: widget.listId,
           name: text,
           category: _selectedCategory,
+          imageFile: image,
         );
 
     if (mounted) {
@@ -436,9 +546,21 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
           // Bottom Bar (Finish Shopping for Shopper OR Live Add Item Bar for Owner)
           bottomSheet: Container(
             padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(
-              color: AppTheme.surfaceContainer,
-              border: Border(top: BorderSide(color: AppTheme.glassBorder)),
+            decoration: BoxDecoration(
+              color: bgGradient.colors.last.withValues(alpha: 0.95),
+              border: Border(
+                top: BorderSide(
+                  color: Colors.white.withValues(alpha: 0.12),
+                  width: 1,
+                ),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.5),
+                  blurRadius: 16,
+                  offset: const Offset(0, -4),
+                ),
+              ],
             ),
             child: isOwner
                 ? Column(
@@ -464,9 +586,64 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                           }).toList(),
                         ),
                       ),
+                      if (_pendingLiveItemImage != null) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: primaryColor.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                                color: primaryColor.withValues(alpha: 0.4)),
+                          ),
+                          child: Row(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(6),
+                                child: Image.file(
+                                  _pendingLiveItemImage!,
+                                  width: 32,
+                                  height: 32,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              const Expanded(
+                                child: Text(
+                                  'Photo attached to item',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppTheme.textPrimary,
+                                  ),
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: () => setState(
+                                    () => _pendingLiveItemImage = null),
+                                child: const Icon(Icons.close_rounded,
+                                    size: 18, color: AppTheme.textSecondary),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 10),
                       Row(
                         children: [
+                          IconButton(
+                            icon: Icon(
+                              _pendingLiveItemImage != null
+                                  ? Icons.camera_alt_rounded
+                                  : Icons.camera_alt_outlined,
+                              color: _pendingLiveItemImage != null
+                                  ? primaryColor
+                                  : AppTheme.textSecondary,
+                            ),
+                            tooltip: 'Attach photo',
+                            onPressed: _showImageSourcePicker,
+                          ),
                           Expanded(
                             child: TextField(
                               controller: _quickAddController,
@@ -699,6 +876,68 @@ class _CategorySection extends ConsumerWidget {
                     ],
                   ),
                 ),
+                if (item.imageUrl != null && item.imageUrl!.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  Semantics(
+                    button: true,
+                    label: 'View photo of ${item.name}',
+                    child: InkWell(
+                      onTap: () => showGlassImageViewerDialog(
+                        context: context,
+                        imageUrl: item.imageUrl!,
+                        itemName: item.name,
+                        category: item.category,
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: primaryColor.withValues(alpha: 0.4),
+                            width: 1,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.3),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(9),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              AppImageView(
+                                imageUrl: item.imageUrl!,
+                                fit: BoxFit.cover,
+                              ),
+                              Positioned(
+                                bottom: 2,
+                                right: 2,
+                                child: Container(
+                                  padding: const EdgeInsets.all(2),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black54,
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: const Icon(
+                                    Icons.zoom_in_rounded,
+                                    color: Colors.white,
+                                    size: 10,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
                 if (isOwner)
                   IconButton(
                     icon: const Icon(Icons.delete_outline_rounded,

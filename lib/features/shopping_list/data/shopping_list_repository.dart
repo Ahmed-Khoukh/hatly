@@ -8,10 +8,14 @@ class ShoppingListRepository {
   ShoppingListRepository({required this.firestore});
 
   /// Create a new shopping list document in Firestore.
+  /// Enforces server-authoritative timestamps to prevent client clock skew ordering bugs.
   Future<void> createList(ShoppingListModel list) async {
     final docRef = firestore.collection('shopping_lists').doc();
     final listWithId = list.copyWith(id: docRef.id);
-    await docRef.set(listWithId.toMap());
+    final data = listWithId.toMap();
+    data['createdAt'] = FieldValue.serverTimestamp();
+    data['updatedAt'] = FieldValue.serverTimestamp();
+    await docRef.set(data);
   }
 
   /// Watch active shopping lists for a specific household in real-time.
@@ -58,7 +62,7 @@ class ShoppingListRepository {
     });
   }
 
-  /// Real-time update of an individual item status (pending / bought / outOfStock) and note.
+  /// Real-time update of an individual item status (pending / bought / outOfStock) and note using atomic transaction.
   Future<void> updateItemStatus({
     required String listId,
     required String itemId,
@@ -66,62 +70,65 @@ class ShoppingListRepository {
     String? note,
   }) async {
     final docRef = firestore.collection('shopping_lists').doc(listId);
-    final snapshot = await docRef.get();
+    await firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(docRef);
+      if (!snapshot.exists || snapshot.data() == null) return;
 
-    if (!snapshot.exists || snapshot.data() == null) return;
+      final list = ShoppingListModel.fromMap(snapshot.data()!, snapshot.id);
+      final updatedItems = list.items.map((item) {
+        if (item.id == itemId) {
+          return item.copyWith(
+            status: status,
+            note: note ?? item.note,
+          );
+        }
+        return item;
+      }).toList();
 
-    final list = ShoppingListModel.fromMap(snapshot.data()!, snapshot.id);
-    final updatedItems = list.items.map((item) {
-      if (item.id == itemId) {
-        return item.copyWith(
-          status: status,
-          note: note ?? item.note,
-        );
-      }
-      return item;
-    }).toList();
-
-    await docRef.update({
-      'items': updatedItems.map((i) => i.toMap()).toList(),
-      'updatedAt': FieldValue.serverTimestamp(),
+      transaction.update(docRef, {
+        'items': updatedItems.map((i) => i.toMap()).toList(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
     });
   }
 
-  /// Add a new item to an active shopping list in real-time.
+  /// Add a new item to an active shopping list atomically using transaction.
   Future<void> addItemToList({
     required String listId,
     required ShoppingItemModel item,
   }) async {
     final docRef = firestore.collection('shopping_lists').doc(listId);
-    final snapshot = await docRef.get();
+    await firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(docRef);
+      if (!snapshot.exists || snapshot.data() == null) return;
 
-    if (!snapshot.exists || snapshot.data() == null) return;
+      final list = ShoppingListModel.fromMap(snapshot.data()!, snapshot.id);
+      final updatedItems = List<ShoppingItemModel>.from(list.items)..add(item);
 
-    final list = ShoppingListModel.fromMap(snapshot.data()!, snapshot.id);
-    final updatedItems = List<ShoppingItemModel>.from(list.items)..add(item);
-
-    await docRef.update({
-      'items': updatedItems.map((i) => i.toMap()).toList(),
-      'updatedAt': FieldValue.serverTimestamp(),
+      transaction.update(docRef, {
+        'items': updatedItems.map((i) => i.toMap()).toList(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
     });
   }
 
-  /// Remove an item from an active shopping list in real-time.
+  /// Remove an item from an active shopping list atomically using transaction.
   Future<void> removeItemFromList({
     required String listId,
     required String itemId,
   }) async {
     final docRef = firestore.collection('shopping_lists').doc(listId);
-    final snapshot = await docRef.get();
+    await firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(docRef);
+      if (!snapshot.exists || snapshot.data() == null) return;
 
-    if (!snapshot.exists || snapshot.data() == null) return;
+      final list = ShoppingListModel.fromMap(snapshot.data()!, snapshot.id);
+      final updatedItems = list.items.where((i) => i.id != itemId).toList();
 
-    final list = ShoppingListModel.fromMap(snapshot.data()!, snapshot.id);
-    final updatedItems = list.items.where((i) => i.id != itemId).toList();
-
-    await docRef.update({
-      'items': updatedItems.map((i) => i.toMap()).toList(),
-      'updatedAt': FieldValue.serverTimestamp(),
+      transaction.update(docRef, {
+        'items': updatedItems.map((i) => i.toMap()).toList(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
     });
   }
 

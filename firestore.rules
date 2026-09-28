@@ -17,12 +17,16 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
-    // 1. Users collection: Users can read profiles; only document owners can update profile info
+    // 1. Users collection: Users can read profiles; only document owners or verified household admins can update profile info
     match /users/{userId} {
       allow read: if isAuthenticated();
       allow create: if isOwner(userId);
       allow update: if isOwner(userId) || (
-        isAuthenticated() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['householdId', 'fcmToken'])
+        isAuthenticated() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['householdId']) && (
+          (request.resource.data.householdId != null && get(/databases/$(database)/documents/households/$(request.resource.data.householdId)).data.adminId == request.auth.uid) ||
+          (resource.data.householdId != null && get(/databases/$(database)/documents/households/$(resource.data.householdId)).data.adminId == request.auth.uid)
+        )
       );
     }
     

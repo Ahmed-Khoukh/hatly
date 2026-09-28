@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/config/theme.dart';
+import '../../../core/widgets/app_image_view.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/glass_dialog.dart';
+import '../../../core/widgets/glass_image_viewer.dart';
 import '../../../core/widgets/hatly_header_bar.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../household/domain/category_model.dart';
@@ -131,6 +133,30 @@ class HistoryScreen extends ConsumerWidget {
                               ],
                             ),
                           ),
+                          if (item.imageUrl != null &&
+                              item.imageUrl!.isNotEmpty) ...[
+                            const SizedBox(width: 8),
+                            Semantics(
+                              button: true,
+                              label: 'View photo of ${item.name}',
+                              child: InkWell(
+                                onTap: () => showGlassImageViewerDialog(
+                                  context: context,
+                                  imageUrl: item.imageUrl!,
+                                  itemName: item.name,
+                                  category: item.category,
+                                ),
+                                borderRadius: BorderRadius.circular(8),
+                                child: AppImageView(
+                                  imageUrl: item.imageUrl!,
+                                  width: 34,
+                                  height: 34,
+                                  fit: BoxFit.cover,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                            ),
+                          ],
                           const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(

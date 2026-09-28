@@ -1,0 +1,207 @@
+import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:hatly/app/config/theme.dart';
+import 'app_image_view.dart';
+
+/// Opens a full-screen interactive Glass Image Viewer dialog with pinch-to-zoom and pan.
+Future<void> showGlassImageViewerDialog({
+  required BuildContext context,
+  required String imageUrl,
+  required String itemName,
+  String? category,
+}) {
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierColor: Colors.black87,
+    builder: (dialogContext) {
+      return _GlassImageViewerContent(
+        imageUrl: imageUrl,
+        itemName: itemName,
+        category: category,
+      );
+    },
+  );
+}
+
+class _GlassImageViewerContent extends StatefulWidget {
+  final String imageUrl;
+  final String itemName;
+  final String? category;
+
+  const _GlassImageViewerContent({
+    required this.imageUrl,
+    required this.itemName,
+    this.category,
+  });
+
+  @override
+  State<_GlassImageViewerContent> createState() => _GlassImageViewerContentState();
+}
+
+class _GlassImageViewerContentState extends State<_GlassImageViewerContent> {
+  final TransformationController _transformationController = TransformationController();
+
+  @override
+  void dispose() {
+    _transformationController.dispose();
+    super.dispose();
+  }
+
+  void _resetZoom() {
+    _transformationController.value = Matrix4.identity();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    return BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+      child: Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color(0x33101E33),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: const Color(0x33FFFFFF), width: 1.2),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.6),
+                blurRadius: 30,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Top Header Bar
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  decoration: const BoxDecoration(
+                    color: Color(0x1AFFFFFF),
+                    border: Border(
+                      bottom: BorderSide(color: Color(0x1AFFFFFF), width: 1),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: primaryColor.withValues(alpha: 0.15),
+                        ),
+                        child: Icon(
+                          Icons.image_rounded,
+                          color: primaryColor,
+                          size: 18,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              widget.itemName,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                              style: GoogleFonts.sora(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                color: AppTheme.textPrimary,
+                              ),
+                            ),
+                            if (widget.category != null)
+                              Text(
+                                widget.category!,
+                                style: GoogleFonts.sora(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                  color: primaryColor,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: _resetZoom,
+                        tooltip: 'Reset Zoom',
+                        icon: const Icon(
+                          Icons.restart_alt_rounded,
+                          color: AppTheme.textSecondary,
+                          size: 20,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        tooltip: 'Close',
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: AppTheme.textPrimary,
+                          size: 22,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Interactive Zoom & Pan Image Area
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.of(context).size.height * 0.62,
+                    minHeight: 220,
+                  ),
+                  child: InteractiveViewer(
+                    transformationController: _transformationController,
+                    minScale: 1.0,
+                    maxScale: 4.0,
+                    child: Center(
+                      child: AppImageView(
+                        imageUrl: widget.imageUrl,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Bottom Hint
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  color: const Color(0x0DFFFFFF),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.pinch_rounded,
+                        size: 14,
+                        color: AppTheme.textSecondary,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Pinch to zoom in / Double tap to pan',
+                        style: GoogleFonts.sora(
+                          fontSize: 11,
+                          color: AppTheme.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

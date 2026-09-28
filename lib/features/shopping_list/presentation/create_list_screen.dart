@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../app/config/theme.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/hatly_header_bar.dart';
@@ -22,12 +24,15 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
   final _titleController = TextEditingController();
   final _itemInputController = TextEditingController();
   final _whatsappTextController = TextEditingController();
+  final ImagePicker _imagePicker = ImagePicker();
 
   String _selectedAssignedTo = 'All';
   String _selectedAssignedToName = 'All Family';
   String _selectedCategory = 'Supermarket';
 
   final List<ShoppingItemModel> _items = [];
+  final Map<String, File> _itemImageFiles = {};
+  File? _pendingItemImage;
 
   @override
   void dispose() {
@@ -37,18 +42,123 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
     super.dispose();
   }
 
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final picked = await _imagePicker.pickImage(
+        source: source,
+        maxWidth: 800,
+        maxHeight: 800,
+        imageQuality: 75,
+      );
+      if (picked != null) {
+        setState(() {
+          _pendingItemImage = File(picked.path);
+        });
+      }
+    } catch (_) {}
+  }
+
+  void _showImageSourcePicker() {
+    final primaryColor = Theme.of(context).colorScheme.primary;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppTheme.surfaceContainer,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Attach Item Reference Photo',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Shoppers will see this photo when buying this item',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: primaryColor.withValues(alpha: 0.15),
+                    ),
+                    child: Icon(Icons.camera_alt_rounded, color: primaryColor),
+                  ),
+                  title: const Text('Take Photo (Camera)',
+                      style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickImage(ImageSource.camera);
+                  },
+                ),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: primaryColor.withValues(alpha: 0.15),
+                    ),
+                    child: Icon(Icons.photo_library_rounded, color: primaryColor),
+                  ),
+                  title: const Text('Choose from Gallery',
+                      style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickImage(ImageSource.gallery);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   void _addItem() {
     final text = _itemInputController.text.trim();
     if (text.isEmpty) return;
 
+    final itemId = '${DateTime.now().millisecondsSinceEpoch}_${_items.length}';
+    final imageFile = _pendingItemImage;
+
     setState(() {
       _items.add(
         ShoppingItemModel(
-          id: '${DateTime.now().millisecondsSinceEpoch}_${_items.length}',
+          id: itemId,
           name: text,
           category: _selectedCategory,
         ),
       );
+      if (imageFile != null) {
+        _itemImageFiles[itemId] = imageFile;
+        _pendingItemImage = null;
+      }
       _itemInputController.clear();
     });
   }
@@ -135,6 +245,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
           assignedTo: _selectedAssignedTo,
           assignedToName: _selectedAssignedToName,
           items: List.from(_items),
+          itemImageFiles: _itemImageFiles,
         );
 
     final resultState = ref.read(shoppingListControllerProvider);
@@ -161,6 +272,8 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
         _titleController.clear();
         setState(() {
           _items.clear();
+          _itemImageFiles.clear();
+          _pendingItemImage = null;
         });
       }
     }
@@ -354,9 +467,22 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                       controller: _itemInputController,
                                       style: const TextStyle(
                                           color: AppTheme.textPrimary),
-                                      decoration: const InputDecoration(
+                                      decoration: InputDecoration(
                                         hintText:
                                             'Type item (e.g. 2kg Tomatoes)',
+                                        suffixIcon: IconButton(
+                                          tooltip: 'Attach reference photo',
+                                          icon: Icon(
+                                            _pendingItemImage != null
+                                                ? Icons.add_photo_alternate_rounded
+                                                : Icons.camera_alt_outlined,
+                                            color: _pendingItemImage != null
+                                                ? primaryColor
+                                                : AppTheme.textSecondary,
+                                            size: 22,
+                                          ),
+                                          onPressed: _showImageSourcePicker,
+                                        ),
                                       ),
                                       onFieldSubmitted: (_) => _addItem(),
                                     ),
@@ -383,6 +509,58 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                   ),
                                 ],
                               ),
+
+                              // Pending Photo Attachment Preview Chip
+                              if (_pendingItemImage != null) ...[
+                                const SizedBox(height: 10),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    color: primaryColor.withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: primaryColor.withValues(alpha: 0.35),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: Image.file(
+                                          _pendingItemImage!,
+                                          width: 34,
+                                          height: 34,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      const Text(
+                                        'Photo attached',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppTheme.textPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.close_rounded,
+                                          size: 16,
+                                          color: AppTheme.errorRed,
+                                        ),
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(),
+                                        tooltip: 'Remove photo',
+                                        onPressed: () => setState(
+                                            () => _pendingItemImage = null),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                               const SizedBox(height: 14),
 
                               // Parse Bulk Text / WhatsApp Button
@@ -454,6 +632,9 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                 const SizedBox(height: 10),
                             itemBuilder: (context, index) {
                               final item = _items[index];
+                              final hasLocalImage = _itemImageFiles.containsKey(item.id);
+                              final localFile = _itemImageFiles[item.id];
+
                               final match = categories.firstWhere(
                                 (c) => c.name == item.category,
                                 orElse: () => CategoryModel(
@@ -470,18 +651,29 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                 padding: const EdgeInsets.all(12),
                                 child: Row(
                                   children: [
-                                    Container(
-                                      width: 44,
-                                      height: 44,
-                                      decoration: BoxDecoration(
-                                        color: catColor.withValues(alpha: 0.15),
+                                    if (hasLocalImage && localFile != null)
+                                      ClipRRect(
                                         borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(
-                                            color: catColor.withValues(alpha: 0.3)),
+                                        child: Image.file(
+                                          localFile,
+                                          width: 44,
+                                          height: 44,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      )
+                                    else
+                                      Container(
+                                        width: 44,
+                                        height: 44,
+                                        decoration: BoxDecoration(
+                                          color: catColor.withValues(alpha: 0.15),
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(
+                                              color: catColor.withValues(alpha: 0.3)),
+                                        ),
+                                        child: Icon(match.iconData,
+                                            color: catColor, size: 22),
                                       ),
-                                      child: Icon(match.iconData,
-                                          color: catColor, size: 22),
-                                    ),
                                     const SizedBox(width: 14),
                                     Expanded(
                                       child: Column(
@@ -497,25 +689,61 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                             ),
                                           ),
                                           const SizedBox(height: 4),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 10, vertical: 3),
-                                            decoration: BoxDecoration(
-                                              color: catColor.withValues(alpha: 0.15),
-                                              borderRadius:
-                                                  BorderRadius.circular(50),
-                                              border: Border.all(
-                                                  color: catColor.withValues(
-                                                      alpha: 0.3)),
-                                            ),
-                                            child: Text(
-                                              item.category,
-                                              style: TextStyle(
-                                                color: catColor,
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.bold,
+                                          Row(
+                                            children: [
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(
+                                                    horizontal: 10, vertical: 3),
+                                                decoration: BoxDecoration(
+                                                  color: catColor.withValues(alpha: 0.15),
+                                                  borderRadius:
+                                                      BorderRadius.circular(50),
+                                                  border: Border.all(
+                                                      color: catColor.withValues(
+                                                          alpha: 0.3)),
+                                                ),
+                                                child: Text(
+                                                  item.category,
+                                                  style: TextStyle(
+                                                    color: catColor,
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
                                               ),
-                                            ),
+                                              if (hasLocalImage) ...[
+                                                const SizedBox(width: 6),
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(
+                                                      horizontal: 8, vertical: 3),
+                                                  decoration: BoxDecoration(
+                                                    color: primaryColor.withValues(alpha: 0.15),
+                                                    borderRadius:
+                                                        BorderRadius.circular(50),
+                                                    border: Border.all(
+                                                        color: primaryColor.withValues(
+                                                            alpha: 0.3)),
+                                                  ),
+                                                  child: Row(
+                                                    mainAxisSize: MainAxisSize.min,
+                                                    children: [
+                                                      Icon(Icons.photo_rounded,
+                                                          size: 11,
+                                                          color: primaryColor),
+                                                      const SizedBox(width: 3),
+                                                      Text(
+                                                        'Photo',
+                                                        style: TextStyle(
+                                                          color: primaryColor,
+                                                          fontSize: 10,
+                                                          fontWeight: FontWeight.bold,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            ],
                                           ),
                                         ],
                                       ),
@@ -528,6 +756,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                           size: 20),
                                       onPressed: () {
                                         setState(() {
+                                          _itemImageFiles.remove(_items[index].id);
                                           _items.removeAt(index);
                                         });
                                       },

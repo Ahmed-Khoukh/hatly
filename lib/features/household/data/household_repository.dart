@@ -41,13 +41,17 @@ class HouseholdRepository {
       customCategories: CategoryModel.defaultCategories,
     );
 
+    final batch = firestore.batch();
+
     // Write household document
-    await docRef.set(household.toMap());
+    batch.set(docRef, household.toMap());
 
     // Merge householdId into user's profile document
-    await firestore.collection('users').doc(adminUid).set({
+    batch.set(firestore.collection('users').doc(adminUid), {
       'householdId': docRef.id,
     }, SetOptions(merge: true));
+
+    await batch.commit();
 
     return household;
   }
@@ -80,47 +84,59 @@ class HouseholdRepository {
       throw Exception('Your join request has already been sent! Waiting for family owner approval.');
     }
 
+    final batch = firestore.batch();
+
     // Add user UID to pending list on household document
-    await householdDoc.reference.update({
+    batch.update(householdDoc.reference, {
       'pendingUserIds': FieldValue.arrayUnion([userUid]),
     });
 
     // Link householdId to joining user profile document for real-time tracking
-    await firestore.collection('users').doc(userUid).set({
+    batch.set(firestore.collection('users').doc(userUid), {
       'householdId': householdDoc.id,
     }, SetOptions(merge: true));
+
+    await batch.commit();
 
     return householdDoc.id;
   }
 
-  /// Admin approves a pending user join request.
+  /// Admin approves a pending user join request atomically using WriteBatch.
   Future<void> approveJoinRequest({
     required String householdId,
     required String userUid,
   }) async {
-    await firestore.collection('households').doc(householdId).update({
+    final batch = firestore.batch();
+
+    batch.update(firestore.collection('households').doc(householdId), {
       'pendingUserIds': FieldValue.arrayRemove([userUid]),
       'memberIds': FieldValue.arrayUnion([userUid]),
     });
 
-    await firestore.collection('users').doc(userUid).set({
+    batch.set(firestore.collection('users').doc(userUid), {
       'householdId': householdId,
     }, SetOptions(merge: true));
+
+    await batch.commit();
   }
 
-  /// Admin rejects a pending user join request.
+  /// Admin rejects a pending user join request atomically using WriteBatch.
   Future<void> rejectJoinRequest({
     required String householdId,
     required String userUid,
   }) async {
-    await firestore.collection('households').doc(householdId).update({
+    final batch = firestore.batch();
+
+    batch.update(firestore.collection('households').doc(householdId), {
       'pendingUserIds': FieldValue.arrayRemove([userUid]),
     });
 
     // Unlink householdId from user profile doc
-    await firestore.collection('users').doc(userUid).update({
+    batch.update(firestore.collection('users').doc(userUid), {
       'householdId': FieldValue.delete(),
     });
+
+    await batch.commit();
   }
 
   /// Stream of HouseholdModel updates in real-time.
@@ -139,11 +155,15 @@ class HouseholdRepository {
 
   /// Stream of member user models (approved or pending) in a household.
   Stream<List<UserModel>> watchHouseholdMembers(List<String> memberIds) {
-    if (memberIds.isEmpty) return Stream.value([]);
+    final validIds = memberIds.where((id) => id.trim().isNotEmpty).toList();
+    if (validIds.isEmpty) return Stream.value([]);
+
+    // Slices for whereIn to prevent Firestore clause limits
+    final queryIds = validIds.take(30).toList();
 
     return firestore
         .collection('users')
-        .where(FieldPath.documentId, whereIn: memberIds)
+        .where(FieldPath.documentId, whereIn: queryIds)
         .snapshots()
         .map((snapshot) {
       return snapshot.docs

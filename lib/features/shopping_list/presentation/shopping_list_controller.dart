@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/firebase_providers.dart';
+import '../../../core/services/image_service.dart';
 import '../../../core/services/notification_service.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../household/presentation/household_controller.dart';
@@ -60,17 +62,34 @@ class ShoppingListController extends StateNotifier<AsyncValue<void>> {
     required this.ref,
   }) : super(const AsyncValue.data(null));
 
-  /// Create a new shopping list
+  /// Create a new shopping list with optional attached item images
   Future<void> createList({
     required String title,
     required String assignedTo,
     required String assignedToName,
     required List<ShoppingItemModel> items,
+    Map<String, File>? itemImageFiles,
   }) async {
     final user = ref.read(authStateProvider).value;
     final household = ref.read(currentHouseholdProvider).value;
 
     if (user == null || household == null) return;
+
+    state = const AsyncValue.loading();
+
+    final updatedItems = <ShoppingItemModel>[];
+
+    // Encode any local item reference photos to Base64 for Firestore storage
+    for (final item in items) {
+      if (itemImageFiles != null && itemImageFiles.containsKey(item.id)) {
+        final file = itemImageFiles[item.id]!;
+        final dataUrl =
+            await ref.read(imageServiceProvider).processAndEncodeImage(file);
+        updatedItems.add(item.copyWith(imageUrl: dataUrl ?? item.imageUrl));
+      } else {
+        updatedItems.add(item);
+      }
+    }
 
     final newList = ShoppingListModel(
       id: '',
@@ -82,10 +101,9 @@ class ShoppingListController extends StateNotifier<AsyncValue<void>> {
       status: 'active',
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
-      items: items,
+      items: updatedItems,
     );
 
-    state = const AsyncValue.loading();
     final result =
         await AsyncValue.guard(() => repository.createList(newList));
     state = result;
@@ -119,16 +137,26 @@ class ShoppingListController extends StateNotifier<AsyncValue<void>> {
     );
   }
 
-  /// Add a new item to an active list in real-time
+  /// Add a new item to an active list in real-time with optional photo attachment
   Future<void> addItemToList({
     required String listId,
     required String name,
     required String category,
+    File? imageFile,
   }) async {
+    final itemId = '${DateTime.now().millisecondsSinceEpoch}';
+    String? imageUrl;
+
+    if (imageFile != null) {
+      imageUrl =
+          await ref.read(imageServiceProvider).processAndEncodeImage(imageFile);
+    }
+
     final newItem = ShoppingItemModel(
-      id: '${DateTime.now().millisecondsSinceEpoch}',
+      id: itemId,
       name: name.trim(),
       category: category,
+      imageUrl: imageUrl,
     );
 
     state = const AsyncValue.loading();

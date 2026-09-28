@@ -1,11 +1,19 @@
 # Project Snapshot — Hatly (`snapshot.md`)
-*Last Updated: 2026-08-28*
+*Last Updated: 2026-09-08*
 
 ---
 
 ## 🟢 Status & Quality Metrics
 - **Static Analysis:** `flutter analyze` ➔ **0 errors, 0 warnings**
-- **Unit Tests:** `flutter test` ➔ **23/23 passed** across 7 test suites (`theme_preset_test`, `category_model_test`, `notification_payload_test`, `household_model_test`, `shopping_list_model_test`, `user_model_test`, `whatsapp_parser_test`).
+- **Unit Tests:** `flutter test` ➔ **26/26 passed** across 8 test suites (`theme_preset_test`, `category_model_test`, `notification_payload_test`, `household_model_test`, `shopping_list_model_test`, `user_model_test`, `whatsapp_parser_test`, `image_service_test`).
+- **Hardened Security Rules (Deployed):** User document updates restricted strictly to document owner (`isOwner`) or verified household admins (`get(households/id).data.adminId == auth.uid`), eliminating privilege escalation vulnerabilities.
+- **Pure Reactive Streams:** `userProfileProvider` is 100% read-only; self-healing initialization is cleanly centralized inside `AuthRepository.ensureUserProfile` and called deterministically on auth lifecycle events.
+- **Firestore 1MB Document Protection:** `ImageService.maxImageByteSize = 250KB` guard rejects oversized payloads, guaranteeing shopping list documents never exceed Firestore document limits.
+- **Server-Authoritative Ordering:** `ShoppingListRepository.createList` sets `createdAt` and `updatedAt` with `FieldValue.serverTimestamp()`, eliminating client clock skew order corruption.
+- **Firestore Concurrency & Transaction Safety:** Real-time shopping list mutations (`updateItemStatus`, `addItemToList`, `removeItemFromList`) use atomic `firestore.runTransaction` preventing collaborative overwrite race conditions; household member additions and approvals use atomic `WriteBatch` (`batch.commit()`); token resolution uses parallel `Future.wait` queries; `watchHouseholdMembers` contains empty `whereIn` and 30-item slice guards.
+- **100% Free Firestore Image Architecture (Zero Paid Storage Required):** Client-side image compression and Base64 Data URL encoding (`image_service.dart`) stored directly in Firestore shopping item documents, with universal rendering via `AppImageView`, instant offline access, and zero Blaze/credit-card dependency.
+- **Item Photo Attachments & Glass Zoom Lightbox:** Camera & Gallery photo attachments on item creation (`create_list_screen.dart`), live quick-add photo attachments in `ActiveListScreen`, rounded 40×40dp thumbnail badges on list cards, and full-screen interactive Glass Image Zoom Viewer (`showGlassImageViewerDialog`) supporting pinch-to-zoom and pan across `ActiveListScreen` and `HistoryScreen`.
+- **Theme-Adaptive Live Quick-Add Dock:** Bottom sheet in `ActiveListScreen` dynamically adapts to active theme background gradient (`bgGradient.colors.last`) with glass border and drop shadow, eliminating mismatched hardcoded container colors.
 - **Luminous Halo Navigation Dock:** True Floating HUD Overlay (`Stack` architecture) with 100% transparent side/bottom gaps and continuous pass-through scrolling (lists scroll completely underneath and past the dock), real-time backdrop blur (`sigma: 25`), dynamic theme surface tint (`theme.backgroundGradient.colors.last`), floating capsule geometry (`borderRadius: 32`), and borderless active tab luminous halo glow (radial ambient light behind icon with icon/text drop shadows).
 - **Dynamic Category Icons & Interactive Assignment Chips:** Dashboard active shopping list cards dynamically resolve first-item category store icons/colors, feature merged interactive assignment pills (`[ 👤 Name ▾ ]`) with direct tap-to-reassign modal triggers, and enhanced 0% progress track border affordances.
 - **100% Theme-Adaptive & Floating SnackBars:** Global floating SnackBar system (`SnackBarBehavior.floating`, `insetPadding: bottom 90`) elevated cleanly above the floating navigation dock with dynamic theme accent adaptation (`primary`, `onPrimary`, `surfaceContainer`, `elevation: 8`).
@@ -18,6 +26,8 @@
 - **Accessibility (a11y):** WCAG AA Compliant — 48x48dp touch targets, 4.8:1 input hint contrast, `Semantics` screen reader labels on tabs/checkboxes/pills, full icon tooltips.
 - **Live Security Rules:** Deployed to Firebase project `hatly-app-2026` via Firebase MCP.
 - **Firebase Infrastructure:** Spark Free Tier (Direct FCM HTTP v1 OAuth 2.0 via `googleapis_auth` + `.env`, no Cloud Functions).
+- **Future Work & Roadmap:** Comprehensive specifications documented in [`FUTURE_WORK.md`](file:///c:/Users/ahmed/Desktop/flutter/hatly/FUTURE_WORK.md) covering Firestore Notification TTL policies, client query limits, offline persistence, family spending analytics, and voice list creation.
+- **Image Strategy & Optimization Guide:** Documented in [`IMAGE_OPTIMIZATION_GUIDE.md`](file:///c:/Users/ahmed/Desktop/flutter/hatly/IMAGE_OPTIMIZATION_GUIDE.md) covering client Base64 tuning, Firestore subcollections, Cloudflare R2, and Cloudinary free tier architectures.
 
 ---
 

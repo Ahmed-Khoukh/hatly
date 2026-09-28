@@ -40,5 +40,34 @@ void main() {
       expect(toMap['title'], equals('مشتريات كارفور'));
       expect((toMap['items'] as List).length, equals(2));
     });
+
+    test('ShoppingItemModel serialization with imageUrl and copyWith', () {
+      const itemWithPhoto = ShoppingItemModel(
+        id: 'ITEM_3',
+        name: 'جبنة فيتا',
+        category: 'Supermarket',
+        status: 'pending',
+        note: 'العلبة الزرقاء',
+        imageUrl: 'https://firebasestorage.googleapis.com/test_feta.jpg',
+      );
+
+      final map = itemWithPhoto.toMap();
+      expect(map['id'], equals('ITEM_3'));
+      expect(map['name'], equals('جبنة فيتا'));
+      expect(map['note'], equals('العلبة الزرقاء'));
+      expect(map['imageUrl'], equals('https://firebasestorage.googleapis.com/test_feta.jpg'));
+
+      final parsed = ShoppingItemModel.fromMap(map);
+      expect(parsed.id, equals('ITEM_3'));
+      expect(parsed.name, equals('جبنة فيتا'));
+      expect(parsed.imageUrl, equals('https://firebasestorage.googleapis.com/test_feta.jpg'));
+
+      final updated = parsed.copyWith(
+        status: 'bought',
+        imageUrl: 'https://firebasestorage.googleapis.com/updated_feta.jpg',
+      );
+      expect(updated.status, equals('bought'));
+      expect(updated.imageUrl, equals('https://firebasestorage.googleapis.com/updated_feta.jpg'));
+    });
   });
 }

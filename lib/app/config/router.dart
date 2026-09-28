@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,24 +70,11 @@ class _AppSplashScreenState extends ConsumerState<AppSplashScreen>
 
     bool isApprovedMember = false;
     try {
+      await ref.read(authRepositoryProvider).ensureUserProfile(authUser);
+
       final firestore = ref.read(firebaseFirestoreProvider);
       final userDoc = await firestore.collection('users').doc(authUser.uid).get();
-
-      String? householdId = userDoc.data()?['householdId'] as String?;
-
-      if (householdId == null || householdId.isEmpty) {
-        final hQuery = await firestore
-            .collection('households')
-            .where('memberIds', arrayContains: authUser.uid)
-            .limit(1)
-            .get();
-        if (hQuery.docs.isNotEmpty) {
-          householdId = hQuery.docs.first.id;
-          await firestore.collection('users').doc(authUser.uid).set({
-            'householdId': householdId,
-          }, SetOptions(merge: true));
-        }
-      }
+      final householdId = userDoc.data()?['householdId'] as String?;
 
       if (householdId != null && householdId.isNotEmpty) {
         final hDoc = await firestore.collection('households').doc(householdId).get();

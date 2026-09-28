@@ -4,6 +4,7 @@ class ShoppingItemModel {
   final String category; // 'Supermarket', 'Pharmacy', 'Bakery', 'Butcher', 'Other'
   final String status; // 'pending', 'bought', 'outOfStock'
   final String? note;
+  final String? imageUrl;
 
   const ShoppingItemModel({
     required this.id,
@@ -11,6 +12,7 @@ class ShoppingItemModel {
     this.category = 'Supermarket',
     this.status = 'pending',
     this.note,
+    this.imageUrl,
   });
 
   factory ShoppingItemModel.fromMap(Map<String, dynamic> map) {
@@ -20,6 +22,7 @@ class ShoppingItemModel {
       category: map['category'] as String? ?? 'Supermarket',
       status: map['status'] as String? ?? 'pending',
       note: map['note'] as String?,
+      imageUrl: map['imageUrl'] as String?,
     );
   }
 
@@ -29,7 +32,8 @@ class ShoppingItemModel {
       'name': name,
       'category': category,
       'status': status,
-      'note': note,
+      if (note != null) 'note': note,
+      if (imageUrl != null) 'imageUrl': imageUrl,
     };
   }
 
@@ -39,6 +43,7 @@ class ShoppingItemModel {
     String? category,
     String? status,
     String? note,
+    String? imageUrl,
   }) {
     return ShoppingItemModel(
       id: id ?? this.id,
@@ -46,6 +51,7 @@ class ShoppingItemModel {
       category: category ?? this.category,
       status: status ?? this.status,
       note: note ?? this.note,
+      imageUrl: imageUrl ?? this.imageUrl,
     );
   }
 }

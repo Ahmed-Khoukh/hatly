@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import '../domain/user_model.dart';
 
 class AuthRepository {
@@ -38,28 +39,64 @@ class AuthRepository {
     );
 
     if (credential.user != null) {
-      final uid = credential.user!.uid;
-      final docRef = firestore.collection('users').doc(uid);
-      final doc = await docRef.get();
-
-      if (!doc.exists ||
-          doc.data()?['name'] == null ||
-          doc.data()?['email'] == null) {
-        final fallbackName = credential.user!.displayName != null &&
-                credential.user!.displayName!.isNotEmpty
-            ? credential.user!.displayName!
-            : email.trim().split('@')[0];
-
-        await docRef.set({
-          'uid': uid,
-          'name': fallbackName,
-          'email': email.trim(),
-          'updatedAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
-      }
+      await ensureUserProfile(credential.user!);
     }
 
     return credential;
+  }
+
+  /// Ensures Firestore user document exists and links to their household if unlinked.
+  Future<void> ensureUserProfile(User user) async {
+    try {
+      final docRef = firestore.collection('users').doc(user.uid);
+      final doc = await docRef.get();
+
+      final fallbackName = (user.displayName != null && user.displayName!.isNotEmpty)
+          ? user.displayName!
+          : (user.email != null && user.email!.isNotEmpty
+              ? user.email!.split('@')[0]
+              : 'Family Member');
+      final fallbackEmail = user.email ?? '';
+
+      if (!doc.exists || doc.data() == null) {
+        await docRef.set({
+          'uid': user.uid,
+          'name': fallbackName,
+          'email': fallbackEmail,
+          'createdAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      } else {
+        final data = doc.data()!;
+        final updates = <String, dynamic>{};
+        if (data['name'] == null) updates['name'] = fallbackName;
+        if (data['email'] == null) updates['email'] = fallbackEmail;
+        if (updates.isNotEmpty) {
+          updates['updatedAt'] = FieldValue.serverTimestamp();
+          await docRef.set(updates, SetOptions(merge: true));
+        }
+      }
+
+      // Check if user has no householdId, but belongs to a household in Firestore
+      final freshDoc = await docRef.get();
+      final currentHouseholdId = freshDoc.data()?['householdId'] as String?;
+      if (currentHouseholdId == null || currentHouseholdId.isEmpty) {
+        final query = await firestore
+            .collection('households')
+            .where('memberIds', arrayContains: user.uid)
+            .limit(1)
+            .get();
+
+        if (query.docs.isNotEmpty) {
+          await docRef.set({
+            'householdId': query.docs.first.id,
+            'updatedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+        }
+      }
+    } catch (e) {
+      debugPrint('AuthRepository: ensureUserProfile error: $e');
+    }
   }
 
   /// Sign up with email, password, and display name.
@@ -82,7 +119,9 @@ class AuthRepository {
       // 1. Update Firebase Auth display name
       try {
         await credential.user!.updateDisplayName(cleanName);
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('AuthRepository: updateDisplayName warning: $e');
+      }
 
       // 2. Save complete user profile in Firestore users collection
       try {
@@ -144,7 +183,9 @@ class AuthRepository {
         await firestore.collection('users').doc(uid).update({
           'fcmToken': FieldValue.delete(),
         });
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('AuthRepository: clear fcmToken on signout warning: $e');
+      }
     }
     await auth.signOut();
   }

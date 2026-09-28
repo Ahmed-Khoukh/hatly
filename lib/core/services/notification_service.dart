@@ -245,31 +245,34 @@ class NotificationService {
 
       debugPrint('🔔 Resolved target UIDs: $targetUids');
 
-      // Fetch fcmTokens for all target UIDs
-      for (final uid in targetUids) {
-        try {
-          final uDoc = await firestore.collection('users').doc(uid).get();
-          if (uDoc.exists && uDoc.data() != null) {
-            final token = uDoc.data()!['fcmToken'] as String?;
-            if (token != null && token.isNotEmpty) {
-              targetTokens.add(token);
-            }
-          } else {
-            // Fallback query users collection by name
-            final query = await firestore
-                .collection('users')
-                .where('name', isEqualTo: uid)
-                .limit(1)
-                .get();
-            if (query.docs.isNotEmpty) {
-              final token = query.docs.first.data()['fcmToken'] as String?;
-              if (token != null && token.isNotEmpty) {
-                targetTokens.add(token);
+      // Fetch fcmTokens for all target UIDs in parallel (eliminating N+1 serial query latency)
+      final userSnapshots = await Future.wait(
+        targetUids.map((uid) async {
+          try {
+            final uDoc = await firestore.collection('users').doc(uid).get();
+            if (uDoc.exists && uDoc.data() != null) {
+              return uDoc.data()!['fcmToken'] as String?;
+            } else {
+              // Fallback query users collection by name
+              final query = await firestore
+                  .collection('users')
+                  .where('name', isEqualTo: uid)
+                  .limit(1)
+                  .get();
+              if (query.docs.isNotEmpty) {
+                return query.docs.first.data()['fcmToken'] as String?;
               }
             }
+          } catch (e) {
+            debugPrint('Error fetching FCM token for UID $uid: $e');
           }
-        } catch (e) {
-          debugPrint('Error fetching FCM token for UID $uid: $e');
+          return null;
+        }),
+      );
+
+      for (final token in userSnapshots) {
+        if (token != null && token.isNotEmpty) {
+          targetTokens.add(token);
         }
       }
     } catch (e) {
