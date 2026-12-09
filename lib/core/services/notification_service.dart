@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:googleapis_auth/auth_io.dart';
@@ -21,13 +22,69 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
 
+  bool _isInitialized = false;
+  StreamSubscription<RemoteMessage>? _onMessageSub;
+  StreamSubscription<String>? _onTokenRefreshSub;
+  String? _subscribedTopic;
+
   NotificationService({
     required this.firestore,
     this.messaging,
   });
 
+  /// Sanitizes a household ID into a valid FCM topic name.
+  static String sanitizeTopic(String householdId) {
+    return 'household_${householdId.replaceAll(RegExp(r'[^a-zA-Z0-9-_]'), '_')}';
+  }
+
+  /// Generates a deterministic 32-bit positive integer ID for local notifications.
+  static int generateNotificationId(String title, String body) {
+    return '$title:$body'.hashCode & 0x7FFFFFFF;
+  }
+
+  /// Builds an FCM HTTP v1 payload targeting a device token or household topic.
+  static Map<String, dynamic> buildFcmV1Payload({
+    required String title,
+    required String body,
+    required String householdId,
+    String? recipientToken,
+    String? senderUid,
+  }) {
+    final Map<String, dynamic> messagePayload = {
+      "notification": {
+        "title": title,
+        "body": body,
+      },
+      "data": {
+        "title": title,
+        "body": body,
+        "senderUid": senderUid ?? "",
+        "type": "shopping_update",
+        "click_action": "FLUTTER_NOTIFICATION_CLICK",
+      },
+      "android": {
+        "priority": "HIGH",
+        "direct_boot_ok": true,
+        "notification": {
+          "channel_id": "hatly_high_importance_channel",
+          "sound": "default",
+          "notification_priority": "PRIORITY_MAX",
+        },
+      },
+    };
+
+    if (recipientToken != null && recipientToken.isNotEmpty) {
+      messagePayload["token"] = recipientToken;
+    } else {
+      messagePayload["topic"] = sanitizeTopic(householdId);
+    }
+
+    return {"message": messagePayload};
+  }
+
   /// Initialize local notification channels & FCM permissions
   Future<void> initialize() async {
+    if (_isInitialized) return;
     try {
       // 1. Request Push Notification permissions on mobile if messaging is available
       if (messaging != null) {
@@ -74,7 +131,8 @@ class NotificationService {
       }
 
       // 3. Listen to Foreground FCM Messages
-      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      await _onMessageSub?.cancel();
+      _onMessageSub = FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         final notification = message.notification;
         if (notification != null) {
           final notifId = message.messageId != null
@@ -88,6 +146,7 @@ class NotificationService {
           );
         }
       });
+      _isInitialized = true;
     } catch (e) {
       debugPrint('NotificationService initialize error: $e');
     }
@@ -114,7 +173,7 @@ class NotificationService {
         iOS: DarwinNotificationDetails(),
       );
 
-      final notifId = id ?? (('$title:$body'.hashCode) & 0x7FFFFFFF);
+      final notifId = id ?? generateNotificationId(title, body);
 
       await _localNotifications.show(
         id: notifId,
@@ -143,7 +202,8 @@ class NotificationService {
         }
 
         // Listen for dynamic FCM token refreshes and auto-update Firestore
-        messaging!.onTokenRefresh.listen((newToken) async {
+        await _onTokenRefreshSub?.cancel();
+        _onTokenRefreshSub = messaging!.onTokenRefresh.listen((newToken) async {
           if (newToken.isNotEmpty && newToken != token) {
             debugPrint('🔑 DEVICE FCM TOKEN Refreshed for UID $uid: $newToken');
             await firestore.collection('users').doc(uid).set({
@@ -162,12 +222,28 @@ class NotificationService {
   Future<void> subscribeToHouseholdTopic(String householdId) async {
     try {
       if (messaging != null && householdId.isNotEmpty) {
-        final sanitizedTopic = 'household_${householdId.replaceAll(RegExp(r'[^a-zA-Z0-9-_]'), '_')}';
+        final sanitizedTopic = sanitizeTopic(householdId);
         await messaging!.subscribeToTopic(sanitizedTopic);
+        _subscribedTopic = sanitizedTopic;
         debugPrint('Subscribed to FCM household topic: $sanitizedTopic');
       }
     } catch (e) {
       debugPrint('Error subscribing to FCM topic: $e');
+    }
+  }
+
+  /// Cancels active token listeners and unsubscribes from the household FCM topic on sign-out.
+  Future<void> cleanupOnSignOut() async {
+    await _onTokenRefreshSub?.cancel();
+    _onTokenRefreshSub = null;
+    final topic = _subscribedTopic;
+    _subscribedTopic = null;
+    if (topic != null && messaging != null) {
+      try {
+        await messaging!.unsubscribeFromTopic(topic);
+      } catch (e) {
+        debugPrint('Error unsubscribing from FCM topic $topic: $e');
+      }
     }
   }
 
@@ -283,94 +359,59 @@ class NotificationService {
     return targetTokens.toList();
   }
 
-  /// FCM HTTP v1 Service Account Push Dispatcher (Instant High Priority)
-  Future<void> sendFcmV1Push({
+  /// FCM HTTP v1 Service Account Push Dispatcher (reuses one OAuth client per batch)
+  Future<void> sendFcmV1PushBatch({
     required String title,
     required String body,
     required String householdId,
-    String? recipientToken,
+    required List<String> recipientTokens,
     String? senderUid,
     Map<String, dynamic>? serviceAccountJson,
   }) async {
-    try {
-      if (serviceAccountJson == null) return;
+    if (serviceAccountJson == null || recipientTokens.isEmpty) return;
 
+    AutoRefreshingAuthClient? client;
+    try {
       final accountCredentials =
           ServiceAccountCredentials.fromJson(serviceAccountJson);
       final scopes = ['https://www.googleapis.com/auth/firebase.messaging'];
 
-      final client = await clientViaServiceAccount(accountCredentials, scopes);
+      client = await clientViaServiceAccount(accountCredentials, scopes);
       final projectId =
           serviceAccountJson['project_id'] as String? ?? 'hatly-app-2026';
-
-      final Map<String, dynamic> messagePayload = {
-        "notification": {
-          "title": title,
-          "body": body,
-        },
-        "data": {
-          "title": title,
-          "body": body,
-          "senderUid": senderUid ?? "",
-          "type": "shopping_update",
-          "click_action": "FLUTTER_NOTIFICATION_CLICK",
-        },
-        "android": {
-          "priority": "HIGH",
-          "direct_boot_ok": true,
-          "notification": {
-            "channel_id": "hatly_high_importance_channel",
-            "sound": "default",
-            "notification_priority": "PRIORITY_MAX",
-          },
-        },
-      };
-
-      if (recipientToken != null && recipientToken.isNotEmpty) {
-        messagePayload["token"] = recipientToken;
-      } else {
-        final topic =
-            'household_${householdId.replaceAll(RegExp(r'[^a-zA-Z0-9-_]'), '_')}';
-        messagePayload["topic"] = topic;
-      }
-
-      final payload = {"message": messagePayload};
-
-      final response = await client.post(
-        Uri.parse(
-            'https://fcm.googleapis.com/v1/projects/$projectId/messages:send'),
-        headers: {'content-type': 'application/json'},
-        body: jsonEncode(payload),
+      final endpoint = Uri.parse(
+        'https://fcm.googleapis.com/v1/projects/$projectId/messages:send',
       );
 
-      debugPrint('FCM HTTP v1 Status Code: ${response.statusCode}');
-      debugPrint('FCM HTTP v1 Response: ${response.body}');
-
-      // Fallback: If target token returned 404 UNREGISTERED (stale token), send via household topic fallback
-      if (response.statusCode == 404 &&
-          recipientToken != null &&
-          householdId.isNotEmpty) {
-        debugPrint('⚠️ Target token UNREGISTERED (404). Falling back to household topic push...');
-        final fallbackPayload = Map<String, dynamic>.from(messagePayload);
-        fallbackPayload.remove("token");
-        fallbackPayload["topic"] =
-            'household_${householdId.replaceAll(RegExp(r'[^a-zA-Z0-9-_]'), '_')}';
-
-        await client.post(
-          Uri.parse(
-              'https://fcm.googleapis.com/v1/projects/$projectId/messages:send'),
-          headers: {'content-type': 'application/json'},
-          body: jsonEncode({"message": fallbackPayload}),
-        );
-      }
-
-      client.close();
+      await Future.wait(
+        recipientTokens.map((token) async {
+          final payload = buildFcmV1Payload(
+            title: title,
+            body: body,
+            householdId: householdId,
+            recipientToken: token,
+            senderUid: senderUid,
+          );
+          final response = await client!.post(
+            endpoint,
+            headers: {'content-type': 'application/json'},
+            body: jsonEncode(payload),
+          );
+          debugPrint('FCM HTTP v1 Status Code: ${response.statusCode}');
+          if (response.statusCode == 404) {
+            debugPrint('⚠️ Target token UNREGISTERED (404): skipping stale token.');
+          }
+        }),
+      );
     } catch (e) {
       debugPrint('FCM HTTP v1 Push error: $e');
+    } finally {
+      client?.close();
     }
   }
 
   Map<String, dynamic>? _getServiceAccountJson() {
+    // shortcut: ships FCM service account in .env asset for Spark free tier; move to a free Cloudflare Worker and rotate the key before publishing to strangers
     final privateKey = dotenv.env['FCM_PRIVATE_KEY'];
     final projectId = dotenv.env['FCM_PROJECT_ID'];
     final clientEmail = dotenv.env['FCM_CLIENT_EMAIL'];
@@ -429,6 +470,7 @@ class NotificationService {
         'senderUid': senderUid ?? '',
         'type': 'list_updated',
         'createdAt': FieldValue.serverTimestamp(),
+        'expiresAt': Timestamp.fromDate(DateTime.now().add(const Duration(days: 30))),
         'isRead': false,
       });
 
@@ -440,18 +482,16 @@ class NotificationService {
       );
 
       final serviceAccountJson = _getServiceAccountJson();
-      if (serviceAccountJson != null) {
-        // 4. Dispatch direct high-priority FCM v1 Push to each target recipient token
-        for (final token in targetTokens) {
-          sendFcmV1Push(
-            title: title,
-            body: body,
-            householdId: householdId ?? '',
-            recipientToken: token,
-            senderUid: senderUid,
-            serviceAccountJson: serviceAccountJson,
-          );
-        }
+      if (serviceAccountJson != null && targetTokens.isNotEmpty) {
+        // 4. Dispatch direct high-priority FCM v1 Push to all target tokens using one OAuth client
+        await sendFcmV1PushBatch(
+          title: title,
+          body: body,
+          householdId: householdId ?? '',
+          recipientTokens: targetTokens,
+          senderUid: senderUid,
+          serviceAccountJson: serviceAccountJson,
+        );
       }
     } catch (e) {
       debugPrint('Error in sendListUpdateNotification: $e');
@@ -481,6 +521,7 @@ class NotificationService {
         'senderUid': senderUid ?? '',
         'type': 'list_created',
         'createdAt': FieldValue.serverTimestamp(),
+        'expiresAt': Timestamp.fromDate(DateTime.now().add(const Duration(days: 30))),
         'isRead': false,
       });
 
@@ -492,18 +533,16 @@ class NotificationService {
       );
 
       final serviceAccountJson = _getServiceAccountJson();
-      if (serviceAccountJson != null) {
-        // Dispatch direct high-priority FCM v1 Push to each target recipient token
-        for (final token in targetTokens) {
-          sendFcmV1Push(
-            title: title,
-            body: body,
-            householdId: householdId ?? '',
-            recipientToken: token,
-            senderUid: senderUid,
-            serviceAccountJson: serviceAccountJson,
-          );
-        }
+      if (serviceAccountJson != null && targetTokens.isNotEmpty) {
+        // Dispatch direct high-priority FCM v1 Push to all target tokens using one OAuth client
+        await sendFcmV1PushBatch(
+          title: title,
+          body: body,
+          householdId: householdId ?? '',
+          recipientTokens: targetTokens,
+          senderUid: senderUid,
+          serviceAccountJson: serviceAccountJson,
+        );
       }
     } catch (e) {
       debugPrint('Error sending list created notification: $e');

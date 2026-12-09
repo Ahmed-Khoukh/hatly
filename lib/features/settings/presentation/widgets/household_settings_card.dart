@@ -1,0 +1,444 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../../../../app/config/theme.dart';
+import '../../../../core/widgets/glass_card.dart';
+import '../../../auth/domain/user_model.dart';
+import '../../../household/domain/household_model.dart';
+import '../../../household/presentation/household_controller.dart';
+
+class HouseholdSettingsCard extends ConsumerWidget {
+  final HouseholdModel household;
+  final bool isOwner;
+  final bool isCopied;
+  final AsyncValue<List<UserModel>> pendingState;
+  final AsyncValue<List<UserModel>> membersState;
+  final ThemePreset currentTheme;
+  final ValueChanged<String> onCopyInviteCode;
+  final VoidCallback onAddSubgroup;
+  final void Function(UserModel member, Map<String, List<String>> subgroups)
+      onAssignSubgroup;
+
+  const HouseholdSettingsCard({
+    super.key,
+    required this.household,
+    required this.isOwner,
+    required this.isCopied,
+    required this.pendingState,
+    required this.membersState,
+    required this.currentTheme,
+    required this.onCopyInviteCode,
+    required this.onAddSubgroup,
+    required this.onAssignSubgroup,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final primaryColor = currentTheme.primary;
+    final onPrimary = currentTheme.themeData.colorScheme.onPrimary;
+
+    return GlassCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'FAMILY GROUP MANAGEMENT',
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.textSecondary,
+              letterSpacing: 0.8,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            household.name,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: const Color(0x0DFFFFFF),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0x1AF8FAFC)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'INVITE CODE',
+                      style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      household.inviteCode,
+                      style: GoogleFonts.sora(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 22,
+                        color: primaryColor,
+                        letterSpacing: 2.5,
+                      ),
+                    ),
+                  ],
+                ),
+                IconButton(
+                  icon: Icon(
+                    isCopied ? Icons.check_rounded : Icons.copy_rounded,
+                    size: 18,
+                    color: primaryColor,
+                  ),
+                  onPressed: () => onCopyInviteCode(household.inviteCode),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'FAMILY SUBGROUPS',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textSecondary,
+                  letterSpacing: 0.8,
+                ),
+              ),
+              if (isOwner)
+                TextButton.icon(
+                  onPressed: onAddSubgroup,
+                  icon: Icon(Icons.add_rounded, size: 16, color: primaryColor),
+                  label: Text(
+                    'Add Group',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: primaryColor,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: household.subgroups.keys.map<Widget>((groupName) {
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: primaryColor.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(50),
+                  border: Border.all(
+                    color: primaryColor.withValues(alpha: 0.4),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '$groupName Subgroup',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: primaryColor,
+                      ),
+                    ),
+                    if (isOwner) ...[
+                      const SizedBox(width: 6),
+                      GestureDetector(
+                        onTap: () {
+                          ref
+                              .read(householdControllerProvider.notifier)
+                              .removeSubgroup(groupName);
+                        },
+                        child: Icon(
+                          Icons.close_rounded,
+                          size: 14,
+                          color: primaryColor,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 20),
+          if (isOwner)
+            pendingState.when(
+              loading: () => const SizedBox.shrink(),
+              error: (_, _) => const SizedBox.shrink(),
+              data: (pendingUsers) {
+                if (pendingUsers.isEmpty) return const SizedBox.shrink();
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Text(
+                          'Pending Join Requests',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            color: AppTheme.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: primaryColor,
+                            borderRadius: BorderRadius.circular(50),
+                          ),
+                          child: Text(
+                            '${pendingUsers.length} New',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: onPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    ...pendingUsers.map((user) {
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0x0DFFFFFF),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    user.name,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: AppTheme.textPrimary,
+                                    ),
+                                  ),
+                                  Text(
+                                    user.email,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: AppTheme.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              icon: Icon(Icons.check_circle_rounded,
+                                  color: primaryColor),
+                              onPressed: () {
+                                ref
+                                    .read(householdControllerProvider.notifier)
+                                    .approveJoin(user.uid);
+                              },
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.cancel_rounded,
+                                  color: AppTheme.errorRed),
+                              onPressed: () {
+                                ref
+                                    .read(householdControllerProvider.notifier)
+                                    .rejectJoin(user.uid);
+                              },
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                    const SizedBox(height: 16),
+                  ],
+                );
+              },
+            ),
+          const Text(
+            'Approved Family Members',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+              color: AppTheme.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 10),
+          membersState.when(
+            loading: () => Center(
+              child: CircularProgressIndicator(color: primaryColor),
+            ),
+            error: (e, _) => Text(
+              'Error loading members: $e',
+              style: const TextStyle(color: AppTheme.errorRed),
+            ),
+            data: (members) {
+              return Column(
+                children: members.map((member) {
+                  final isMemberAdmin = member.uid == household.adminId;
+
+                  String memberSubgroup = 'Unassigned';
+                  household.subgroups.forEach((groupName, uids) {
+                    if (uids.contains(member.uid)) {
+                      memberSubgroup = groupName;
+                    }
+                  });
+
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0x0DFFFFFF),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0x1AF8FAFC)),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: isMemberAdmin
+                                ? primaryColor.withValues(alpha: 0.2)
+                                : const Color(0x1AFFFFFF),
+                          ),
+                          child: Center(
+                            child: Text(
+                              member.name.isNotEmpty
+                                  ? member.name[0].toUpperCase()
+                                  : 'M',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: isMemberAdmin
+                                    ? primaryColor
+                                    : AppTheme.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      member.name,
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 1,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  if (isMemberAdmin) ...[
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '👑 Admin',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: primaryColor,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              Text(
+                                member.email,
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: AppTheme.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (!isMemberAdmin)
+                          InkWell(
+                            onTap: isOwner
+                                ? () => onAssignSubgroup(
+                                      member,
+                                      household.subgroups.map(
+                                        (k, v) => MapEntry(k, List<String>.from(v)),
+                                      ),
+                                    )
+                                : null,
+                            borderRadius: BorderRadius.circular(20),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: memberSubgroup != 'Unassigned'
+                                    ? primaryColor.withValues(alpha: 0.15)
+                                    : const Color(0x1AFFFFFF),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: memberSubgroup != 'Unassigned'
+                                      ? primaryColor.withValues(alpha: 0.4)
+                                      : const Color(0x33FFFFFF),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    memberSubgroup,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: memberSubgroup != 'Unassigned'
+                                          ? primaryColor
+                                          : AppTheme.textSecondary,
+                                    ),
+                                  ),
+                                  if (isOwner) ...[
+                                    const SizedBox(width: 4),
+                                    Icon(
+                                      Icons.arrow_drop_down_rounded,
+                                      size: 16,
+                                      color: primaryColor,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}

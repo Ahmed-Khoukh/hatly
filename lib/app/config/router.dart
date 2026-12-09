@@ -11,7 +11,6 @@ import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/household/presentation/household_controller.dart';
 import '../../features/household/presentation/household_setup_screen.dart';
-import '../../features/household/presentation/manage_household_screen.dart';
 import '../../features/shopping_list/presentation/active_list_screen.dart';
 import '../../features/shopping_list/presentation/create_list_screen.dart';
 import 'main_shell_screen.dart';
@@ -60,7 +59,7 @@ class _AppSplashScreenState extends ConsumerState<AppSplashScreen>
 
     if (authUser == null) {
       final elapsed = DateTime.now().difference(startTime).inMilliseconds;
-      final remaining = 2000 - elapsed;
+      final remaining = 400 - elapsed;
       if (remaining > 0) await Future.delayed(Duration(milliseconds: remaining));
       if (!mounted || _hasNavigated) return;
       _hasNavigated = true;
@@ -90,7 +89,7 @@ class _AppSplashScreenState extends ConsumerState<AppSplashScreen>
     }
 
     final elapsed = DateTime.now().difference(startTime).inMilliseconds;
-    final remaining = 2000 - elapsed;
+    final remaining = 400 - elapsed;
     if (remaining > 0) {
       await Future.delayed(Duration(milliseconds: remaining));
     }
@@ -246,63 +245,91 @@ Page<dynamic> _buildFadeSlidePage({
 
 /// ChangeNotifier that triggers GoRouter redirects whenever Auth or Household states change.
 class RouterNotifier extends ChangeNotifier {
-  final Ref _ref;
+  bool _isLoggedIn = false;
+  bool _isApprovedMember = false;
+  bool _isInitialDataLoaded = false;
+  bool _notifyScheduled = false;
+  bool _disposed = false;
 
-  RouterNotifier(this._ref) {
-    _ref.listen<AsyncValue<User?>>(
+  RouterNotifier(Ref ref) {
+    _isLoggedIn = ref.read(authStateProvider).value != null;
+    _isApprovedMember = ref.read(isApprovedMemberProvider);
+    final initState = ref.read(appInitialDataLoaderProvider);
+    _isInitialDataLoaded = initState.hasValue && (initState.value ?? false);
+
+    ref.listen<AsyncValue<User?>>(
       authStateProvider,
-      (prev, next) => notifyListeners(),
+      (_, next) {
+        _isLoggedIn = next.value != null;
+        _scheduleNotify();
+      },
     );
-    _ref.listen<AsyncValue<UserModel?>>(
+    ref.listen<AsyncValue<UserModel?>>(
       userProfileProvider,
-      (prev, next) => notifyListeners(),
+      (_, _) => _scheduleNotify(),
     );
-    _ref.listen<bool>(
+    ref.listen<bool>(
       isApprovedMemberProvider,
-      (prev, next) => notifyListeners(),
+      (_, next) {
+        _isApprovedMember = next;
+        _scheduleNotify();
+      },
     );
-    _ref.listen<AsyncValue<bool>>(
+    ref.listen<AsyncValue<bool>>(
       appInitialDataLoaderProvider,
-      (prev, next) => notifyListeners(),
+      (_, next) {
+        _isInitialDataLoaded = next.hasValue && (next.value ?? false);
+        _scheduleNotify();
+      },
     );
   }
 
-  String? redirect(BuildContext context, GoRouterState state) {
-    final authState = _ref.read(authStateProvider);
-    final authUser = authState.value;
-    final isLoggedIn = authUser != null;
+  void _scheduleNotify() {
+    if (_disposed || _notifyScheduled) return;
+    _notifyScheduled = true;
+    // Defer outside Riverpod's dependency flush to avoid mutating _dependents mid-iteration.
+    Future.microtask(() {
+      _notifyScheduled = false;
+      if (!_disposed) notifyListeners();
+    });
+  }
 
-    final isSplash = state.matchedLocation == '/splash';
-    final isLoggingIn = state.matchedLocation == '/login';
-    final isSetup = state.matchedLocation == '/household-setup';
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
-    // 1. While on /splash, ALWAYS stay on /splash and let AppSplashScreen handle data preloading & single transition!
-    if (isSplash) {
-      return null;
+  static String? evaluateRedirect({
+    required bool isLoggedIn,
+    required String location,
+    required bool isApprovedMember,
+    required bool isInitialDataLoaded,
+  }) {
+    if (location == '/splash') return null;
+    if (!isLoggedIn) return location == '/login' ? null : '/login';
+    if (location == '/login') return '/splash';
+    if (isApprovedMember && location == '/household-setup') return '/';
+    if (isInitialDataLoaded && !isApprovedMember && location != '/household-setup') {
+      return '/household-setup';
     }
-
-    // 2. Not logged in -> redirect to /login
-    if (!isLoggedIn) {
-      return isLoggingIn ? null : '/login';
-    }
-
-    // 3. Logged in and on /login -> go to /splash for preloading
-    if (isLoggingIn) {
-      return '/splash';
-    }
-
-    // 4. If approved member is on setup screen -> redirect to '/'
-    final isApprovedMember = _ref.read(isApprovedMemberProvider);
-    if (isApprovedMember && isSetup) {
-      return '/';
-    }
-
     return null;
+  }
+
+  String? redirect(BuildContext context, GoRouterState state) {
+    return evaluateRedirect(
+      isLoggedIn: _isLoggedIn,
+      location: state.matchedLocation,
+      isApprovedMember: _isApprovedMember,
+      isInitialDataLoaded: _isInitialDataLoaded,
+    );
   }
 }
 
 final routerNotifierProvider = Provider<RouterNotifier>((ref) {
-  return RouterNotifier(ref);
+  final notifier = RouterNotifier(ref);
+  ref.onDispose(notifier.dispose);
+  return notifier;
 });
 
 /// Provider for [GoRouter] with authentication, preloading, and household redirect guards.
@@ -340,13 +367,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => _buildFadeSlidePage(
           key: state.pageKey,
           child: const HouseholdSetupScreen(),
-        ),
-      ),
-      GoRoute(
-        path: '/manage-household',
-        pageBuilder: (context, state) => _buildFadeSlidePage(
-          key: state.pageKey,
-          child: const ManageHouseholdScreen(),
         ),
       ),
       GoRoute(

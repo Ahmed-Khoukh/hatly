@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import '../../app/config/theme.dart';
 
 /// Universal image rendering widget supporting Base64 data URIs and HTTP/HTTPS network URLs.
-class AppImageView extends StatelessWidget {
+/// Caches decoded Base64 bytes in state so list rebuilds do not re-decode on the UI thread.
+class AppImageView extends StatefulWidget {
   final String imageUrl;
   final BoxFit fit;
   final double? width;
@@ -21,31 +22,68 @@ class AppImageView extends StatelessWidget {
   });
 
   @override
+  State<AppImageView> createState() => _AppImageViewState();
+}
+
+class _AppImageViewState extends State<AppImageView> {
+  Uint8List? _decodedBytes;
+  bool _decodeFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _decodeIfNeeded();
+  }
+
+  @override
+  void didUpdateWidget(covariant AppImageView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.imageUrl != oldWidget.imageUrl) {
+      _decodeIfNeeded();
+    }
+  }
+
+  void _decodeIfNeeded() {
+    _decodedBytes = null;
+    _decodeFailed = false;
+    if (!widget.imageUrl.startsWith('data:image')) return;
+
+    try {
+      final commaIndex = widget.imageUrl.indexOf(',');
+      final base64Data = commaIndex != -1
+          ? widget.imageUrl.substring(commaIndex + 1)
+          : widget.imageUrl;
+      _decodedBytes = base64Decode(base64Data);
+    } catch (_) {
+      _decodeFailed = true;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final cacheW = widget.width != null ? (widget.width! * 2).round() : null;
     Widget imageWidget;
 
-    if (imageUrl.startsWith('data:image')) {
-      try {
-        final commaIndex = imageUrl.indexOf(',');
-        final base64Data = commaIndex != -1 ? imageUrl.substring(commaIndex + 1) : imageUrl;
-        final Uint8List bytes = base64Decode(base64Data);
-
+    if (widget.imageUrl.startsWith('data:image')) {
+      if (_decodeFailed || _decodedBytes == null) {
+        imageWidget = _buildErrorFallback();
+      } else {
         imageWidget = Image.memory(
-          bytes,
-          width: width,
-          height: height,
-          fit: fit,
+          _decodedBytes!,
+          width: widget.width,
+          height: widget.height,
+          cacheWidth: cacheW,
+          fit: widget.fit,
           errorBuilder: (context, error, stackTrace) => _buildErrorFallback(),
         );
-      } catch (_) {
-        imageWidget = _buildErrorFallback();
       }
     } else {
       imageWidget = Image.network(
-        imageUrl,
-        width: width,
-        height: height,
-        fit: fit,
+        widget.imageUrl,
+        width: widget.width,
+        height: widget.height,
+        cacheWidth: cacheW,
+        fit: widget.fit,
         loadingBuilder: (context, child, loadingProgress) {
           if (loadingProgress == null) return child;
           return Center(
@@ -63,9 +101,9 @@ class AppImageView extends StatelessWidget {
       );
     }
 
-    if (borderRadius != null) {
+    if (widget.borderRadius != null) {
       return ClipRRect(
-        borderRadius: borderRadius!,
+        borderRadius: widget.borderRadius!,
         child: imageWidget,
       );
     }
@@ -75,8 +113,8 @@ class AppImageView extends StatelessWidget {
 
   Widget _buildErrorFallback() {
     return Container(
-      width: width,
-      height: height,
+      width: widget.width,
+      height: widget.height,
       color: Colors.white.withValues(alpha: 0.05),
       alignment: Alignment.center,
       child: const Icon(

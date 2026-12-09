@@ -182,43 +182,30 @@ class HouseholdRepository {
     });
   }
 
-  /// Add a new subgroup to household.
+  /// Add a new subgroup to household atomically without an extra read.
   Future<void> addSubgroup({
     required String householdId,
     required String groupName,
   }) async {
-    final doc = await firestore.collection('households').doc(householdId).get();
-    if (!doc.exists) return;
-
-    final data = doc.data() ?? {};
-    final rawSubgroups = Map<String, dynamic>.from(data['subgroups'] as Map? ?? {});
     final cleanName = groupName.trim();
+    if (cleanName.isEmpty || cleanName.contains('.')) return;
 
-    if (!rawSubgroups.containsKey(cleanName)) {
-      rawSubgroups[cleanName] = [];
-      await firestore.collection('households').doc(householdId).update({
-        'subgroups': rawSubgroups,
-      });
-    }
+    await firestore.collection('households').doc(householdId).update({
+      'subgroups.$cleanName': <String>[],
+    });
   }
 
-  /// Remove a subgroup from household.
+  /// Remove a subgroup from household atomically without an extra read.
   Future<void> removeSubgroup({
     required String householdId,
     required String groupName,
   }) async {
-    final doc = await firestore.collection('households').doc(householdId).get();
-    if (!doc.exists) return;
+    final cleanName = groupName.trim();
+    if (cleanName.isEmpty || cleanName.contains('.')) return;
 
-    final data = doc.data() ?? {};
-    final rawSubgroups = Map<String, dynamic>.from(data['subgroups'] as Map? ?? {});
-
-    if (rawSubgroups.containsKey(groupName)) {
-      rawSubgroups.remove(groupName);
-      await firestore.collection('households').doc(householdId).update({
-        'subgroups': rawSubgroups,
-      });
-    }
+    await firestore.collection('households').doc(householdId).update({
+      'subgroups.$cleanName': FieldValue.delete(),
+    });
   }
 
   /// Update household custom categories in real-time.

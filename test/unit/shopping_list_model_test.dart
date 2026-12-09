@@ -67,7 +67,12 @@ void main() {
         imageUrl: 'https://firebasestorage.googleapis.com/updated_feta.jpg',
       );
       expect(updated.status, equals('bought'));
+      expect(updated.note, equals('العلبة الزرقاء'));
       expect(updated.imageUrl, equals('https://firebasestorage.googleapis.com/updated_feta.jpg'));
+
+      final cleared = updated.copyWith(status: 'pending', clearNote: true);
+      expect(cleared.status, equals('pending'));
+      expect(cleared.note, isNull);
     });
   });
 }

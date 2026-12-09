@@ -41,6 +41,31 @@ final activeListsProvider = StreamProvider<List<ShoppingListModel>>((ref) async*
   }
 });
 
+/// StreamProvider fetching the 30 most recent completed lists in the active household.
+final completedListsProvider = StreamProvider<List<ShoppingListModel>>((ref) async* {
+  final authUser = ref.watch(authStateProvider).value;
+  final household = ref.watch(currentHouseholdProvider).value;
+
+  if (authUser == null || household == null) {
+    yield [];
+    return;
+  }
+
+  try {
+    await for (final lists in ref
+        .watch(shoppingListRepositoryProvider)
+        .watchCompletedHouseholdLists(household.id)) {
+      if (ref.read(authStateProvider).value == null) {
+        yield [];
+        return;
+      }
+      yield lists;
+    }
+  } catch (e) {
+    yield [];
+  }
+});
+
 /// StreamProvider watching a single shopping list document in real-time.
 final singleListProvider =
     StreamProvider.family<ShoppingListModel?, String>((ref, listId) {

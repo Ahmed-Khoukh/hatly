@@ -181,11 +181,14 @@ class HouseholdController extends StateNotifier<AsyncValue<void>> {
     final household = ref.read(currentHouseholdProvider).value;
     if (household == null) return;
 
+    final cleanName = groupName.trim();
+    if (cleanName.isEmpty || household.subgroups.containsKey(cleanName)) return;
+
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(
       () => repository.addSubgroup(
         householdId: household.id,
-        groupName: groupName,
+        groupName: cleanName,
       ),
     );
   }

@@ -33,13 +33,14 @@ class ShoppingListRepository {
     });
   }
 
-  /// Watch completed/archived shopping lists for a specific household.
+  /// Watch completed/archived shopping lists for a specific household (capped at 30 most recent).
   Stream<List<ShoppingListModel>> watchCompletedHouseholdLists(String householdId) {
     return firestore
         .collection('shopping_lists')
         .where('householdId', isEqualTo: householdId)
         .where('status', isEqualTo: 'completed')
         .orderBy('createdAt', descending: true)
+        .limit(30)
         .snapshots()
         .map((snapshot) {
       return snapshot.docs

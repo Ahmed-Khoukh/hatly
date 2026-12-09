@@ -25,6 +25,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   StreamSubscription<QuerySnapshot>? _notifSub;
   bool _hasInitializedNotifs = false;
   bool _hasSubscribedTopic = false;
+  String? _listeningHouseholdId;
 
   @override
   void initState() {
@@ -49,12 +50,14 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
       if (household != null && household.id.isNotEmpty) {
         _hasSubscribedTopic = true;
         notifService.subscribeToHouseholdTopic(household.id);
+        _listenToRealtimeNotifications(currentUser.uid, household.id);
       }
-      _listenToRealtimeNotifications(currentUser.uid);
     }
   }
 
-  void _listenToRealtimeNotifications(String uid) {
+  void _listenToRealtimeNotifications(String uid, String householdId) {
+    if (_listeningHouseholdId == householdId && _notifSub != null) return;
+    _listeningHouseholdId = householdId;
     _notifSub?.cancel();
     final firestore = ref.read(firebaseFirestoreProvider);
 
@@ -63,6 +66,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
 
     _notifSub = firestore
         .collection('notifications')
+        .where('householdId', isEqualTo: householdId)
         .where('createdAt', isGreaterThanOrEqualTo: subTime)
         .snapshots()
         .listen(
@@ -71,6 +75,8 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
           if (change.type == DocumentChangeType.added) {
             final data = change.doc.data();
             if (data != null) {
+              if ((data['householdId'] as String? ?? '') != householdId) continue;
+
               final senderUid = data['senderUid'] as String? ?? '';
               // Exclude notifications created by current user
               if (senderUid.isNotEmpty && senderUid == uid) continue;
@@ -147,11 +153,18 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     });
 
     ref.listen(currentHouseholdProvider, (previous, next) {
-      if (!_hasSubscribedTopic && next.value != null && next.value!.id.isNotEmpty) {
-        _hasSubscribedTopic = true;
-        ref
-            .read(notificationServiceProvider)
-            .subscribeToHouseholdTopic(next.value!.id);
+      final nextHousehold = next.value;
+      if (nextHousehold != null && nextHousehold.id.isNotEmpty) {
+        if (!_hasSubscribedTopic) {
+          _hasSubscribedTopic = true;
+          ref
+              .read(notificationServiceProvider)
+              .subscribeToHouseholdTopic(nextHousehold.id);
+        }
+        final user = ref.read(userProfileProvider).value;
+        if (user != null && _listeningHouseholdId != nextHousehold.id) {
+          _listenToRealtimeNotifications(user.uid, nextHousehold.id);
+        }
       }
     });
 

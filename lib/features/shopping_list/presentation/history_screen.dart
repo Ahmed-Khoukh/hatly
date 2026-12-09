@@ -256,22 +256,19 @@ class HistoryScreen extends ConsumerWidget {
                           style: TextStyle(color: AppTheme.textSecondary),
                         ),
                       )
-                    : StreamBuilder<List<ShoppingListModel>>(
-                        stream: ref
-                            .watch(shoppingListRepositoryProvider)
-                            .watchCompletedHouseholdLists(household.id),
-                        builder: (context, snapshot) {
-                          if (snapshot.connectionState ==
-                              ConnectionState.waiting) {
-                            return Center(
-                              child: CircularProgressIndicator(
-                                color: primaryColor,
-                              ),
-                            );
-                          }
-
-                          final completedLists = snapshot.data ?? [];
-
+                    : ref.watch(completedListsProvider).when(
+                        loading: () => Center(
+                          child: CircularProgressIndicator(
+                            color: primaryColor,
+                          ),
+                        ),
+                        error: (err, _) => Center(
+                          child: Text(
+                            'Error loading history: $err',
+                            style: const TextStyle(color: AppTheme.errorRed),
+                          ),
+                        ),
+                        data: (completedLists) {
                           if (completedLists.isEmpty) {
                             return Center(
                               child: GlassCard(
@@ -428,7 +425,7 @@ class HistoryScreen extends ConsumerWidget {
                                                       .map(
                                                         (item) => item.copyWith(
                                                           status: 'pending',
-                                                          note: null,
+                                                          clearNote: true,
                                                         ),
                                                       )
                                                       .toList(),

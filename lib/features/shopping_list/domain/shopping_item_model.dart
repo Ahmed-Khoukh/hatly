@@ -43,6 +43,7 @@ class ShoppingItemModel {
     String? category,
     String? status,
     String? note,
+    bool clearNote = false,
     String? imageUrl,
   }) {
     return ShoppingItemModel(
@@ -50,7 +51,7 @@ class ShoppingItemModel {
       name: name ?? this.name,
       category: category ?? this.category,
       status: status ?? this.status,
-      note: note ?? this.note,
+      note: clearNote ? null : (note ?? this.note),
       imageUrl: imageUrl ?? this.imageUrl,
     );
   }

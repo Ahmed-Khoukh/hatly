@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/firebase_providers.dart';
+import '../../../core/services/notification_service.dart';
 import '../../household/presentation/household_controller.dart';
 import '../data/auth_repository.dart';
 import '../domain/user_model.dart';
@@ -51,9 +52,12 @@ final appInitialDataLoaderProvider = Provider<AsyncValue<bool>>((ref) {
 /// StateNotifier for managing auth actions (sign in, sign up, sign out, profile updates).
 class AuthController extends StateNotifier<AsyncValue<void>> {
   final AuthRepository repository;
+  final NotificationService notificationService;
 
-  AuthController({required this.repository})
-      : super(const AsyncValue.data(null));
+  AuthController({
+    required this.repository,
+    required this.notificationService,
+  }) : super(const AsyncValue.data(null));
 
   Future<void> signIn({
     required String email,
@@ -94,7 +98,10 @@ class AuthController extends StateNotifier<AsyncValue<void>> {
 
   Future<void> signOut() async {
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() => repository.signOut());
+    state = await AsyncValue.guard(() async {
+      await notificationService.cleanupOnSignOut();
+      await repository.signOut();
+    });
   }
 }
 
@@ -103,5 +110,6 @@ final authControllerProvider =
     StateNotifierProvider<AuthController, AsyncValue<void>>((ref) {
   return AuthController(
     repository: ref.watch(authRepositoryProvider),
+    notificationService: ref.watch(notificationServiceProvider),
   );
 });
