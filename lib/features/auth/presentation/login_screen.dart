@@ -120,15 +120,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         height: 64,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: primaryColor.withValues(alpha: 0.15),
                           border: Border.all(
                             color: primaryColor.withValues(alpha: 0.4),
                           ),
                         ),
-                        child: Icon(
-                          Icons.shopping_bag_rounded,
-                          color: primaryColor,
-                          size: 32,
+                        child: ClipOval(
+                          child: Image.asset(
+                            'assets/images/hatly_icon.png',
+                            width: 64,
+                            height: 64,
+                            fit: BoxFit.cover,
+                            cacheWidth: 192,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -189,16 +192,33 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                     // App Branding Emblem
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(0x1AFFFFFF),
-                      ),
-                      child: Icon(
-                        Icons.shopping_bag_rounded,
-                        size: 64,
-                        color: primaryColor,
+                    Center(
+                      child: Container(
+                        width: 96,
+                        height: 96,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: primaryColor.withValues(alpha: 0.45),
+                            width: 2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: primaryColor.withValues(alpha: 0.25),
+                              blurRadius: 18,
+                              spreadRadius: 1,
+                            ),
+                          ],
+                        ),
+                        child: ClipOval(
+                          child: Image.asset(
+                            'assets/images/hatly_icon.png',
+                            width: 96,
+                            height: 96,
+                            fit: BoxFit.cover,
+                            cacheWidth: 288,
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),

@@ -129,11 +129,10 @@ class _AppSplashScreenState extends ConsumerState<AppSplashScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 72,
-                    height: 72,
+                    width: 80,
+                    height: 80,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: primaryColor.withValues(alpha: 0.15),
                       border: Border.all(
                         color: primaryColor,
                         width: 2,
@@ -146,11 +145,13 @@ class _AppSplashScreenState extends ConsumerState<AppSplashScreen>
                         ),
                       ],
                     ),
-                    child: Center(
-                      child: Icon(
-                        Icons.shopping_bag_rounded,
-                        color: primaryColor,
-                        size: 36,
+                    child: ClipOval(
+                      child: Image.asset(
+                        'assets/images/hatly_icon.png',
+                        width: 80,
+                        height: 80,
+                        fit: BoxFit.cover,
+                        cacheWidth: 240,
                       ),
                     ),
                   ),

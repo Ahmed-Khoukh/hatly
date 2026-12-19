@@ -39,15 +39,18 @@ class HatlyHeaderBar extends StatelessWidget {
             height: 38,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: primaryColor.withValues(alpha: 0.15),
               border: Border.all(
                 color: primaryColor.withValues(alpha: 0.4),
               ),
             ),
-            child: Icon(
-              Icons.shopping_bag_rounded,
-              color: primaryColor,
-              size: 20,
+            child: ClipOval(
+              child: Image.asset(
+                'assets/images/hatly_icon.png',
+                width: 38,
+                height: 38,
+                fit: BoxFit.cover,
+                cacheWidth: 128,
+              ),
             ),
           ),
           const SizedBox(width: 10),
