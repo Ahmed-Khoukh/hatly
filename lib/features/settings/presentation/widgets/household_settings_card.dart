@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../app/config/theme.dart';
 import '../../../../core/widgets/glass_card.dart';
+import '../../../../core/widgets/glass_dialog.dart';
 import '../../../auth/domain/user_model.dart';
 import '../../../household/domain/household_model.dart';
 import '../../../household/presentation/household_controller.dart';
@@ -159,17 +160,35 @@ class HouseholdSettingsCard extends ConsumerWidget {
                       ),
                     ),
                     if (isOwner) ...[
-                      const SizedBox(width: 6),
-                      GestureDetector(
-                        onTap: () {
-                          ref
-                              .read(householdControllerProvider.notifier)
-                              .removeSubgroup(groupName);
-                        },
-                        child: Icon(
-                          Icons.close_rounded,
-                          size: 14,
-                          color: primaryColor,
+                      const SizedBox(width: 4),
+                      Semantics(
+                        button: true,
+                        label: 'Delete $groupName subgroup',
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () async {
+                            final confirmed = await showGlassConfirmationDialog(
+                              context: context,
+                              title: 'Remove Subgroup',
+                              content:
+                                  'Remove "$groupName Subgroup"? Members inside it will become unassigned.',
+                              confirmLabel: 'Remove',
+                              confirmColor: AppTheme.errorRed,
+                            );
+                            if (confirmed == true) {
+                              ref
+                                  .read(householdControllerProvider.notifier)
+                                  .removeSubgroup(groupName);
+                            }
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Icon(
+                              Icons.close_rounded,
+                              size: 16,
+                              color: primaryColor,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -358,10 +377,17 @@ class HouseholdSettingsCard extends ConsumerWidget {
                                   ),
                                   if (isMemberAdmin) ...[
                                     const SizedBox(width: 6),
+                                    Icon(
+                                      Icons.workspace_premium_rounded,
+                                      size: 12,
+                                      color: primaryColor,
+                                    ),
+                                    const SizedBox(width: 2),
                                     Text(
-                                      '👑 Admin',
+                                      'Admin',
                                       style: TextStyle(
                                         fontSize: 10,
+                                        fontWeight: FontWeight.w600,
                                         color: primaryColor,
                                       ),
                                     ),

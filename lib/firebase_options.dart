@@ -31,7 +31,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCn1-eclbvLMJVMtnCICO83mEspjomtCqg',
-    appId: '1:535130089179:android:6d5d67820f6626d0234efe',
+    appId: '1:535130089179:android:8728266b7fe3d87f234efe',
     messagingSenderId: '535130089179',
     projectId: 'hatly-app-2026',
     storageBucket: 'hatly-app-2026.firebasestorage.app',

@@ -43,11 +43,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _copyCode(String code) {
     Clipboard.setData(ClipboardData(text: code));
     setState(() => _isCopied = true);
-    final primaryColor = Theme.of(context).colorScheme.primary;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Invite code copied to clipboard!'),
-        backgroundColor: primaryColor,
+      const SnackBar(
+        content: Text('Invite code copied to clipboard!'),
       ),
     );
     Future.delayed(const Duration(seconds: 2), () {
@@ -60,12 +58,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (name.isEmpty) return;
 
     ref.read(authControllerProvider.notifier).updateProfile(name);
-    final primaryColor = Theme.of(context).colorScheme.primary;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('✓ Profile updated successfully!'),
-        backgroundColor: primaryColor,
+      const SnackBar(
+        content: Text('Profile updated successfully!'),
       ),
     );
   }
@@ -130,6 +126,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(userProfileProvider, (_, next) {
+      if (_nameController.text.isEmpty && next.value != null) {
+        _nameController.text = next.value!.name;
+      }
+    });
+
     final userState = ref.watch(userProfileProvider);
     final householdState = ref.watch(currentHouseholdProvider);
     final pendingState = ref.watch(pendingMembersProvider);
@@ -228,13 +230,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     color: isOwner ? primaryColor : AppTheme.glassBorder,
                   ),
                 ),
-                child: Text(
-                  isOwner ? '👑 Owner' : '🛒 Shopper',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: isOwner ? primaryColor : AppTheme.textSecondary,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isOwner
+                          ? Icons.workspace_premium_rounded
+                          : Icons.shopping_bag_outlined,
+                      size: 13,
+                      color: isOwner ? primaryColor : AppTheme.textSecondary,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      isOwner ? 'Owner' : 'Shopper',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: isOwner ? primaryColor : AppTheme.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

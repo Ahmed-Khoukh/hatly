@@ -220,7 +220,7 @@ class HistoryScreen extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('History list "${list.title}" deleted'),
-            backgroundColor: AppTheme.errorRed,
+            backgroundColor: Colors.red.shade900,
           ),
         );
       }
@@ -374,13 +374,24 @@ class HistoryScreen extends ConsumerWidget {
                                                   .withValues(alpha: 0.4),
                                             ),
                                           ),
-                                          child: Text(
-                                            'Completed ✓',
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.bold,
-                                              color: primaryColor,
-                                            ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                Icons.check_rounded,
+                                                size: 13,
+                                                color: primaryColor,
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                'Completed',
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: primaryColor,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ],
@@ -434,12 +445,10 @@ class HistoryScreen extends ConsumerWidget {
                                             if (context.mounted) {
                                               ScaffoldMessenger.of(context)
                                                   .showSnackBar(
-                                                SnackBar(
-                                                  content: const Text(
+                                                const SnackBar(
+                                                  content: Text(
                                                     'List duplicated and re-sent!',
                                                   ),
-                                                  backgroundColor:
-                                                      primaryColor,
                                                 ),
                                               );
                                             }

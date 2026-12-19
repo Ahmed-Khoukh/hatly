@@ -234,7 +234,6 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please add at least one item to the shopping list'),
-          backgroundColor: Colors.orange,
         ),
       );
       return;
@@ -257,16 +256,14 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Error creating list: $errorMsg'),
-              backgroundColor: AppTheme.errorRed,
+              backgroundColor: Colors.red.shade900,
             ),
           );
         }
       } else {
-        final primaryColor = Theme.of(context).colorScheme.primary;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('Shopping list created successfully!'),
-            backgroundColor: primaryColor,
+          const SnackBar(
+            content: Text('Shopping list created successfully!'),
           ),
         );
         _titleController.clear();
@@ -348,47 +345,90 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                               ),
                               const SizedBox(height: 8),
                               membersState.when(
-                                loading: () => const SizedBox.shrink(),
-                                error: (error, stackTrace) =>
-                                    const SizedBox.shrink(),
+                                loading: () => const Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 12),
+                                  child: Row(
+                                    children: [
+                                      SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                      ),
+                                      SizedBox(width: 10),
+                                      Text(
+                                        'Loading family members...',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: AppTheme.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                error: (_, _) => const Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 8),
+                                  child: Text(
+                                    'Could not load members. Defaulting to All Family.',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppTheme.errorRed,
+                                    ),
+                                  ),
+                                ),
                                 data: (members) {
-                                   final currentUser = ref.watch(userProfileProvider).value;
-                                   final household = ref.watch(currentHouseholdProvider).value;
-                                   final currentUid = currentUser?.uid;
+                                  final currentUser = ref.watch(userProfileProvider).value;
+                                  final household = ref.watch(currentHouseholdProvider).value;
+                                  final currentUid = currentUser?.uid;
 
-                                   final otherMembers = members
-                                       .where((m) => m.uid != currentUid)
-                                       .toList();
+                                  final otherMembers = members
+                                      .where((m) => m.uid != currentUid)
+                                      .toList();
 
-                                   final subgroupKeys = <String>{'Sons', 'Parents', ...?household?.subgroups.keys};
+                                  final subgroupKeys = <String>{'Sons', 'Parents', ...?household?.subgroups.keys};
 
-                                   final List<DropdownMenuItem<String>>
-                                       dropdownItems = [
-                                     const DropdownMenuItem(
-                                       value: 'All|All Family',
-                                       child: Text('All Family'),
-                                     ),
-                                     ...subgroupKeys.map(
-                                       (key) => DropdownMenuItem(
-                                         value: '$key|$key Subgroup',
-                                         child: Text('$key Subgroup'),
-                                       ),
-                                     ),
-                                     ...otherMembers.map(
-                                       (member) => DropdownMenuItem(
-                                         value:
-                                             '${member.uid}|${member.name.isEmpty ? member.email : member.name}',
-                                         child: Text(member.name.isEmpty
-                                             ? member.email
-                                             : member.name),
-                                       ),
-                                     ),
-                                   ];
+                                  final List<DropdownMenuItem<String>>
+                                      dropdownItems = [
+                                    const DropdownMenuItem(
+                                      value: 'All|All Family',
+                                      child: Text('All Family'),
+                                    ),
+                                    ...subgroupKeys.map(
+                                      (key) => DropdownMenuItem(
+                                        value: '$key|$key Subgroup',
+                                        child: Text('$key Subgroup'),
+                                      ),
+                                    ),
+                                    ...otherMembers.map(
+                                      (member) => DropdownMenuItem(
+                                        value:
+                                            '${member.uid}|${member.name.isEmpty ? member.email : member.name}',
+                                        child: Text(member.name.isEmpty
+                                            ? member.email
+                                            : member.name),
+                                      ),
+                                    ),
+                                  ];
+
+                                  final rawValue = '$_selectedAssignedTo|$_selectedAssignedToName';
+                                  final safeValue = dropdownItems.any((i) => i.value == rawValue)
+                                      ? rawValue
+                                      : 'All|All Family';
+                                  if (safeValue != rawValue) {
+                                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                                      if (mounted &&
+                                          '$_selectedAssignedTo|$_selectedAssignedToName' == rawValue) {
+                                        setState(() {
+                                          _selectedAssignedTo = 'All';
+                                          _selectedAssignedToName = 'All Family';
+                                        });
+                                      }
+                                    });
+                                  }
 
                                   return DropdownButtonFormField<String>(
+                                    key: ValueKey(safeValue),
                                     isExpanded: true,
-                                    initialValue:
-                                        '$_selectedAssignedTo|$_selectedAssignedToName',
+                                    initialValue: safeValue,
                                     dropdownColor: AppTheme.surfaceContainer,
                                     items: dropdownItems.map((item) {
                                       return DropdownMenuItem<String>(
@@ -568,17 +608,17 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                 child: TextButton.icon(
                                   onPressed: _openWhatsAppImportDialog,
                                   icon: Icon(
-                                    Icons.auto_awesome_rounded,
+                                    Icons.content_paste_rounded,
                                     size: 16,
                                     color: primaryColor,
                                   ),
                                   label: Text(
-                                    'OR PARSE BULK TEXT',
+                                    'Paste from WhatsApp / Notes',
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                       color: primaryColor,
-                                      letterSpacing: 0.8,
+                                      letterSpacing: 0.4,
                                     ),
                                   ),
                                 ),
@@ -588,12 +628,12 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                         ),
                         const SizedBox(height: 20),
 
-                        // Section 3: "Detected Items" Feed Header
+                        // Section 3: "Items" Feed Header
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Text(
-                              'Detected Items',
+                              'Items',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,

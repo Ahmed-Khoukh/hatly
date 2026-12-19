@@ -13,9 +13,15 @@ Future<bool?> showGlassConfirmationDialog({
 }) {
   final primaryColor = Theme.of(context).colorScheme.primary;
   final onPrimary = Theme.of(context).colorScheme.onPrimary;
-  final effectiveConfirmColor = confirmColor ?? primaryColor;
+  final effectiveConfirmColor = confirmColor == AppTheme.errorRed
+      ? const Color(0xFFDC2626)
+      : (confirmColor ?? primaryColor);
   final effectiveConfirmTextColor = confirmTextColor ??
-      (confirmColor != null ? Colors.white : onPrimary);
+      (confirmColor != null
+          ? (effectiveConfirmColor.computeLuminance() > 0.5
+              ? const Color(0xFF0B1120)
+              : Colors.white)
+          : onPrimary);
 
   return showDialog<bool>(
     context: context,

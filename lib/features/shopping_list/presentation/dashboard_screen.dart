@@ -26,11 +26,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   void _copyCode(String code) {
     Clipboard.setData(ClipboardData(text: code));
     setState(() => _isCopied = true);
-    final primaryColor = Theme.of(context).colorScheme.primary;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Invite code copied!'),
-        backgroundColor: primaryColor,
+      const SnackBar(
+        content: Text('Invite code copied!'),
       ),
     );
     Future.delayed(const Duration(seconds: 2), () {
@@ -66,104 +64,85 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 padding: const EdgeInsets.only(
                     left: 16, right: 16, top: 16, bottom: 120),
                   children: [
-                    // Family Group Glass Banner Card
+                    // Compact Household Strip (keeps active lists above the fold)
                     if (currentHousehold != null)
                       GlassCard(
-                        margin: const EdgeInsets.only(bottom: 16),
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        margin: const EdgeInsets.only(bottom: 14),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
+                        child: Row(
                           children: [
-                            Text(
-                              'Family Group',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: primaryColor,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              currentHousehold.name,
-                              overflow: TextOverflow.ellipsis,
-                              maxLines: 1,
-                              style: const TextStyle(
-                                color: AppTheme.textPrimary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 24,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-
-                            // Inset Invite Code Card (Tap to Copy)
-                            Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                onTap: () =>
-                                    _copyCode(currentHousehold.inviteCode),
-                                borderRadius: BorderRadius.circular(14),
-                                child: Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 16, vertical: 12),
-                                  decoration: BoxDecoration(
-                                    color: primaryColor.withValues(alpha: 0.08),
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(
-                                      color: _isCopied
-                                          ? primaryColor.withValues(alpha: 0.6)
-                                          : primaryColor.withValues(alpha: 0.25),
-                                      width: 1,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'FAMILY GROUP',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: primaryColor,
+                                      letterSpacing: 0.8,
                                     ),
                                   ),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            'INVITE CODE',
-                                            style: TextStyle(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.bold,
-                                              color: primaryColor.withValues(alpha: 0.8),
-                                              letterSpacing: 0.8,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            currentHousehold.inviteCode,
-                                            style: TextStyle(
-                                              color: primaryColor,
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 17,
-                                              letterSpacing: 1.2,
-                                            ),
-                                          ),
-                                        ],
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    currentHousehold.name,
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 1,
+                                    style: const TextStyle(
+                                      color: AppTheme.textPrimary,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Semantics(
+                              button: true,
+                              label: 'Copy invite code ${currentHousehold.inviteCode}',
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () =>
+                                      _copyCode(currentHousehold.inviteCode),
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 7),
+                                    decoration: BoxDecoration(
+                                      color: primaryColor.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: _isCopied
+                                            ? primaryColor.withValues(alpha: 0.6)
+                                            : primaryColor.withValues(alpha: 0.3),
                                       ),
-                                      Container(
-                                        padding: const EdgeInsets.all(8),
-                                        decoration: BoxDecoration(
-                                          color: _isCopied
-                                              ? primaryColor.withValues(alpha: 0.2)
-                                              : const Color(0x14FFFFFF),
-                                          borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          currentHousehold.inviteCode,
+                                          style: TextStyle(
+                                            color: primaryColor,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 12,
+                                            letterSpacing: 0.6,
+                                          ),
                                         ),
-                                        child: Icon(
+                                        const SizedBox(width: 6),
+                                        Icon(
                                           _isCopied
                                               ? Icons.check_rounded
                                               : Icons.copy_rounded,
-                                          color: _isCopied
-                                              ? primaryColor
-                                              : AppTheme.textPrimary,
-                                          size: 18,
+                                          color: primaryColor,
+                                          size: 15,
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -280,7 +259,7 @@ void _confirmDeleteList(
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Shopping list "${list.title}" deleted'),
-          backgroundColor: AppTheme.errorRed,
+          backgroundColor: Colors.red.shade900,
         ),
       );
     }
@@ -512,7 +491,9 @@ class _ShoppingListCard extends ConsumerWidget {
                   ),
                 ),
                 child: TweenAnimationBuilder<double>(
-                  duration: const Duration(milliseconds: 500),
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 500),
                   curve: Curves.easeOutCubic,
                   tween: Tween<double>(begin: 0.0, end: progress),
                   builder: (context, animValue, child) {

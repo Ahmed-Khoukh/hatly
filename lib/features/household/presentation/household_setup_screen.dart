@@ -76,15 +76,8 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
     final primaryColor = Theme.of(context).colorScheme.primary;
     final onPrimary = Theme.of(context).colorScheme.onPrimary;
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) {
-          ref.read(authControllerProvider.notifier).signOut();
-        }
-      },
-      child: Scaffold(
-        body: Stack(
+    return Scaffold(
+      body: Stack(
           children: [
             Container(
               decoration: BoxDecoration(
@@ -116,7 +109,7 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
                               ),
                               const SizedBox(height: 8),
                               const Text(
-                                'Manage your household grocery lists together seamlessly.',
+                                'Shared family grocery lists, updated live.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: AppTheme.textSecondary,
@@ -299,6 +292,8 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
                                     const SizedBox(height: 20),
                                     TextFormField(
                                       controller: _nameController,
+                                      textInputAction: TextInputAction.done,
+                                      onFieldSubmitted: (_) => _submitCreate(),
                                       style: const TextStyle(color: AppTheme.textPrimary),
                                       decoration: const InputDecoration(
                                         labelText: 'Family Name',
@@ -316,11 +311,11 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
                                     ElevatedButton(
                                       onPressed: state.isLoading ? null : _submitCreate,
                                       child: state.isLoading
-                                          ? const SizedBox(
+                                          ? SizedBox(
                                               height: 24,
                                               width: 24,
                                               child: CircularProgressIndicator(
-                                                color: Color(0xFF00391C),
+                                                color: onPrimary,
                                                 strokeWidth: 2.5,
                                               ),
                                             )
@@ -357,6 +352,8 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
                                     TextFormField(
                                       controller: _codeController,
                                       textCapitalization: TextCapitalization.characters,
+                                      textInputAction: TextInputAction.done,
+                                      onFieldSubmitted: (_) => _submitJoin(),
                                       style: const TextStyle(
                                         color: AppTheme.textPrimary,
                                         letterSpacing: 2.0,
@@ -378,11 +375,11 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
                                     ElevatedButton(
                                       onPressed: state.isLoading ? null : _submitJoin,
                                       child: state.isLoading
-                                          ? const SizedBox(
+                                          ? SizedBox(
                                               height: 24,
                                               width: 24,
                                               child: CircularProgressIndicator(
-                                                color: Color(0xFF00391C),
+                                                color: onPrimary,
                                                 strokeWidth: 2.5,
                                               ),
                                             )
@@ -402,7 +399,6 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
           ),
         ],
       ),
-    ),
-  );
+    );
   }
 }

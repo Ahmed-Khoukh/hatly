@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:googleapis_auth/auth_io.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/firebase_providers.dart';
@@ -12,12 +12,19 @@ import '../providers/firebase_providers.dart';
 final notificationServiceProvider = Provider<NotificationService>((ref) {
   return NotificationService(
     firestore: ref.watch(firebaseFirestoreProvider),
+    auth: ref.watch(firebaseAuthProvider),
     messaging: ref.watch(firebaseMessagingProvider),
   );
 });
 
 class NotificationService {
+  static const String defaultWorkerUrl = String.fromEnvironment(
+    'FCM_WORKER_URL',
+    defaultValue: 'https://hatly-fcm-worker.ahmedkhoukh.workers.dev',
+  );
+
   final FirebaseFirestore firestore;
+  final FirebaseAuth? auth;
   final FirebaseMessaging? messaging;
   final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
@@ -29,6 +36,7 @@ class NotificationService {
 
   NotificationService({
     required this.firestore,
+    this.auth,
     this.messaging,
   });
 
@@ -359,83 +367,51 @@ class NotificationService {
     return targetTokens.toList();
   }
 
-  /// FCM HTTP v1 Service Account Push Dispatcher (reuses one OAuth client per batch)
+  /// Dispatches FCM HTTP v1 push notifications through the Hatly Cloudflare Worker
+  /// authenticated with the signed-in user's Firebase Auth ID token.
   Future<void> sendFcmV1PushBatch({
     required String title,
     required String body,
     required String householdId,
     required List<String> recipientTokens,
     String? senderUid,
-    Map<String, dynamic>? serviceAccountJson,
   }) async {
-    if (serviceAccountJson == null || recipientTokens.isEmpty) return;
+    if (recipientTokens.isEmpty) return;
 
-    AutoRefreshingAuthClient? client;
+    final idToken = await auth?.currentUser?.getIdToken();
+    if (idToken == null || idToken.isEmpty) {
+      debugPrint('FCM Worker push skipped: user not signed in.');
+      return;
+    }
+
+    final workerBase = defaultWorkerUrl.replaceAll(RegExp(r'/+$'), '');
+    final endpoint = Uri.parse('$workerBase/send');
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
     try {
-      final accountCredentials =
-          ServiceAccountCredentials.fromJson(serviceAccountJson);
-      final scopes = ['https://www.googleapis.com/auth/firebase.messaging'];
+      final request = await client
+          .postUrl(endpoint)
+          .timeout(const Duration(seconds: 15));
+      request.headers.contentType = ContentType.json;
+      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $idToken');
+      request.write(jsonEncode({
+        'title': title,
+        'body': body,
+        'householdId': householdId,
+        'recipientTokens': recipientTokens,
+        'senderUid': senderUid ?? '',
+      }));
 
-      client = await clientViaServiceAccount(accountCredentials, scopes);
-      final projectId =
-          serviceAccountJson['project_id'] as String? ?? 'hatly-app-2026';
-      final endpoint = Uri.parse(
-        'https://fcm.googleapis.com/v1/projects/$projectId/messages:send',
-      );
-
-      await Future.wait(
-        recipientTokens.map((token) async {
-          final payload = buildFcmV1Payload(
-            title: title,
-            body: body,
-            householdId: householdId,
-            recipientToken: token,
-            senderUid: senderUid,
-          );
-          final response = await client!.post(
-            endpoint,
-            headers: {'content-type': 'application/json'},
-            body: jsonEncode(payload),
-          );
-          debugPrint('FCM HTTP v1 Status Code: ${response.statusCode}');
-          if (response.statusCode == 404) {
-            debugPrint('⚠️ Target token UNREGISTERED (404): skipping stale token.');
-          }
-        }),
+      final response =
+          await request.close().timeout(const Duration(seconds: 15));
+      final responseBody = await response.transform(utf8.decoder).join();
+      debugPrint(
+        'FCM Worker Status Code: ${response.statusCode} | Body: $responseBody',
       );
     } catch (e) {
-      debugPrint('FCM HTTP v1 Push error: $e');
+      debugPrint('FCM Worker push error: $e');
     } finally {
-      client?.close();
+      client.close(force: true);
     }
-  }
-
-  Map<String, dynamic>? _getServiceAccountJson() {
-    // shortcut: ships FCM service account in .env asset for Spark free tier; move to a free Cloudflare Worker and rotate the key before publishing to strangers
-    final privateKey = dotenv.env['FCM_PRIVATE_KEY'];
-    final projectId = dotenv.env['FCM_PROJECT_ID'];
-    final clientEmail = dotenv.env['FCM_CLIENT_EMAIL'];
-    final privateKeyId = dotenv.env['FCM_PRIVATE_KEY_ID'];
-    final clientId = dotenv.env['FCM_CLIENT_ID'];
-
-    if (privateKey == null || privateKey.isEmpty || clientEmail == null || clientEmail.isEmpty) {
-      return null;
-    }
-
-    return {
-      "type": "service_account",
-      "project_id": projectId ?? "hatly-app-2026",
-      "private_key_id": privateKeyId ?? "",
-      "private_key": privateKey.replaceAll(r'\n', '\n'),
-      "client_email": clientEmail,
-      "client_id": clientId ?? "",
-      "auth_uri": "https://accounts.google.com/o/oauth2/auth",
-      "token_uri": "https://oauth2.googleapis.com/token",
-      "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
-      "client_x509_cert_url":
-          "https://www.googleapis.com/robot/v1/metadata/x509/${Uri.encodeComponent(clientEmail)}",
-      "universe_domain": "googleapis.com"
-    };
   }
 
   /// Push a real-time list update notification to assigned family member(s).
@@ -481,16 +457,14 @@ class NotificationService {
         senderUid: senderUid,
       );
 
-      final serviceAccountJson = _getServiceAccountJson();
-      if (serviceAccountJson != null && targetTokens.isNotEmpty) {
-        // 4. Dispatch direct high-priority FCM v1 Push to all target tokens using one OAuth client
+      if (targetTokens.isNotEmpty) {
+        // 4. Dispatch high-priority FCM v1 Push via Cloudflare Worker
         await sendFcmV1PushBatch(
           title: title,
           body: body,
           householdId: householdId ?? '',
           recipientTokens: targetTokens,
           senderUid: senderUid,
-          serviceAccountJson: serviceAccountJson,
         );
       }
     } catch (e) {
@@ -532,16 +506,14 @@ class NotificationService {
         senderUid: senderUid,
       );
 
-      final serviceAccountJson = _getServiceAccountJson();
-      if (serviceAccountJson != null && targetTokens.isNotEmpty) {
-        // Dispatch direct high-priority FCM v1 Push to all target tokens using one OAuth client
+      if (targetTokens.isNotEmpty) {
+        // Dispatch high-priority FCM v1 Push via Cloudflare Worker
         await sendFcmV1PushBatch(
           title: title,
           body: body,
           householdId: householdId ?? '',
           recipientTokens: targetTokens,
           senderUid: senderUid,
-          serviceAccountJson: serviceAccountJson,
         );
       }
     } catch (e) {

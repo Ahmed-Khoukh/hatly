@@ -1,5 +1,5 @@
 # Project Snapshot — Hatly (`snapshot.md`)
-*Last Updated: 2026-12-09*
+*Last Updated: 2026-12-19*
 
 ---
 
@@ -16,8 +16,9 @@
 - **Theme-Adaptive Live Quick-Add Dock:** Bottom sheet in `ActiveListScreen` dynamically adapts to active theme background gradient (`bgGradient.colors.last`) with glass border and drop shadow, eliminating mismatched hardcoded container colors.
 - **Luminous Halo Navigation Dock:** True Floating HUD Overlay (`Stack` architecture) with 100% transparent side/bottom gaps and continuous pass-through scrolling (lists scroll completely underneath and past the dock), real-time backdrop blur (`sigma: 25`), dynamic theme surface tint (`theme.backgroundGradient.colors.last`), floating capsule geometry (`borderRadius: 32`), and borderless active tab luminous halo glow (radial ambient light behind icon with icon/text drop shadows).
 - **Dynamic Category Icons & Interactive Assignment Chips:** Dashboard active shopping list cards dynamically resolve first-item category store icons/colors, feature merged interactive assignment pills (`[ 👤 Name ▾ ]`) with direct tap-to-reassign modal triggers, and enhanced 0% progress track border affordances.
-- **100% Theme-Adaptive & Floating SnackBars:** Global floating SnackBar system (`SnackBarBehavior.floating`, `insetPadding: bottom 90`) elevated cleanly above the floating navigation dock with dynamic theme accent adaptation (`primary`, `onPrimary`, `surfaceContainer`, `elevation: 8`).
-- **Interactive Invite Code Banner:** Tap-anywhere copy-to-clipboard invite code card with theme-accent sheen, tactile ripple, and copy status micro-feedback.
+- **High-Contrast Floating SnackBars:** Global floating SnackBar system (`SnackBarBehavior.floating`, `insetPadding: bottom 90`) using dark `surfaceContainer` with light text for readable contrast and `Colors.red.shade900` for destructive/error alerts.
+- **Compact Household Strip & Tap Feedback:** Single-row household header with tap-to-copy invite pill on Dashboard, `Ink`-backed visible tap ripples and theme-locked glow in `GlassCard`, unified reassign pills across Dashboard & Active List, and Material icon badges.
+- **Android UX, Edge-to-Edge & Anti-Slop Polish:** Safe-area `bottomSheet` + bottom list clearance and full-row item toggle on `ActiveListScreen`, Android Back-to-Home in `MainShellScreen`, safe Back behavior + `AutofillGroup` keyboard chaining on Auth/Setup, WCAG-AA destructive dialog buttons (`#DC2626`), subgroup delete confirmation, and Reduce Motion support.
 - **10-Theme Dynamic Switcher:** 10 curated Glassmorphic themes (`theme_presets.dart`) with instant live preview, `SharedPreferences` persistence (`theme_controller.dart`), and reactive `activeGradientProvider` across all 9 screens.
 - **Theme Centralization:** 100% centralized single-file theme architecture via [`AppTheme`](file:///c:/Users/ahmed/Desktop/flutter/hatly/lib/app/config/theme.dart) + [`ThemePreset`](file:///c:/Users/ahmed/Desktop/flutter/hatly/lib/app/config/theme_presets.dart).
 - **Memory & Lifecycle Safety:** All dialog `TextEditingController` instances bound to `try-finally` or `StatefulWidget` disposal cycles.
@@ -25,7 +26,8 @@
 - **Responsive UI & Multi-Device:** Hardened for 320dp small screens, large tablets (max-width card constraints), font scaling (1.5x+), and strict viewport bounds.
 - **Accessibility (a11y):** WCAG AA Compliant — 48x48dp touch targets, 4.8:1 input hint contrast, `Semantics` screen reader labels on tabs/checkboxes/pills, full icon tooltips.
 - **Live Security Rules:** Deployed to Firebase project `hatly-app-2026` via Firebase MCP.
-- **Firebase Infrastructure:** Spark Free Tier (Direct FCM HTTP v1 OAuth 2.0 via `googleapis_auth` + `.env`, no Cloud Functions).
+- **Firebase Infrastructure & Secure Push:** Spark Free Tier (no Cloud Functions). Closed-app FCM HTTP v1 push dispatches route through `cloudflare-worker/` (`https://hatly-fcm-worker.ahmedkhoukh.workers.dev`) using Firebase Auth ID token verification and Cloudflare Worker secrets — zero `.env` or service account keys bundled in the APK.
+- **Release Packaging (`v1.0.0+1`):** Application ID & Kotlin package set to `com.ahmedkhoukh.hatly`, registered in Firebase `hatly-app-2026`, signed via gitignored `android/key.properties` + `android/app/upload-keystore.jks` (with debug fallback), static adaptive v1 launcher icon across `mipmap-mdpi`..`mipmap-xxxhdpi`, and NovaStream-style `README.md`.
 - **Future Work & Roadmap:** Comprehensive specifications documented in [`FUTURE_WORK.md`](file:///c:/Users/ahmed/Desktop/flutter/hatly/FUTURE_WORK.md) covering Firestore Notification TTL policies, client query limits, offline persistence, family spending analytics, and voice list creation.
 - **Image Strategy & Optimization Guide:** Documented in [`IMAGE_OPTIMIZATION_GUIDE.md`](file:///c:/Users/ahmed/Desktop/flutter/hatly/IMAGE_OPTIMIZATION_GUIDE.md) covering client Base64 tuning, Firestore subcollections, Cloudflare R2, and Cloudinary free tier architectures.
 
@@ -59,7 +61,7 @@
 | **`completedListsProvider`** | [`shopping_list_controller.dart`](file:///c:/Users/ahmed/Desktop/flutter/hatly/lib/features/shopping_list/presentation/shopping_list_controller.dart) | `StreamProvider<List<ShoppingListModel>>` | Streams the 30 most recent completed lists in current household. |
 | **`singleListProvider`** | [`shopping_list_controller.dart`](file:///c:/Users/ahmed/Desktop/flutter/hatly/lib/features/shopping_list/presentation/shopping_list_controller.dart) | `StreamProvider.family<ShoppingListModel?, id>` | Streams a specific shopping list document. |
 | **`shoppingListControllerProvider`**| [`shopping_list_controller.dart`](file:///c:/Users/ahmed/Desktop/flutter/hatly/lib/features/shopping_list/presentation/shopping_list_controller.dart) | `StateNotifier<AsyncValue<void>>` | Actions: `createList()`, `addItemToList()`, `updateItemStatus()`, `removeItemFromList()`, `updateListAssignment()`, `completeList()`, `deleteList()`. |
-| **`notificationServiceProvider`** | [`notification_service.dart`](file:///c:/Users/ahmed/Desktop/flutter/hatly/lib/core/services/notification_service.dart) | `Provider<NotificationService>` | Native notifications, FCM token sync, topic subscriptions, HTTP v1 push dispatches. |
+| **`notificationServiceProvider`** | [`notification_service.dart`](file:///c:/Users/ahmed/Desktop/flutter/hatly/lib/core/services/notification_service.dart) | `Provider<NotificationService>` | Native notifications, FCM token sync, topic subscriptions, Cloudflare Worker FCM HTTP v1 push dispatches. |
 
 ---
 

@@ -155,11 +155,9 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
         );
 
     if (mounted) {
-      final primaryColor = Theme.of(context).colorScheme.primary;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('✓ "$text" added to list'),
-          backgroundColor: primaryColor,
+          content: Text('"$text" added to list'),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -185,7 +183,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Shopping list "$listTitle" deleted'),
-            backgroundColor: AppTheme.errorRed,
+            backgroundColor: Colors.red.shade900,
           ),
         );
       }
@@ -200,11 +198,9 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
           assignedToName: assignedToName,
         );
 
-    final primaryColor = Theme.of(context).colorScheme.primary;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('✓ List updated! Notification sent to $assignedToName'),
-        backgroundColor: primaryColor,
+        content: Text('List updated! Notification sent to $assignedToName'),
       ),
     );
   }
@@ -412,7 +408,9 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(6),
                             child: TweenAnimationBuilder<double>(
-                              duration: const Duration(milliseconds: 500),
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 500),
                               curve: Curves.easeOutCubic,
                               tween: Tween<double>(begin: 0.0, end: progress),
                               builder: (context, animValue, child) {
@@ -429,71 +427,79 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                         ),
                         const SizedBox(height: 12),
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Expanded(
-                              child: Row(
-                                children: [
-                                  const Icon(Icons.person_outline_rounded,
-                                      size: 13, color: AppTheme.textSecondary),
-                                  const SizedBox(width: 4),
-                                  Expanded(
-                                    child: Text(
-                                      'Assigned to: ${list.assignedToName}',
-                                      overflow: TextOverflow.ellipsis,
-                                      maxLines: 1,
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: AppTheme.textSecondary,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            if (isOwner)
-                              Semantics(
-                                button: true,
-                                label: 'Reassign list from ${list.assignedToName}',
-                                child: InkWell(
-                                  onTap: () => showReassignListDialog(
-                                    context: context,
-                                    ref: ref,
-                                    list: list,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 6),
-                                    decoration: BoxDecoration(
-                                      color: primaryColor
-                                          .withValues(alpha: 0.15),
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                          color: primaryColor
-                                              .withValues(alpha: 0.3)),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Icon(Icons.swap_horiz_rounded,
-                                            size: 14,
-                                            color: primaryColor),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          'Change',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
-                                            color: primaryColor,
-                                          ),
+                            Flexible(
+                              child: Semantics(
+                                button: isOwner,
+                                label: isOwner
+                                    ? 'Assigned to ${list.assignedToName}. Tap to change assignment.'
+                                    : 'Assigned to ${list.assignedToName}',
+                                child: Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    onTap: isOwner
+                                        ? () => showReassignListDialog(
+                                              context: context,
+                                              ref: ref,
+                                              list: list,
+                                            )
+                                        : null,
+                                    borderRadius: BorderRadius.circular(20),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 5),
+                                      decoration: BoxDecoration(
+                                        color: isOwner
+                                            ? primaryColor.withValues(alpha: 0.12)
+                                            : const Color(0x14FFFFFF),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color: isOwner
+                                              ? primaryColor.withValues(alpha: 0.3)
+                                              : const Color(0x1FFFFFFF),
+                                          width: 1,
                                         ),
-                                      ],
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.person_rounded,
+                                            size: 13,
+                                            color: isOwner
+                                                ? primaryColor
+                                                : AppTheme.textSecondary,
+                                          ),
+                                          const SizedBox(width: 5),
+                                          Flexible(
+                                            child: Text(
+                                              list.assignedToName,
+                                              overflow: TextOverflow.ellipsis,
+                                              maxLines: 1,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                                color: isOwner
+                                                    ? primaryColor
+                                                    : AppTheme.textSecondary,
+                                              ),
+                                            ),
+                                          ),
+                                          if (isOwner) ...[
+                                            const SizedBox(width: 2),
+                                            Icon(
+                                              Icons.arrow_drop_down_rounded,
+                                              size: 16,
+                                              color: primaryColor,
+                                            ),
+                                          ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
+                            ),
                           ],
                         ),
                       ],
@@ -503,7 +509,11 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                   // Grouped Items Checklist Stream
                   Expanded(
                     child: ListView(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: EdgeInsets.only(
+                        left: 16,
+                        right: 16,
+                        bottom: isOwner ? 150 : 96,
+                      ),
                       children: [
                         ...groupedItems.entries.map((entry) {
                           final catName = entry.key;
@@ -562,8 +572,10 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                 ),
               ],
             ),
-            child: isOwner
-                ? Column(
+            child: SafeArea(
+              top: false,
+              child: isOwner
+                  ? Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       // Dynamic Category Selector Pills Bar for Owner
@@ -682,10 +694,9 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                           .read(shoppingListControllerProvider.notifier)
                           .completeList(widget.listId);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: const Text(
+                        const SnackBar(
+                          content: Text(
                               'Shopping trip finished! List moved to History.'),
-                          backgroundColor: primaryColor,
                         ),
                       );
                       Navigator.pop(context);
@@ -697,6 +708,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                           fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                   ),
+            ),
           ),
         );
       },
@@ -786,62 +798,56 @@ class _CategorySection extends ConsumerWidget {
         ...items.map((item) {
           final isBought = item.status == 'bought';
           final isOutOfStock = item.status == 'outOfStock';
+          void toggleBought() {
+            final newStatus = isBought ? 'pending' : 'bought';
+            ref.read(shoppingListControllerProvider.notifier).updateItemStatus(
+                  listId: listId,
+                  itemId: item.id,
+                  status: newStatus,
+                );
+          }
 
           return GlassCard(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(12),
+            onTap: isOwner ? null : toggleBought,
             child: Row(
               children: [
-                // Status Check Indicator with 48x48dp Touch Target & Semantics
+                // Status Check Indicator with 48x48dp Visual Target & Semantics
                 Semantics(
                   checked: isBought,
                   label: '${isBought ? "Mark as pending" : "Mark as bought"} ${item.name}',
                   button: true,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: isOwner
-                        ? null // Owner is in read-only monitoring mode
-                        : () {
-                            final newStatus = isBought ? 'pending' : 'bought';
-                            ref
-                                .read(shoppingListControllerProvider.notifier)
-                                .updateItemStatus(
-                                  listId: listId,
-                                  itemId: item.id,
-                                  status: newStatus,
-                                );
-                          },
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    alignment: Alignment.center,
                     child: Container(
-                      width: 48,
-                      height: 48,
-                      alignment: Alignment.center,
-                      child: Container(
-                        width: 26,
-                        height: 26,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isBought
+                            ? primaryColor
+                            : (isOutOfStock
+                                ? AppTheme.errorRed.withValues(alpha: 0.2)
+                                : Colors.transparent),
+                        border: Border.all(
                           color: isBought
                               ? primaryColor
                               : (isOutOfStock
-                                  ? AppTheme.errorRed.withValues(alpha: 0.2)
-                                  : Colors.transparent),
-                          border: Border.all(
-                            color: isBought
-                                ? primaryColor
-                                : (isOutOfStock
-                                    ? AppTheme.errorRed
-                                    : AppTheme.textSecondary.withValues(alpha: 0.5)),
-                            width: 2,
-                          ),
+                                  ? AppTheme.errorRed
+                                  : AppTheme.textSecondary.withValues(alpha: 0.5)),
+                          width: 2,
                         ),
-                        child: isBought
-                            ? Icon(Icons.check_rounded,
-                                size: 16, color: onPrimary)
-                            : (isOutOfStock
-                                ? const Icon(Icons.close_rounded,
-                                    size: 16, color: AppTheme.errorRed)
-                                : null),
                       ),
+                      child: isBought
+                          ? Icon(Icons.check_rounded,
+                              size: 16, color: onPrimary)
+                          : (isOutOfStock
+                              ? const Icon(Icons.close_rounded,
+                                  size: 16, color: AppTheme.errorRed)
+                              : null),
                     ),
                   ),
                 ),
@@ -913,6 +919,8 @@ class _CategorySection extends ConsumerWidget {
                             children: [
                               AppImageView(
                                 imageUrl: item.imageUrl!,
+                                width: 40,
+                                height: 40,
                                 fit: BoxFit.cover,
                               ),
                               Positioned(
@@ -953,7 +961,6 @@ class _CategorySection extends ConsumerWidget {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text('Item "${item.name}" removed'),
-                          backgroundColor: primaryColor,
                           duration: const Duration(seconds: 2),
                         ),
                       );

@@ -89,8 +89,7 @@ class ThemeSelectorSection extends ConsumerWidget {
                       ScaffoldMessenger.of(context).hideCurrentSnackBar();
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('✓ Theme switched to ${preset.emoji} ${preset.name}'),
-                          backgroundColor: preset.primary,
+                          content: Text('Theme switched to ${preset.emoji} ${preset.name}'),
                           duration: const Duration(seconds: 2),
                         ),
                       );

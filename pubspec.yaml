@@ -1,7 +1,7 @@
 name: hatly
-description: "A new Flutter project."
+description: "Real-time family shopping list Android app built with Flutter, Riverpod, and Firebase."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.12.2
@@ -17,8 +17,6 @@ dependencies:
   firebase_messaging: ^15.2.4
   google_fonts: ^8.2.0
   flutter_local_notifications: ^22.1.0
-  googleapis_auth: ^1.4.1
-  flutter_dotenv: ^5.1.0
   shared_preferences: ^2.5.5
   image_picker: ^1.1.2
 
@@ -30,5 +28,4 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - .env
     - assets/images/

@@ -31,42 +31,53 @@ class GlassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveFill = fillColor ?? Colors.white.withValues(alpha: 0.08);
     final effectiveBorder = borderColor ?? Colors.white.withValues(alpha: 0.2);
+    final primaryColor = Theme.of(context).colorScheme.primary;
+    final radius = BorderRadius.circular(borderRadius);
 
-    Widget content = Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: effectiveFill,
-        borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(
-          color: effectiveBorder,
-          width: 1,
-        ),
-        boxShadow: hasActiveGlow
-            ? [
-                BoxShadow(
-                  color: const Color(0xFF64DD91).withValues(alpha: 0.3),
-                  blurRadius: 15,
-                  spreadRadius: 1,
-                ),
-              ]
-            : null,
+    final decoration = BoxDecoration(
+      color: effectiveFill,
+      borderRadius: radius,
+      border: Border.all(
+        color: effectiveBorder,
+        width: 1,
       ),
-      child: child,
+      boxShadow: hasActiveGlow
+          ? [
+              BoxShadow(
+                color: primaryColor.withValues(alpha: 0.3),
+                blurRadius: 15,
+                spreadRadius: 1,
+              ),
+            ]
+          : null,
     );
 
-    if (onTap != null) {
-      content = InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(borderRadius),
-        child: content,
-      );
-    }
+    final Widget content = onTap != null
+        ? Material(
+            color: Colors.transparent,
+            child: Ink(
+              decoration: decoration,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: radius,
+                child: Padding(
+                  padding: padding ?? EdgeInsets.zero,
+                  child: child,
+                ),
+              ),
+            ),
+          )
+        : Container(
+            padding: padding,
+            decoration: decoration,
+            child: child,
+          );
 
     if (!enableBlur) {
       return Container(
         margin: margin,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(borderRadius),
+          borderRadius: radius,
           child: content,
         ),
       );
@@ -75,7 +86,7 @@ class GlassCard extends StatelessWidget {
     return Container(
       margin: margin,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(borderRadius),
+        borderRadius: radius,
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
           child: content,

@@ -24,6 +24,15 @@ migrate_working_dir/
 # Dotenv secrets
 .env
 
+# Android release signing
+*.jks
+*.keystore
+android/key.properties
+
+# Cloudflare Wrangler local state
+.wrangler/
+cloudflare-worker/.wrangler/
+
 # Flutter/Dart/Pub related
 **/doc/api/
 **/ios/Flutter/.last_build_id

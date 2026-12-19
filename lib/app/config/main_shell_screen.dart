@@ -193,8 +193,15 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
       _currentIndex = 0;
     }
 
-    return Stack(
-      children: [
+    return PopScope(
+      canPop: _currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _currentIndex != 0) {
+          setState(() => _currentIndex = 0);
+        }
+      },
+      child: Stack(
+        children: [
         // 1. Root full-screen theme gradient that flows behind the entire screen and floating dock
         RepaintBoundary(
           child: SizedBox.expand(
@@ -303,6 +310,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
           ),
         ),
       ],
+    ),
     );
   }
 }
@@ -348,7 +356,9 @@ class _NavBarItem extends StatelessWidget {
                   children: [
                     // Soft Radial Ambient Glow behind Icon
                     AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 250),
                       curve: Curves.easeOutCubic,
                       width: isSelected ? 38 : 0,
                       height: isSelected ? 38 : 0,
