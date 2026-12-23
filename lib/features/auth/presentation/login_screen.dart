@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/config/theme.dart';
+import '../../../core/utils/localization_helpers.dart';
 import '../../../core/widgets/glass_card.dart';
 import 'auth_controller.dart';
 
@@ -57,6 +58,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final initialDataState = ref.watch(appInitialDataLoaderProvider);
 
     final isPreloading = authUser != null && initialDataState.isLoading;
+    final l10n = context.l10n;
     final bgGradient = ref.watch(activeGradientProvider);
     final primaryColor = Theme.of(context).colorScheme.primary;
     final onPrimary = Theme.of(context).colorScheme.onPrimary;
@@ -73,17 +75,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           return;
         }
 
-        String errorMsg = 'An unexpected error occurred. Please try again.';
+        String errorMsg = l10n.authUnexpectedError;
 
         if (error is FirebaseAuthException) {
           if (error.code == 'user-not-found' ||
               error.code == 'wrong-password' ||
               error.code == 'invalid-credential') {
-            errorMsg = 'Incorrect email or password. Please try again.';
+            errorMsg = l10n.authInvalidCredential;
           } else if (error.code == 'email-already-in-use') {
-            errorMsg = 'An account already exists with this email.';
+            errorMsg = l10n.authEmailInUse;
           } else if (error.code == 'weak-password') {
-            errorMsg = 'Password is too weak. Please use at least 6 characters.';
+            errorMsg = l10n.authWeakPassword;
           } else {
             errorMsg = error.message ?? error.code;
           }
@@ -144,20 +146,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 20),
-                      const Text(
-                        'Loading your family lists...',
+                      Text(
+                        l10n.loadingLists,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
                           color: AppTheme.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
-                        'Preparing your collaborative shopping workspace',
+                      Text(
+                        l10n.preparingWorkspace,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 12,
                           color: AppTheme.textSecondary,
                         ),
@@ -223,7 +225,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Hatly',
+                      l10n.appTitle,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             fontWeight: FontWeight.bold,
@@ -233,7 +235,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Collaborative Family Shopping Lists',
+                      l10n.loginSubtitle,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: AppTheme.textSecondary,
@@ -261,7 +263,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     child: Semantics(
                                       selected: !_isSignUp,
                                       button: true,
-                                      label: 'Sign In tab',
+                                      label: l10n.signInTabLabel,
                                       child: GestureDetector(
                                         onTap: () => setState(() => _isSignUp = false),
                                         child: AnimatedContainer(
@@ -276,7 +278,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                             borderRadius: BorderRadius.circular(10),
                                           ),
                                           child: Text(
-                                            'Sign In',
+                                            l10n.signIn,
                                             textAlign: TextAlign.center,
                                             style: TextStyle(
                                               fontWeight: FontWeight.bold,
@@ -293,7 +295,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     child: Semantics(
                                       selected: _isSignUp,
                                       button: true,
-                                      label: 'Sign Up tab',
+                                      label: l10n.signUpTabLabel,
                                       child: GestureDetector(
                                         onTap: () => setState(() => _isSignUp = true),
                                         child: AnimatedContainer(
@@ -308,7 +310,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                             borderRadius: BorderRadius.circular(10),
                                           ),
                                           child: Text(
-                                            'Sign Up',
+                                            l10n.signUp,
                                             textAlign: TextAlign.center,
                                             style: TextStyle(
                                               fontWeight: FontWeight.bold,
@@ -337,13 +339,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       textInputAction: TextInputAction.next,
                                       autofillHints: const [AutofillHints.name],
                                       style: const TextStyle(color: AppTheme.textPrimary),
-                                      decoration: const InputDecoration(
-                                        labelText: 'Full Name',
-                                        prefixIcon: Icon(Icons.person_outline),
+                                      decoration: InputDecoration(
+                                        labelText: l10n.fullName,
+                                        prefixIcon: const Icon(Icons.person_outline),
                                       ),
                                       validator: (val) {
                                         if (_isSignUp && (val == null || val.trim().isEmpty)) {
-                                          return 'Please enter your full name';
+                                          return l10n.enterFullName;
                                         }
                                         return null;
                                       },
@@ -351,23 +353,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     const SizedBox(height: 16),
                                   ],
 
-                                  // Email Address
+                                  // Email Address (always LTR)
                                   TextFormField(
                                     controller: _emailController,
                                     keyboardType: TextInputType.emailAddress,
+                                    textDirection: TextDirection.ltr,
                                     textInputAction: TextInputAction.next,
                                     autofillHints: const [AutofillHints.email],
                                     style: const TextStyle(color: AppTheme.textPrimary),
-                                    decoration: const InputDecoration(
-                                      labelText: 'Email Address',
-                                      prefixIcon: Icon(Icons.email_outlined),
+                                    decoration: InputDecoration(
+                                      labelText: l10n.emailAddress,
+                                      prefixIcon: const Icon(Icons.email_outlined),
                                     ),
                                     validator: (val) {
                                       if (val == null || val.trim().isEmpty) {
-                                        return 'Please enter your email';
+                                        return l10n.enterEmail;
                                       }
                                       if (!val.contains('@')) {
-                                        return 'Please enter a valid email';
+                                        return l10n.enterValidEmail;
                                       }
                                       return null;
                                     },
@@ -378,6 +381,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   TextFormField(
                                     controller: _passwordController,
                                     obscureText: _obscurePassword,
+                                    textDirection: TextDirection.ltr,
                                     textInputAction: TextInputAction.done,
                                     autofillHints: [
                                       _isSignUp
@@ -387,10 +391,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     onFieldSubmitted: (_) => _submit(),
                                     style: const TextStyle(color: AppTheme.textPrimary),
                                     decoration: InputDecoration(
-                                      labelText: 'Password',
+                                      labelText: l10n.password,
                                       prefixIcon: const Icon(Icons.lock_outline),
                                       suffixIcon: IconButton(
-                                        tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                                        tooltip: _obscurePassword
+                                            ? l10n.showPassword
+                                            : l10n.hidePassword,
                                         icon: Icon(
                                           _obscurePassword
                                               ? Icons.visibility_outlined
@@ -405,10 +411,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     ),
                                     validator: (val) {
                                       if (val == null || val.trim().isEmpty) {
-                                        return 'Please enter your password';
+                                        return l10n.enterPassword;
                                       }
                                       if (val.length < 6) {
-                                        return 'Password must be at least 6 characters';
+                                        return l10n.passwordMinLength;
                                       }
                                       return null;
                                     },
@@ -434,7 +440,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       ),
                                     )
                                   : Text(
-                                      _isSignUp ? 'Create Account' : 'Sign In',
+                                      _isSignUp ? l10n.createAccount : l10n.signIn,
                                       style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,

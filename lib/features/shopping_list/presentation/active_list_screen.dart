@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../app/config/theme.dart';
+import '../../../core/utils/localization_helpers.dart';
 import '../../../core/widgets/app_image_view.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/glass_dialog.dart';
@@ -57,6 +58,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
 
   void _showImageSourcePicker() {
     final primaryColor = Theme.of(context).colorScheme.primary;
+    final l10n = context.l10n;
 
     showModalBottomSheet(
       context: context,
@@ -80,18 +82,18 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Attach Item Reference Photo',
-                  style: TextStyle(
+                Text(
+                  l10n.attachPhotoSheetTitle,
+                  style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
                     color: AppTheme.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  'Shoppers will see this photo when buying this item',
-                  style: TextStyle(
+                Text(
+                  l10n.attachPhotoSheetSubtitle,
+                  style: const TextStyle(
                     fontSize: 12,
                     color: AppTheme.textSecondary,
                   ),
@@ -106,8 +108,8 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                     ),
                     child: Icon(Icons.camera_alt_rounded, color: primaryColor),
                   ),
-                  title: const Text('Take Photo (Camera)',
-                      style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+                  title: Text(l10n.takePhotoCamera,
+                      style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickImage(ImageSource.camera);
@@ -122,8 +124,8 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                     ),
                     child: Icon(Icons.photo_library_rounded, color: primaryColor),
                   ),
-                  title: const Text('Choose from Gallery',
-                      style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+                  title: Text(l10n.chooseFromGallery,
+                      style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickImage(ImageSource.gallery);
@@ -157,7 +159,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('"$text" added to list'),
+          content: Text(context.l10n.itemAddedToList(text)),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -165,12 +167,12 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
   }
 
   void _confirmDeleteList(String listTitle) async {
+    final l10n = context.l10n;
     final confirmed = await showGlassConfirmationDialog(
       context: context,
-      title: 'Delete List',
-      content:
-          'Are you sure you want to delete "$listTitle"? This list will be permanently removed for all family members.',
-      confirmLabel: 'Delete List',
+      title: l10n.deleteList,
+      content: l10n.deleteListConfirm(listTitle),
+      confirmLabel: l10n.deleteList,
       confirmColor: AppTheme.errorRed,
     );
 
@@ -182,7 +184,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Shopping list "$listTitle" deleted'),
+            content: Text(context.l10n.listDeleted(listTitle)),
             backgroundColor: Colors.red.shade900,
           ),
         );
@@ -198,9 +200,11 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
           assignedToName: assignedToName,
         );
 
+    final displayTarget =
+        localizedAssigneeName(context.l10n, assignedTo, assignedToName);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('List updated! Notification sent to $assignedToName'),
+        content: Text(context.l10n.listUpdatedSent(displayTarget)),
       ),
     );
   }
@@ -233,34 +237,37 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
     final household = ref.watch(currentHouseholdProvider).value;
     final currentUser = ref.watch(userProfileProvider).value;
 
+    final l10n = context.l10n;
     final categories = household?.activeCategories ?? CategoryModel.defaultCategories;
 
     return listState.when(
       loading: () => Scaffold(
-        appBar: AppBar(title: const Text('Loading...')),
+        appBar: AppBar(title: Text(l10n.loading)),
         body: Center(
           child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
         ),
       ),
       error: (err, stack) => Scaffold(
-        appBar: AppBar(title: const Text('Error')),
+        appBar: AppBar(title: Text(l10n.error)),
         body: Center(
-          child: Text('Error: $err', style: const TextStyle(color: AppTheme.errorRed)),
+          child: Text('${l10n.error}: $err', style: const TextStyle(color: AppTheme.errorRed)),
         ),
       ),
       data: (list) {
         if (list == null) {
           return Scaffold(
-            appBar: AppBar(title: const Text('List Not Found')),
-            body: const Center(
-              child: Text('Shopping list not found',
-                  style: TextStyle(color: AppTheme.textSecondary)),
+            appBar: AppBar(title: Text(l10n.listNotFoundTitle)),
+            body: Center(
+              child: Text(l10n.listNotFoundBody,
+                  style: const TextStyle(color: AppTheme.textSecondary)),
             ),
           );
         }
 
         final isOwner = currentUser?.uid == household?.adminId ||
             currentUser?.uid == list.createdBy;
+        final assigneeLabel =
+            localizedAssigneeName(l10n, list.assignedTo, list.assignedToName);
 
         final totalItems = list.items.length;
         final boughtItems =
@@ -318,7 +325,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                                   color: AppTheme.errorRed,
                                   size: 22,
                                 ),
-                                tooltip: 'Delete List',
+                                tooltip: l10n.deleteList,
                                 onPressed: () => _confirmDeleteList(list.title),
                               ),
                               const SizedBox(width: 4),
@@ -341,9 +348,9 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                                 icon: const Icon(
                                     Icons.notifications_active_rounded,
                                     size: 18),
-                                label: const Text(
-                                  'Update',
-                                  style: TextStyle(
+                                label: Text(
+                                  l10n.update,
+                                  style: const TextStyle(
                                       fontSize: 13, fontWeight: FontWeight.bold),
                                 ),
                               ),
@@ -376,8 +383,8 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                                   Expanded(
                                     child: Text(
                                       isOwner
-                                          ? 'Real-Time Monitoring'
-                                          : 'Live Progress: $percentInt%',
+                                          ? l10n.realTimeMonitoring
+                                          : l10n.liveProgressPercent(percentInt),
                                       overflow: TextOverflow.ellipsis,
                                       maxLines: 1,
                                       style: const TextStyle(
@@ -392,7 +399,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              '$boughtItems of $totalItems bought',
+                              l10n.itemsBoughtShort(boughtItems, totalItems),
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 fontSize: 12,
@@ -403,8 +410,8 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                         ),
                         const SizedBox(height: 10),
                         Semantics(
-                          label: 'Shopping progress',
-                          value: '$percentInt percent completed',
+                          label: l10n.listProgressLabel,
+                          value: l10n.listProgressValue(percentInt),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(6),
                             child: TweenAnimationBuilder<double>(
@@ -432,8 +439,8 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                               child: Semantics(
                                 button: isOwner,
                                 label: isOwner
-                                    ? 'Assigned to ${list.assignedToName}. Tap to change assignment.'
-                                    : 'Assigned to ${list.assignedToName}',
+                                    ? l10n.assignedToTap(assigneeLabel)
+                                    : l10n.assignedToLabel(assigneeLabel),
                                 child: Material(
                                   color: Colors.transparent,
                                   child: InkWell(
@@ -473,7 +480,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                                           const SizedBox(width: 5),
                                           Flexible(
                                             child: Text(
-                                              list.assignedToName,
+                                              assigneeLabel,
                                               overflow: TextOverflow.ellipsis,
                                               maxLines: 1,
                                               style: TextStyle(
@@ -534,7 +541,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                               int.parse(match.colorHex.replaceFirst('#', '0xFF')));
 
                           return _CategorySection(
-                            title: catName,
+                            title: localizedCategoryName(l10n, match),
                             color: catColor,
                             items: catItems,
                             listId: widget.listId,
@@ -586,9 +593,9 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                             final catColor = Color(int.parse(
                                 cat.colorHex.replaceFirst('#', '0xFF')));
                             return Padding(
-                              padding: const EdgeInsets.only(right: 8.0),
+                              padding: const EdgeInsetsDirectional.only(end: 8.0),
                               child: _CategoryPillChoice(
-                                label: cat.name,
+                                label: localizedCategoryName(l10n, cat),
                                 color: catColor,
                                 isSelected: _selectedCategory == cat.name,
                                 onTap: () => setState(
@@ -621,10 +628,10 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              const Expanded(
+                              Expanded(
                                 child: Text(
-                                  'Photo attached to item',
-                                  style: TextStyle(
+                                  l10n.photoAttachedToItem,
+                                  style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                     color: AppTheme.textPrimary,
@@ -653,15 +660,15 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                                   ? primaryColor
                                   : AppTheme.textSecondary,
                             ),
-                            tooltip: 'Attach photo',
+                            tooltip: l10n.attachReferencePhoto,
                             onPressed: _showImageSourcePicker,
                           ),
                           Expanded(
                             child: TextField(
                               controller: _quickAddController,
                               style: const TextStyle(color: AppTheme.textPrimary),
-                              decoration: const InputDecoration(
-                                hintText: 'Add item to live list...',
+                              decoration: InputDecoration(
+                                hintText: l10n.addItemLiveHint,
                               ),
                               onSubmitted: (_) => _addItem(),
                             ),
@@ -694,17 +701,16 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                           .read(shoppingListControllerProvider.notifier)
                           .completeList(widget.listId);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                              'Shopping trip finished! List moved to History.'),
+                        SnackBar(
+                          content: Text(l10n.tripFinished),
                         ),
                       );
                       Navigator.pop(context);
                     },
                     icon: const Icon(Icons.check_circle_outline_rounded),
-                    label: const Text(
-                      'Finish Shopping & Archive List',
-                      style: TextStyle(
+                    label: Text(
+                      l10n.finishShoppingBtn,
+                      style: const TextStyle(
                           fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -734,7 +740,7 @@ class _CategoryPillChoice extends StatelessWidget {
     return Semantics(
       selected: isSelected,
       button: true,
-      label: '$label category',
+      label: context.l10n.categoryLabel(label),
       child: GestureDetector(
         onTap: onTap,
         child: Container(
@@ -778,6 +784,7 @@ class _CategorySection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (items.isEmpty) return const SizedBox.shrink();
+    final l10n = context.l10n;
     final primaryColor = Theme.of(context).colorScheme.primary;
     final onPrimary = Theme.of(context).colorScheme.onPrimary;
 
@@ -785,7 +792,7 @@ class _CategorySection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 14, bottom: 8, left: 4),
+          padding: const EdgeInsetsDirectional.only(top: 14, bottom: 8, start: 4),
           child: Text(
             title,
             style: TextStyle(
@@ -816,7 +823,9 @@ class _CategorySection extends ConsumerWidget {
                 // Status Check Indicator with 48x48dp Visual Target & Semantics
                 Semantics(
                   checked: isBought,
-                  label: '${isBought ? "Mark as pending" : "Mark as bought"} ${item.name}',
+                  label: isBought
+                      ? l10n.markAsPending(item.name)
+                      : l10n.markAsBought(item.name),
                   button: true,
                   child: Container(
                     width: 48,
@@ -871,7 +880,7 @@ class _CategorySection extends ConsumerWidget {
                       if (item.note != null && item.note!.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(
-                          'Note: ${item.note}',
+                          l10n.notePrefix(item.note!),
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppTheme.errorRed,
@@ -886,13 +895,13 @@ class _CategorySection extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Semantics(
                     button: true,
-                    label: 'View photo of ${item.name}',
+                    label: l10n.viewPhotoOf(item.name),
                     child: InkWell(
                       onTap: () => showGlassImageViewerDialog(
                         context: context,
                         imageUrl: item.imageUrl!,
                         itemName: item.name,
-                        category: item.category,
+                        category: title,
                       ),
                       borderRadius: BorderRadius.circular(10),
                       child: Container(
@@ -950,25 +959,38 @@ class _CategorySection extends ConsumerWidget {
                   IconButton(
                     icon: const Icon(Icons.delete_outline_rounded,
                         color: AppTheme.errorRed, size: 20),
-                    tooltip: 'Remove item "${item.name}"',
+                    tooltip: l10n.removeItemTooltip(item.name),
                     onPressed: () {
-                      ref
-                          .read(shoppingListControllerProvider.notifier)
-                          .removeItemFromList(
-                            listId: listId,
-                            itemId: item.id,
-                          );
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      final removedItem = item;
+                      final notifier =
+                          ref.read(shoppingListControllerProvider.notifier);
+                      notifier.removeItemFromList(
+                        listId: listId,
+                        itemId: removedItem.id,
+                      );
+                      final messenger = ScaffoldMessenger.of(context);
+                      messenger.hideCurrentSnackBar();
+                      messenger.showSnackBar(
                         SnackBar(
-                          content: Text('Item "${item.name}" removed'),
-                          duration: const Duration(seconds: 2),
+                          content: Text(l10n.itemRemoved(removedItem.name)),
+                          duration: const Duration(seconds: 5),
+                          action: SnackBarAction(
+                            label: l10n.undo,
+                            textColor: primaryColor,
+                            onPressed: () {
+                              notifier.restoreItemToList(
+                                listId: listId,
+                                item: removedItem,
+                              );
+                            },
+                          ),
                         ),
                       );
                     },
                   )
                 else if (!isBought)
                   IconButton(
-                    tooltip: 'Report out of stock',
+                    tooltip: l10n.reportOutOfStock,
                     icon: Icon(
                       Icons.warning_amber_rounded,
                       color: isOutOfStock
@@ -1014,6 +1036,7 @@ class _OutOfStockDialogState extends State<_OutOfStockDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
       backgroundColor: AppTheme.surfaceContainer,
       shape: RoundedRectangleBorder(
@@ -1021,23 +1044,23 @@ class _OutOfStockDialogState extends State<_OutOfStockDialog> {
         side: const BorderSide(color: AppTheme.glassBorder),
       ),
       title: Text(
-        'Out of Stock: ${widget.item.name}',
+        l10n.outOfStockTitle(widget.item.name),
         style: const TextStyle(color: AppTheme.textPrimary),
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'Add a quick note for the list creator (e.g. out of stock, bought smaller size...):',
-            style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+          Text(
+            l10n.outOfStockDesc,
+            style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _noteController,
             style: const TextStyle(color: AppTheme.textPrimary),
-            decoration: const InputDecoration(
-              labelText: 'Comment / Note',
-              hintText: 'e.g. Only 500g box available...',
+            decoration: InputDecoration(
+              labelText: l10n.commentNoteLabel,
+              hintText: l10n.commentNoteHint,
             ),
           ),
         ],
@@ -1045,7 +1068,7 @@ class _OutOfStockDialogState extends State<_OutOfStockDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
+          child: Text(l10n.cancel, style: const TextStyle(color: AppTheme.textSecondary)),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
@@ -1056,7 +1079,7 @@ class _OutOfStockDialogState extends State<_OutOfStockDialog> {
             widget.onSave(_noteController.text);
             Navigator.pop(context);
           },
-          child: const Text('Flag Out of Stock'),
+          child: Text(l10n.flagOutOfStock),
         ),
       ],
     );

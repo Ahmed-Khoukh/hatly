@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../app/config/theme.dart';
+import '../../../core/utils/localization_helpers.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/hatly_header_bar.dart';
 import '../../auth/presentation/auth_controller.dart';
@@ -60,6 +61,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
 
   void _showImageSourcePicker() {
     final primaryColor = Theme.of(context).colorScheme.primary;
+    final l10n = context.l10n;
 
     showModalBottomSheet(
       context: context,
@@ -83,18 +85,18 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Attach Item Reference Photo',
-                  style: TextStyle(
+                Text(
+                  l10n.attachPhotoSheetTitle,
+                  style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
                     color: AppTheme.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  'Shoppers will see this photo when buying this item',
-                  style: TextStyle(
+                Text(
+                  l10n.attachPhotoSheetSubtitle,
+                  style: const TextStyle(
                     fontSize: 12,
                     color: AppTheme.textSecondary,
                   ),
@@ -109,8 +111,8 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                     ),
                     child: Icon(Icons.camera_alt_rounded, color: primaryColor),
                   ),
-                  title: const Text('Take Photo (Camera)',
-                      style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+                  title: Text(l10n.takePhotoCamera,
+                      style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickImage(ImageSource.camera);
@@ -125,8 +127,8 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                     ),
                     child: Icon(Icons.photo_library_rounded, color: primaryColor),
                   ),
-                  title: const Text('Choose from Gallery',
-                      style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+                  title: Text(l10n.chooseFromGallery,
+                      style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickImage(ImageSource.gallery);
@@ -164,6 +166,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
   }
 
   void _openWhatsAppImportDialog() {
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (context) {
@@ -173,25 +176,25 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
             borderRadius: BorderRadius.circular(20),
             side: const BorderSide(color: AppTheme.glassBorder),
           ),
-          title: const Text(
-            'Parse Bulk Text / WhatsApp',
-            style: TextStyle(color: AppTheme.textPrimary),
+          title: Text(
+            l10n.parseBulkTitle,
+            style: const TextStyle(color: AppTheme.textPrimary),
           ),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Paste raw shopping list text or WhatsApp message below. Hatly will automatically extract and categorize items:',
-                  style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                Text(
+                  l10n.parseBulkDesc,
+                  style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _whatsappTextController,
                   maxLines: 6,
                   style: const TextStyle(color: AppTheme.textPrimary),
-                  decoration: const InputDecoration(
-                    hintText: '1. 2kg Tomatoes\n2. Panadol Cold & Flu\n- 6 Fresh Croissants',
+                  decoration: InputDecoration(
+                    hintText: l10n.parseBulkHint,
                   ),
                 ),
               ],
@@ -200,7 +203,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
+              child: Text(l10n.cancel, style: const TextStyle(color: AppTheme.textSecondary)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -219,8 +222,8 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                 }
                 Navigator.pop(context);
               },
-              child: const Text('Parse & Add Items',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(l10n.parseAndAddItems,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         );
@@ -229,11 +232,12 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
   }
 
   void _submit() async {
+    final l10n = context.l10n;
     if (!_formKey.currentState!.validate()) return;
     if (_items.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please add at least one item to the shopping list'),
+        SnackBar(
+          content: Text(l10n.addAtLeastOneItem),
         ),
       );
       return;
@@ -255,15 +259,15 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
         if (!errorMsg.contains('PigeonUserDetails')) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Error creating list: $errorMsg'),
+              content: Text(context.l10n.errorCreatingList(errorMsg)),
               backgroundColor: Colors.red.shade900,
             ),
           );
         }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Shopping list created successfully!'),
+          SnackBar(
+            content: Text(context.l10n.listCreatedSuccess),
           ),
         );
         _titleController.clear();
@@ -282,6 +286,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
     final state = ref.watch(shoppingListControllerProvider);
     final household = ref.watch(currentHouseholdProvider).value;
 
+    final l10n = context.l10n;
     final categories = household?.activeCategories ?? CategoryModel.defaultCategories;
     final primaryColor = Theme.of(context).colorScheme.primary;
     final onPrimary = Theme.of(context).colorScheme.onPrimary;
@@ -292,7 +297,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
         bottom: false,
         child: Column(
           children: [
-            const HatlyHeaderBar(title: 'Create List'),
+            HatlyHeaderBar(title: l10n.createListHeader),
 
             // Form Scrollable Feed
             Expanded(
@@ -310,9 +315,9 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'LIST DETAILS',
-                                style: TextStyle(
+                              Text(
+                                l10n.listDetailsUpper,
+                                style: const TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                   color: AppTheme.textSecondary,
@@ -323,20 +328,20 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                               TextFormField(
                                 controller: _titleController,
                                 style: const TextStyle(color: AppTheme.textPrimary),
-                                decoration: const InputDecoration(
-                                  hintText: 'List Title or Store Name',
+                                decoration: InputDecoration(
+                                  hintText: l10n.listTitleHint,
                                 ),
                                 validator: (val) {
                                   if (val == null || val.trim().isEmpty) {
-                                    return 'Please enter a list title';
+                                    return l10n.enterListTitle;
                                   }
                                   return null;
                                 },
                               ),
                               const SizedBox(height: 16),
-                              const Text(
-                                'ASSIGN TO',
-                                style: TextStyle(
+                              Text(
+                                l10n.assignToUpper,
+                                style: const TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                   color: AppTheme.textSecondary,
@@ -345,19 +350,19 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                               ),
                               const SizedBox(height: 8),
                               membersState.when(
-                                loading: () => const Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 12),
+                                loading: () => Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
                                   child: Row(
                                     children: [
-                                      SizedBox(
+                                      const SizedBox(
                                         width: 16,
                                         height: 16,
                                         child: CircularProgressIndicator(strokeWidth: 2),
                                       ),
-                                      SizedBox(width: 10),
+                                      const SizedBox(width: 10),
                                       Text(
-                                        'Loading family members...',
-                                        style: TextStyle(
+                                        l10n.loadingMembers,
+                                        style: const TextStyle(
                                           fontSize: 13,
                                           color: AppTheme.textSecondary,
                                         ),
@@ -365,11 +370,11 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                     ],
                                   ),
                                 ),
-                                error: (_, _) => const Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 8),
+                                error: (_, _) => Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 8),
                                   child: Text(
-                                    'Could not load members. Defaulting to All Family.',
-                                    style: TextStyle(
+                                    l10n.membersLoadFallback,
+                                    style: const TextStyle(
                                       fontSize: 12,
                                       color: AppTheme.errorRed,
                                     ),
@@ -388,14 +393,14 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
 
                                   final List<DropdownMenuItem<String>>
                                       dropdownItems = [
-                                    const DropdownMenuItem(
+                                    DropdownMenuItem(
                                       value: 'All|All Family',
-                                      child: Text('All Family'),
+                                      child: Text(l10n.allFamily),
                                     ),
                                     ...subgroupKeys.map(
                                       (key) => DropdownMenuItem(
                                         value: '$key|$key Subgroup',
-                                        child: Text('$key Subgroup'),
+                                        child: Text(l10n.subgroupLabel(key)),
                                       ),
                                     ),
                                     ...otherMembers.map(
@@ -464,9 +469,9 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'QUICK ADD',
-                                style: TextStyle(
+                              Text(
+                                l10n.quickAddUpper,
+                                style: const TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                   color: AppTheme.textSecondary,
@@ -483,10 +488,10 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                     final catColor = Color(int.parse(
                                         cat.colorHex.replaceFirst('#', '0xFF')));
                                     return Padding(
-                                      padding: const EdgeInsets.only(right: 8.0),
+                                      padding: const EdgeInsetsDirectional.only(end: 8.0),
                                       child: _CategorySelectorPill(
                                         icon: cat.iconData,
-                                        label: cat.name,
+                                        label: localizedCategoryName(l10n, cat),
                                         color: catColor,
                                         isSelected:
                                             _selectedCategory == cat.name,
@@ -508,10 +513,9 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                       style: const TextStyle(
                                           color: AppTheme.textPrimary),
                                       decoration: InputDecoration(
-                                        hintText:
-                                            'Type item (e.g. 2kg Tomatoes)',
+                                        hintText: l10n.typeItemHint,
                                         suffixIcon: IconButton(
-                                          tooltip: 'Attach reference photo',
+                                          tooltip: l10n.attachReferencePhoto,
                                           icon: Icon(
                                             _pendingItemImage != null
                                                 ? Icons.add_photo_alternate_rounded
@@ -529,7 +533,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                   ),
                                   const SizedBox(width: 10),
                                   IconButton.filled(
-                                    tooltip: 'Add item to list',
+                                    tooltip: l10n.addItemToList,
                                     style: IconButton.styleFrom(
                                       backgroundColor: primaryColor
                                           .withValues(alpha: 0.2),
@@ -576,9 +580,9 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                         ),
                                       ),
                                       const SizedBox(width: 8),
-                                      const Text(
-                                        'Photo attached',
-                                        style: TextStyle(
+                                      Text(
+                                        l10n.photoAttached,
+                                        style: const TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
                                           color: AppTheme.textPrimary,
@@ -593,7 +597,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                         ),
                                         padding: EdgeInsets.zero,
                                         constraints: const BoxConstraints(),
-                                        tooltip: 'Remove photo',
+                                        tooltip: l10n.removePhoto,
                                         onPressed: () => setState(
                                             () => _pendingItemImage = null),
                                       ),
@@ -613,7 +617,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                     color: primaryColor,
                                   ),
                                   label: Text(
-                                    'Paste from WhatsApp / Notes',
+                                    l10n.pasteFromWhatsApp,
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
@@ -632,16 +636,16 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              'Items',
-                              style: TextStyle(
+                            Text(
+                              l10n.itemsTitle,
+                              style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                                 color: AppTheme.textPrimary,
                               ),
                             ),
                             Text(
-                              '${_items.length} items',
+                              l10n.itemsCount(_items.length),
                               style: const TextStyle(
                                 fontSize: 13,
                                 color: AppTheme.textSecondary,
@@ -655,11 +659,11 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                         if (_items.isEmpty)
                           GlassCard(
                             padding: const EdgeInsets.all(28),
-                            child: const Center(
+                            child: Center(
                               child: Text(
-                                'No items added yet. Type an item above or tap "OR PARSE BULK TEXT".',
+                                l10n.noItemsAddedYet,
                                 textAlign: TextAlign.center,
-                                style: TextStyle(color: AppTheme.textSecondary),
+                                style: const TextStyle(color: AppTheme.textSecondary),
                               ),
                             ),
                           )
@@ -743,7 +747,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                                           alpha: 0.3)),
                                                 ),
                                                 child: Text(
-                                                  item.category,
+                                                  localizedCategoryName(l10n, match),
                                                   style: TextStyle(
                                                     color: catColor,
                                                     fontSize: 10,
@@ -772,7 +776,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                                           color: primaryColor),
                                                       const SizedBox(width: 3),
                                                       Text(
-                                                        'Photo',
+                                                        l10n.photo,
                                                         style: TextStyle(
                                                           color: primaryColor,
                                                           fontSize: 10,
@@ -789,16 +793,51 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                       ),
                                     ),
                                     IconButton(
-                                      tooltip: 'Delete "${_items[index].name}"',
+                                      tooltip: l10n.deleteItemTooltip(_items[index].name),
                                       icon: const Icon(
                                           Icons.delete_outline_rounded,
                                           color: AppTheme.errorRed,
                                           size: 20),
                                       onPressed: () {
+                                        final removedIndex = index;
+                                        final removedItem = _items[removedIndex];
+                                        final removedImageFile =
+                                            _itemImageFiles[removedItem.id];
                                         setState(() {
-                                          _itemImageFiles.remove(_items[index].id);
-                                          _items.removeAt(index);
+                                          _itemImageFiles.remove(removedItem.id);
+                                          _items.removeAt(removedIndex);
                                         });
+                                        final messenger =
+                                            ScaffoldMessenger.of(context);
+                                        messenger.hideCurrentSnackBar();
+                                        messenger.showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              l10n.itemRemoved(removedItem.name),
+                                            ),
+                                            duration:
+                                                const Duration(seconds: 5),
+                                            action: SnackBarAction(
+                                              label: l10n.undo,
+                                              textColor: primaryColor,
+                                              onPressed: () {
+                                                if (!mounted) return;
+                                                setState(() {
+                                                  final insertAt = removedIndex
+                                                      .clamp(0, _items.length);
+                                                  _items.insert(
+                                                      insertAt, removedItem);
+                                                  if (removedImageFile !=
+                                                      null) {
+                                                    _itemImageFiles[
+                                                            removedItem.id] =
+                                                        removedImageFile;
+                                                  }
+                                                });
+                                              },
+                                            ),
+                                          ),
+                                        );
                                       },
                                     ),
                                   ],
@@ -834,9 +873,9 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                     strokeWidth: 2.5,
                                   ),
                                 )
-                              : const Text(
-                                  'Create & Send List',
-                                  style: TextStyle(
+                              : Text(
+                                  l10n.createAndSendList,
+                                  style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
                                   ),
@@ -874,7 +913,7 @@ class _CategorySelectorPill extends StatelessWidget {
     return Semantics(
       selected: isSelected,
       button: true,
-      label: '$label category',
+      label: context.l10n.categoryLabel(label),
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(

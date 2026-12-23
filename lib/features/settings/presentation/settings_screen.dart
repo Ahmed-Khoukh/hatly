@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../app/config/locale_controller.dart';
 import '../../../app/config/theme.dart';
+import '../../../core/utils/localization_helpers.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/hatly_header_bar.dart';
 import '../../auth/domain/user_model.dart';
@@ -44,8 +46,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     Clipboard.setData(ClipboardData(text: code));
     setState(() => _isCopied = true);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Invite code copied to clipboard!'),
+      SnackBar(
+        content: Text(context.l10n.inviteCodeCopiedClipboard),
       ),
     );
     Future.delayed(const Duration(seconds: 2), () {
@@ -60,8 +62,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ref.read(authControllerProvider.notifier).updateProfile(name);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Profile updated successfully!'),
+      SnackBar(
+        content: Text(context.l10n.profileUpdated),
       ),
     );
   }
@@ -144,6 +146,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         household != null &&
         (currentUser.uid == household.adminId);
 
+    final l10n = context.l10n;
+    final activeLocale = ref.watch(activeLocaleProvider);
     final categories =
         household?.activeCategories ?? CategoryModel.defaultCategories;
     final currentTheme = ref.watch(activeThemeProvider);
@@ -154,7 +158,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         bottom: false,
         child: Column(
           children: [
-            const HatlyHeaderBar(title: 'Settings'),
+            HatlyHeaderBar(title: l10n.settingsHeader),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.only(
@@ -165,6 +169,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 children: [
                   _buildUserProfileCard(currentUser, isOwner, currentTheme),
+                  const SizedBox(height: 20),
+                  _buildLanguageCard(activeLocale, currentTheme),
                   const SizedBox(height: 20),
                   ThemeSelectorSection(currentTheme: currentTheme),
                   if (household != null) ...[
@@ -194,11 +200,149 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  Widget _buildLanguageCard(
+    Locale activeLocale,
+    ThemePreset currentTheme,
+  ) {
+    final l10n = context.l10n;
+    final primaryColor = currentTheme.primary;
+    final onPrimary = currentTheme.themeDataFor(activeLocale).colorScheme.onPrimary;
+    final isArabic = activeLocale.languageCode == 'ar';
+
+    Widget optionPill({
+      required String label,
+      required bool isSelected,
+      required VoidCallback onTap,
+    }) {
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: isSelected,
+          label: label,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: onTap,
+              child: AnimatedContainer(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
+                constraints: const BoxConstraints(minHeight: 48),
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? primaryColor
+                      : const Color(0x0DFFFFFF),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: isSelected ? primaryColor : const Color(0x33FFFFFF),
+                    width: isSelected ? 1.5 : 1,
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (isSelected) ...[
+                      Icon(Icons.check_rounded, size: 16, color: onPrimary),
+                      const SizedBox(width: 6),
+                    ],
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: isSelected ? onPrimary : AppTheme.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return GlassCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: primaryColor.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.translate_rounded,
+                  color: primaryColor,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.languageTitle,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      l10n.languageSubtitle,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              optionPill(
+                label: l10n.languageEnglish,
+                isSelected: !isArabic,
+                onTap: () => ref
+                    .read(localeControllerProvider.notifier)
+                    .setLocale(const Locale('en')),
+              ),
+              const SizedBox(width: 12),
+              optionPill(
+                label: l10n.languageArabic,
+                isSelected: isArabic,
+                onTap: () => ref
+                    .read(localeControllerProvider.notifier)
+                    .setLocale(const Locale('ar')),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildUserProfileCard(
     UserModel? currentUser,
     bool isOwner,
     ThemePreset currentTheme,
   ) {
+    final l10n = context.l10n;
     final primaryColor = currentTheme.primary;
     final onPrimary = currentTheme.themeData.colorScheme.onPrimary;
 
@@ -210,15 +354,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'MY PROFILE SETTINGS',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.textSecondary,
-                  letterSpacing: 0.8,
+              Flexible(
+                child: Text(
+                  l10n.myProfileUpper,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textSecondary,
+                    letterSpacing: 0.6,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -242,7 +390,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      isOwner ? 'Owner' : 'Shopper',
+                      isOwner ? l10n.owner : l10n.shopper,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -284,7 +432,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      currentUser?.name ?? 'User',
+                      currentUser?.name ?? l10n.userFallback,
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
@@ -294,6 +442,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     const SizedBox(height: 2),
                     Text(
                       currentUser?.email ?? '',
+                      textDirection: TextDirection.ltr,
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppTheme.textSecondary,
@@ -311,9 +460,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: TextField(
                   controller: _nameController,
                   style: const TextStyle(color: AppTheme.textPrimary),
-                  decoration: const InputDecoration(
-                    labelText: 'Display Name',
-                    hintText: 'Your name',
+                  decoration: InputDecoration(
+                    labelText: l10n.displayName,
+                    hintText: l10n.yourNameHint,
                   ),
                 ),
               ),
@@ -328,9 +477,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ),
                 onPressed: _saveProfileName,
-                child: const Text(
-                  'Save',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                child: Text(
+                  l10n.save,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -349,9 +498,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               color: AppTheme.errorRed,
               size: 18,
             ),
-            label: const Text(
-              'Sign Out',
-              style: TextStyle(color: AppTheme.errorRed),
+            label: Text(
+              l10n.signOut,
+              style: const TextStyle(color: AppTheme.errorRed),
             ),
           ),
         ],
@@ -363,6 +512,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     List<CategoryModel> categories,
     ThemePreset currentTheme,
   ) {
+    final l10n = context.l10n;
     final primaryColor = currentTheme.primary;
 
     return GlassCard(
@@ -373,20 +523,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'STORE CATEGORIES',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.textSecondary,
-                  letterSpacing: 0.8,
+              Flexible(
+                child: Text(
+                  l10n.storeCategoriesUpper,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textSecondary,
+                    letterSpacing: 0.6,
+                  ),
                 ),
               ),
               TextButton.icon(
                 onPressed: () => _showCategoryEditorDialog(categories),
                 icon: Icon(Icons.add_rounded, size: 16, color: primaryColor),
                 label: Text(
-                  'Add Category',
+                  l10n.addCategory,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -401,6 +554,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             final catColor = Color(
               int.parse(cat.colorHex.replaceFirst('#', '0xFF')),
             );
+            final catLabel = localizedCategoryName(l10n, cat);
 
             return Container(
               margin: const EdgeInsets.only(bottom: 8),
@@ -423,7 +577,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      cat.name,
+                      catLabel,
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 15,
@@ -432,7 +586,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Edit category "${cat.name}"',
+                    tooltip: l10n.editCategoryTooltip(catLabel),
                     icon: const Icon(
                       Icons.edit_outlined,
                       size: 18,
@@ -444,7 +598,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Delete category "${cat.name}"',
+                    tooltip: l10n.deleteCategoryTooltip(catLabel),
                     icon: const Icon(
                       Icons.delete_outline_rounded,
                       size: 18,

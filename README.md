@@ -6,7 +6,7 @@
 
 **Real-time family shopping list Android app built with Flutter, Riverpod, Firebase, and glassmorphic UI.**
 
-[![Version](https://img.shields.io/badge/version-1.0.0-10B981?style=flat-square)](https://github.com/Ahmed-Khoukh/hatly/releases)
+[![Version](https://img.shields.io/badge/version-1.1.0-10B981?style=flat-square)](https://github.com/Ahmed-Khoukh/hatly/releases)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Platform](https://img.shields.io/badge/platform-Android-081425?style=flat-square)](#download--install)
 
@@ -21,6 +21,7 @@
 - **Smart List Creation & Paste Import** — Paste multi-line messages from WhatsApp or Notes to split items cleanly, attach compressed item photos (with a 250 KB ceiling and cached Base64 rendering), and add notes per item.
 - **Targeted Push Notifications** — Closed-app FCM HTTP v1 pushes dispatched through a secure Cloudflare Worker (zero secrets bundled inside the APK) with sender exclusion, high-importance Android channel, and 30-day Firestore TTL expiry metadata.
 - **History & Quick Re-Order** — Browse the latest 30 completed shopping lists and re-order any past list in one tap (with stale item notes automatically cleared).
+- **Full English & Arabic (RTL) Support** — In-app language switcher in Settings, Cairo Arabic typography, directional layouts, canonical Firestore keys (so English admins and Arabic shoppers stay in sync seamlessly), and a localized 5-second Undo SnackBar when removing items.
 - **Glassmorphic UI & 10 Theme Presets** — Dark glassmorphic design system with 10 switchable accent themes, Android Back-to-Home navigation handling, press ripples, Reduce Motion support, and accessible contrast.
 
 ---

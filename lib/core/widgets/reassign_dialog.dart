@@ -5,6 +5,7 @@ import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/household/presentation/household_controller.dart';
 import '../../features/shopping_list/domain/shopping_list_model.dart';
 import '../../features/shopping_list/presentation/shopping_list_controller.dart';
+import '../utils/localization_helpers.dart';
 
 /// Centralized helper to display the Reassign List dialog across screens.
 Future<void> showReassignListDialog({
@@ -29,15 +30,16 @@ Future<void> showReassignListDialog({
     builder: (ctx) {
       return StatefulBuilder(
         builder: (context, setDialogState) {
+          final l10n = context.l10n;
           final List<DropdownMenuItem<String>> dropdownItems = [
-            const DropdownMenuItem(
+            DropdownMenuItem(
               value: 'All|All Family',
-              child: Text('All Family'),
+              child: Text(l10n.allFamily),
             ),
             ...subgroupKeys.map(
               (key) => DropdownMenuItem(
                 value: '$key|$key Subgroup',
-                child: Text('$key Subgroup'),
+                child: Text(l10n.subgroupLabel(key)),
               ),
             ),
             ...otherMembers.map(
@@ -49,7 +51,9 @@ Future<void> showReassignListDialog({
             ),
           ];
 
-          final currentValue = '$selectedAssignedTo|$selectedAssignedToName';
+          final currentValue = selectedAssignedTo.trim().toLowerCase() == 'all'
+              ? 'All|All Family'
+              : '$selectedAssignedTo|$selectedAssignedToName';
           final hasCurrentValue =
               dropdownItems.any((item) => item.value == currentValue);
 
@@ -60,7 +64,7 @@ Future<void> showReassignListDialog({
               side: const BorderSide(color: AppTheme.glassBorder),
             ),
             title: Text(
-              'Reassign List: ${list.title}',
+              l10n.reassignTitle(list.title),
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: AppTheme.textPrimary, fontSize: 16),
             ),
@@ -68,9 +72,12 @@ Future<void> showReassignListDialog({
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Select new recipient or family subgroup:',
-                  style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                Text(
+                  l10n.reassignDesc,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.textSecondary,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
@@ -103,8 +110,10 @@ Future<void> showReassignListDialog({
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancel',
-                    style: TextStyle(color: AppTheme.textSecondary)),
+                child: Text(
+                  l10n.cancel,
+                  style: const TextStyle(color: AppTheme.textSecondary),
+                ),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
@@ -123,17 +132,24 @@ Future<void> showReassignListDialog({
                       );
 
                   if (context.mounted) {
+                    final displayTarget = localizedAssigneeName(
+                      context.l10n,
+                      selectedAssignedTo,
+                      selectedAssignedToName,
+                    );
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          'List reassigned to $selectedAssignedToName!',
+                          context.l10n.listReassigned(displayTarget),
                         ),
                       ),
                     );
                   }
                 },
-                child: const Text('Save & Notify',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
+                child: Text(
+                  l10n.saveAndNotify,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           );

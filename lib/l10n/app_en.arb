@@ -1,0 +1,565 @@
+{
+  "@@locale": "en",
+  "appTitle": "Hatly",
+  "splashTagline": "Real-Time Family Shopping",
+  "loadingWorkspace": "Loading family workspace...",
+  "loadingLists": "Loading your family lists...",
+  "preparingWorkspace": "Preparing your collaborative shopping workspace",
+  "loading": "Loading...",
+  "error": "Error",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "save": "Save",
+  "undo": "Undo",
+  "close": "Close",
+  "delete": "Delete",
+  "remove": "Remove",
+  "update": "Update",
+  "allFamily": "All Family",
+  "subgroupLabel": "{name} Subgroup",
+  "@subgroupLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unassigned": "Unassigned",
+  "unassignedNone": "Unassigned / None",
+  "general": "General",
+  "owner": "Owner",
+  "shopper": "Shopper",
+  "admin": "Admin",
+  "userFallback": "User",
+  "signOut": "Sign Out",
+  "navHome": "Home",
+  "navCreate": "Create",
+  "navHistory": "History",
+  "navSettings": "Settings",
+  "navTabSemantics": "{label} tab",
+  "@navTabSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "loginSubtitle": "Collaborative Family Shopping Lists",
+  "signIn": "Sign In",
+  "signUp": "Sign Up",
+  "signInTabLabel": "Sign In tab",
+  "signUpTabLabel": "Sign Up tab",
+  "fullName": "Full Name",
+  "enterFullName": "Please enter your full name",
+  "emailAddress": "Email Address",
+  "enterEmail": "Please enter your email",
+  "enterValidEmail": "Please enter a valid email",
+  "password": "Password",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "enterPassword": "Please enter your password",
+  "passwordMinLength": "Password must be at least 6 characters",
+  "createAccount": "Create Account",
+  "authUnexpectedError": "An unexpected error occurred. Please try again.",
+  "authInvalidCredential": "Incorrect email or password. Please try again.",
+  "authEmailInUse": "An account already exists with this email.",
+  "authWeakPassword": "Password is too weak. Please use at least 6 characters.",
+  "welcomeToHatly": "Welcome to Hatly",
+  "setupSubtitle": "Shared family grocery lists, updated live.",
+  "firestoreDisabledNotice": "Notice: Please enable Cloud Firestore Database in Firebase Console.",
+  "requestSentTitle": "Request Sent to \"{name}\"",
+  "@requestSentTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "requestSentBody": "Your join request has been sent! Please ask the family owner to open Hatly and approve your request.",
+  "createHousehold": "Create Household",
+  "joinHousehold": "Join Household",
+  "createHouseholdTabLabel": "Create Household tab",
+  "joinHouseholdTabLabel": "Join Household tab",
+  "createNewHousehold": "Create New Household",
+  "createHouseholdDesc": "Create your family group and get a unique 8-character invite code to share.",
+  "familyName": "Family Name",
+  "familyNameHint": "e.g. The Smith Family",
+  "enterFamilyName": "Please enter a family name",
+  "joinExistingHousehold": "Join Existing Household",
+  "joinHouseholdDesc": "Enter the 8-character invite code (e.g. HAT-9X82-K4) sent by your family Admin.",
+  "inviteCode": "Invite Code",
+  "inviteCodeUpper": "INVITE CODE",
+  "inviteCodeHint": "HAT-XXXX-XX",
+  "enterInviteCode": "Please enter the invite code",
+  "requestJoin": "Request Join",
+  "familyGroupUpper": "FAMILY GROUP",
+  "activeShoppingListsUpper": "ACTIVE SHOPPING LISTS",
+  "inviteCodeCopied": "Invite code copied!",
+  "inviteCodeCopiedClipboard": "Invite code copied to clipboard!",
+  "copyInviteCodeLabel": "Copy invite code {code}",
+  "@copyInviteCodeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLoadingLists": "Error loading lists: {err}",
+  "@errorLoadingLists": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      }
+    }
+  },
+  "noActiveLists": "No active shopping lists",
+  "noActiveListsOwner": "Tap the \"+\" tab below to create a new list for your family.",
+  "noActiveListsShopper": "Waiting for the family owner to create a shopping list.",
+  "deleteList": "Delete List",
+  "deleteListConfirm": "Are you sure you want to delete \"{title}\"? This list will be permanently removed for all family members.",
+  "@deleteListConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "listDeleted": "Shopping list \"{title}\" deleted",
+  "@listDeleted": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "assignedToTap": "Assigned to {name}. Tap to change assignment.",
+  "@assignedToTap": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assignedToLabel": "Assigned to {name}",
+  "@assignedToLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsBoughtProgress": "{bought} of {total} items bought",
+  "@itemsBoughtProgress": {
+    "placeholders": {
+      "bought": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsBoughtShort": "{bought} of {total} bought",
+  "@itemsBoughtShort": {
+    "placeholders": {
+      "bought": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "listProgressLabel": "Shopping list progress",
+  "listProgressValue": "{percent} percent completed",
+  "@listProgressValue": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "createListHeader": "Create List",
+  "listDetailsUpper": "LIST DETAILS",
+  "listTitleHint": "List Title or Store Name",
+  "enterListTitle": "Please enter a list title",
+  "assignToUpper": "ASSIGN TO",
+  "loadingMembers": "Loading family members...",
+  "membersLoadFallback": "Could not load members. Defaulting to All Family.",
+  "quickAddUpper": "QUICK ADD",
+  "typeItemHint": "Type item (e.g. 2kg Tomatoes)",
+  "attachReferencePhoto": "Attach reference photo",
+  "addItemToList": "Add item to list",
+  "photoAttached": "Photo attached",
+  "photoAttachedToItem": "Photo attached to item",
+  "removePhoto": "Remove photo",
+  "photo": "Photo",
+  "pasteFromWhatsApp": "Paste from WhatsApp / Notes",
+  "parseBulkTitle": "Parse Bulk Text / WhatsApp",
+  "parseBulkDesc": "Paste raw shopping list text or WhatsApp message below. Hatly will automatically extract and categorize items:",
+  "parseBulkHint": "1. 2kg Tomatoes\n2. Panadol Cold & Flu\n- 6 Fresh Croissants",
+  "parseAndAddItems": "Parse & Add Items",
+  "itemsTitle": "Items",
+  "itemsCount": "{count} items",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noItemsAddedYet": "No items added yet. Type an item above or paste from WhatsApp / Notes.",
+  "deleteItemTooltip": "Delete \"{name}\"",
+  "@deleteItemTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeItemTooltip": "Remove item \"{name}\"",
+  "@removeItemTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addAtLeastOneItem": "Please add at least one item to the shopping list",
+  "errorCreatingList": "Error creating list: {err}",
+  "@errorCreatingList": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      }
+    }
+  },
+  "listCreatedSuccess": "Shopping list created successfully!",
+  "createAndSendList": "Create & Send List",
+  "attachPhotoSheetTitle": "Attach Item Reference Photo",
+  "attachPhotoSheetSubtitle": "Shoppers will see this photo when buying this item",
+  "takePhotoCamera": "Take Photo (Camera)",
+  "chooseFromGallery": "Choose from Gallery",
+  "categoryLabel": "{name} category",
+  "@categoryLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "listNotFoundTitle": "List Not Found",
+  "listNotFoundBody": "Shopping list not found",
+  "realTimeMonitoring": "Real-Time Monitoring",
+  "liveProgressPercent": "Live Progress: {percent}%",
+  "@liveProgressPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "itemAddedToList": "\"{name}\" added to list",
+  "@itemAddedToList": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemRemoved": "Item \"{name}\" removed",
+  "@itemRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "listUpdatedSent": "List updated! Notification sent to {name}",
+  "@listUpdatedSent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addItemLiveHint": "Add item to live list...",
+  "tripFinished": "Shopping trip finished! List moved to History.",
+  "finishShoppingBtn": "Finish Shopping & Archive List",
+  "markAsPending": "Mark as pending {name}",
+  "@markAsPending": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "markAsBought": "Mark as bought {name}",
+  "@markAsBought": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notePrefix": "Note: {note}",
+  "@notePrefix": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "viewPhotoOf": "View photo of {name}",
+  "@viewPhotoOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportOutOfStock": "Report out of stock",
+  "outOfStockTitle": "Out of Stock: {name}",
+  "@outOfStockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "outOfStockDesc": "Add a quick note for the list creator (e.g. out of stock, bought smaller size...):",
+  "commentNoteLabel": "Comment / Note",
+  "commentNoteHint": "e.g. Only 500g box available...",
+  "flagOutOfStock": "Flag Out of Stock",
+  "resetZoom": "Reset Zoom",
+  "zoomHint": "Pinch to zoom in / Double tap to pan",
+  "historyHeader": "History & Archive",
+  "noActiveHousehold": "No active household selected",
+  "errorLoadingHistory": "Error loading history: {err}",
+  "@errorLoadingHistory": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      }
+    }
+  },
+  "noCompletedLists": "No Completed Lists Yet",
+  "noCompletedListsOwner": "When shopping trips are completed, they will appear here for easy 1-tap re-ordering.",
+  "noCompletedListsShopper": "When shopping trips are completed, they will appear here in your trip history archive.",
+  "completedBadge": "Completed",
+  "historyListMeta": "{count} items • Completed on {date}",
+  "@historyListMeta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "historyDialogMeta": "Assigned to: {name} • {count} items",
+  "@historyDialogMeta": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteHistoryTitle": "Delete History List",
+  "deleteHistoryConfirm": "Are you sure you want to delete \"{title}\" from history? This action cannot be undone.",
+  "@deleteHistoryConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "historyListDeleted": "History list \"{title}\" deleted",
+  "@historyListDeleted": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reorderSuffix": "(Re-order)",
+  "listDuplicatedSent": "List duplicated and re-sent!",
+  "duplicateAndResend": "Duplicate & Re-Send List",
+  "reassignTitle": "Reassign List: {title}",
+  "@reassignTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "reassignDesc": "Select new recipient or family subgroup:",
+  "saveAndNotify": "Save & Notify",
+  "listReassigned": "List reassigned to {name}!",
+  "@listReassigned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsHeader": "Settings",
+  "myProfileUpper": "MY PROFILE SETTINGS",
+  "displayName": "Display Name",
+  "yourNameHint": "Your name",
+  "profileUpdated": "Profile updated successfully!",
+  "languageTitle": "Language",
+  "languageSubtitle": "Switch between English and Arabic",
+  "languageEnglish": "English",
+  "languageArabic": "العربية",
+  "storeCategoriesUpper": "STORE CATEGORIES",
+  "addCategory": "Add Category",
+  "editCategoryTooltip": "Edit category \"{name}\"",
+  "@editCategoryTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteCategoryTooltip": "Delete category \"{name}\"",
+  "@deleteCategoryTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyGroupManagementUpper": "FAMILY GROUP MANAGEMENT",
+  "familySubgroupsUpper": "FAMILY SUBGROUPS",
+  "addGroup": "Add Group",
+  "deleteSubgroupTooltip": "Delete {name} subgroup",
+  "@deleteSubgroupTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeSubgroupTitle": "Remove Subgroup",
+  "removeSubgroupConfirm": "Remove \"{name} Subgroup\"? Members inside it will become unassigned.",
+  "@removeSubgroupConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingJoinRequests": "Pending Join Requests",
+  "pendingNewCount": "{count} New",
+  "@pendingNewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvedFamilyMembers": "Approved Family Members",
+  "errorLoadingMembers": "Error loading members: {err}",
+  "@errorLoadingMembers": {
+    "placeholders": {
+      "err": {
+        "type": "String"
+      }
+    }
+  },
+  "addNewSubgroupTitle": "Add New Family Subgroup",
+  "subgroupNameLabel": "Subgroup Name",
+  "subgroupNameHint": "e.g. Sons, Kids, Drivers, Parents...",
+  "addSubgroupBtn": "Add Subgroup",
+  "editCategoryTitle": "Edit Category: {name}",
+  "@editCategoryTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addStoreCategoryTitle": "Add Store Category",
+  "categoryNameLabel": "Category Name",
+  "categoryNameHint": "e.g. Pets, Snacks, Baby...",
+  "categoryColorLabel": "Category Color:",
+  "chooseCategoryColorLabel": "Choose Category Color:",
+  "categoryIconLabel": "Category Icon:",
+  "chooseCategoryIconLabel": "Choose Category Icon:",
+  "saveChanges": "Save Changes",
+  "saveCategory": "Save Category",
+  "assignSubgroupTitle": "Assign Subgroup: {name}",
+  "@assignSubgroupTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "createNewSubgroup": "Create New Subgroup",
+  "newSubgroupNameLabel": "New Subgroup Name",
+  "newSubgroupNameHint": "e.g. Daughters, Drivers, Kids...",
+  "saveAssignment": "Save Assignment",
+  "themeSectionTitle": "App Theme & Styling (10 Presets)",
+  "themeActiveLabel": "Active: {emoji} {name}",
+  "@themeActiveLabel": {
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "themeSectionDesc": "Tap any theme below to preview and test different color aesthetics across the whole app in real-time:",
+  "switchThemeLabel": "Switch to {name} theme",
+  "@switchThemeLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "themeSwitched": "Theme switched to {emoji} {name}",
+  "@themeSwitched": {
+    "placeholders": {
+      "emoji": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catSupermarket": "Supermarket",
+  "catPharmacy": "Pharmacy",
+  "catBakery": "Bakery",
+  "catButcher": "Butcher",
+  "catOther": "Other",
+  "themeEmeraldSlateName": "Emerald Slate",
+  "themeEmeraldSlateSub": "Fresh & Modern Fintech",
+  "themeCyberVioletName": "Cyber Violet",
+  "themeCyberVioletSub": "Futuristic Neon Indigo",
+  "themeOceanicDeepName": "Oceanic Deep",
+  "themeOceanicDeepSub": "Bioluminescent Cyan",
+  "themeSunsetMirageName": "Sunset Mirage",
+  "themeSunsetMirageSub": "Sunburst Amber & Copper",
+  "themeObsidianAmoledName": "Obsidian AMOLED",
+  "themeObsidianAmoledSub": "True Black & Emerald",
+  "themeNeonSakuraName": "Neon Sakura",
+  "themeNeonSakuraSub": "Vivid Pink Rose Quartz",
+  "themeMatchaForestName": "Matcha Forest",
+  "themeMatchaForestSub": "Calming Organic Green",
+  "themeTokyoCrimsonName": "Tokyo Crimson",
+  "themeTokyoCrimsonSub": "Smoked Velvet & Coral",
+  "themeRoyalSovereignName": "Royal Sovereign",
+  "themeRoyalSovereignSub": "Imperial Gold & Amethyst",
+  "themeNordicGlacierName": "Nordic Glacier",
+  "themeNordicGlacierSub": "Frosted Arctic Slate"
+}

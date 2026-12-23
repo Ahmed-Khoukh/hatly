@@ -1,11 +1,12 @@
 # Project Snapshot — Hatly (`snapshot.md`)
-*Last Updated: 2026-12-19*
+*Last Updated: 2026-12-23*
 
 ---
 
 ## 🟢 Status & Quality Metrics
 - **Static Analysis:** `flutter analyze` ➔ **0 errors, 0 warnings**
-- **Unit Tests:** `flutter test` ➔ **31/31 passed** across 9 test suites (`theme_preset_test`, `category_model_test`, `notification_payload_test`, `router_redirect_test`, `household_model_test`, `shopping_list_model_test`, `user_model_test`, `whatsapp_parser_test`, `image_service_test`).
+- **Unit Tests:** `flutter test` ➔ **35/35 passed** across 10 test suites (`theme_preset_test`, `category_model_test`, `locale_controller_test`, `notification_payload_test`, `router_redirect_test`, `household_model_test`, `shopping_list_model_test`, `user_model_test`, `whatsapp_parser_test`, `image_service_test`).
+- **Full English & Arabic Localization (RTL-Safe):** `flutter_localizations` + `gen-l10n` (`lib/l10n/app_en.arb`, `app_ar.arb`), persisted via `LocaleController` (`SharedPreferences`), Settings language toggle, `GoogleFonts.cairo` for Arabic / `GoogleFonts.sora` for English, directional paddings, LTR-locked email/password/invite-code fields, and canonical Firestore keys (`All|All Family` & built-in category IDs) localized purely on display so Arabic shoppers and English admins sync seamlessly.
 - **Hardened Security Rules & Indexes (Deployed):** Household membership (`isHouseholdMember`), admin-only household edits (except strict `pendingUserIds` join append), household-scoped `shopping_lists` and `notifications`, and `householdId + createdAt` notification composite index.
 - **Pure Reactive Streams:** `userProfileProvider` is 100% read-only; self-healing initialization is cleanly centralized inside `AuthRepository.ensureUserProfile` and called deterministically on auth lifecycle events.
 - **Firestore 1MB Document Protection:** `ImageService.maxImageByteSize = 250KB` guard rejects oversized payloads, guaranteeing shopping list documents never exceed Firestore document limits.
@@ -27,7 +28,7 @@
 - **Accessibility (a11y):** WCAG AA Compliant — 48x48dp touch targets, 4.8:1 input hint contrast, `Semantics` screen reader labels on tabs/checkboxes/pills, full icon tooltips.
 - **Live Security Rules:** Deployed to Firebase project `hatly-app-2026` via Firebase MCP.
 - **Firebase Infrastructure & Secure Push:** Spark Free Tier (no Cloud Functions). Closed-app FCM HTTP v1 push dispatches route through `cloudflare-worker/` (`https://hatly-fcm-worker.ahmedkhoukh.workers.dev`) using Firebase Auth ID token verification and Cloudflare Worker secrets — zero `.env` or service account keys bundled in the APK.
-- **Release Packaging (`v1.0.0+1`):** Application ID & Kotlin package set to `com.ahmedkhoukh.hatly`, registered in Firebase `hatly-app-2026`, signed via gitignored `android/key.properties` + `android/app/upload-keystore.jks` (with debug fallback), static adaptive v1 launcher icon across `mipmap-mdpi`..`mipmap-xxxhdpi`, and NovaStream-style `README.md`.
+- **Release Packaging (`v1.1.0+2`):** Application ID & Kotlin package set to `com.ahmedkhoukh.hatly`, registered in Firebase `hatly-app-2026`, signed via gitignored `android/key.properties` + `android/app/upload-keystore.jks` (with debug fallback), static adaptive v1 launcher icon across `mipmap-mdpi`..`mipmap-xxxhdpi`, and NovaStream-style `README.md`.
 - **Future Work & Roadmap:** Comprehensive specifications documented in [`FUTURE_WORK.md`](file:///c:/Users/ahmed/Desktop/flutter/hatly/FUTURE_WORK.md) covering Firestore Notification TTL policies, client query limits, offline persistence, family spending analytics, and voice list creation.
 - **Image Strategy & Optimization Guide:** Documented in [`IMAGE_OPTIMIZATION_GUIDE.md`](file:///c:/Users/ahmed/Desktop/flutter/hatly/IMAGE_OPTIMIZATION_GUIDE.md) covering client Base64 tuning, Firestore subcollections, Cloudflare R2, and Cloudinary free tier architectures.
 

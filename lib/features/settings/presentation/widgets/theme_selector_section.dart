@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/config/theme.dart';
+import '../../../../core/utils/localization_helpers.dart';
 import '../../../../core/widgets/glass_card.dart';
 
 class ThemeSelectorSection extends ConsumerWidget {
@@ -13,6 +14,9 @@ class ThemeSelectorSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final activeName =
+        localizedThemeName(l10n, currentTheme.id, currentTheme.name);
     return GlassCard(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -37,16 +41,16 @@ class ThemeSelectorSection extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'App Theme & Styling (10 Presets)',
-                      style: TextStyle(
+                    Text(
+                      l10n.themeSectionTitle,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: AppTheme.textPrimary,
                       ),
                     ),
                     Text(
-                      'Active: ${currentTheme.emoji} ${currentTheme.name}',
+                      l10n.themeActiveLabel(currentTheme.emoji, activeName),
                       style: TextStyle(
                         fontSize: 12,
                         color: currentTheme.primary,
@@ -59,9 +63,9 @@ class ThemeSelectorSection extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Tap any theme below to preview and test different color aesthetics across the whole app in real-time:',
-            style: TextStyle(
+          Text(
+            l10n.themeSectionDesc,
+            style: const TextStyle(
               fontSize: 12,
               color: AppTheme.textSecondary,
               height: 1.4,
@@ -77,11 +81,15 @@ class ThemeSelectorSection extends ConsumerWidget {
               itemBuilder: (context, index) {
                 final preset = ThemePreset.allPresets[index];
                 final isSelected = preset.id == currentTheme.id;
+                final presetName =
+                    localizedThemeName(l10n, preset.id, preset.name);
+                final presetSubtitle =
+                    localizedThemeSubtitle(l10n, preset.id, preset.subtitle);
 
                 return Semantics(
                   button: true,
                   selected: isSelected,
-                  label: 'Switch to ${preset.name} theme',
+                  label: l10n.switchThemeLabel(presetName),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(16),
                     onTap: () {
@@ -89,7 +97,9 @@ class ThemeSelectorSection extends ConsumerWidget {
                       ScaffoldMessenger.of(context).hideCurrentSnackBar();
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Theme switched to ${preset.emoji} ${preset.name}'),
+                          content: Text(
+                            l10n.themeSwitched(preset.emoji, presetName),
+                          ),
                           duration: const Duration(seconds: 2),
                         ),
                       );
@@ -169,7 +179,7 @@ class ThemeSelectorSection extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                preset.name,
+                                presetName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -180,7 +190,7 @@ class ThemeSelectorSection extends ConsumerWidget {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                preset.subtitle,
+                                presetSubtitle,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(

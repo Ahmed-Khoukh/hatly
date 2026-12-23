@@ -45,16 +45,40 @@ class ThemePreset {
         stops: gradientStops,
       );
 
-  /// Generates the complete Material 3 [ThemeData] for this preset.
-  ThemeData get themeData {
+  /// Generates the complete Material 3 [ThemeData] for this preset (default English/Sora).
+  ThemeData get themeData => themeDataFor(const Locale('en'));
+
+  /// Generates locale-aware Material 3 [ThemeData] using Cairo for Arabic and Sora for English.
+  ThemeData themeDataFor(Locale locale) {
+    final isArabic = locale.languageCode == 'ar';
     final baseDark = ThemeData.dark(useMaterial3: true);
-    final soraTextTheme = GoogleFonts.soraTextTheme(baseDark.textTheme);
+    final localizedTextTheme = isArabic
+        ? GoogleFonts.cairoTextTheme(baseDark.textTheme)
+        : GoogleFonts.soraTextTheme(baseDark.textTheme);
+
+    TextStyle fontStyle({
+      Color? color,
+      double? fontSize,
+      FontWeight? fontWeight,
+    }) {
+      return isArabic
+          ? GoogleFonts.cairo(
+              color: color,
+              fontSize: fontSize,
+              fontWeight: fontWeight,
+            )
+          : GoogleFonts.sora(
+              color: color,
+              fontSize: fontSize,
+              fontWeight: fontWeight,
+            );
+    }
 
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: backgroundCanvas,
-      textTheme: soraTextTheme.apply(
+      textTheme: localizedTextTheme.apply(
         bodyColor: textPrimary,
         displayColor: textPrimary,
       ),
@@ -71,7 +95,7 @@ class ThemePreset {
         elevation: 0,
         centerTitle: true,
         iconTheme: IconThemeData(color: textPrimary),
-        titleTextStyle: GoogleFonts.sora(
+        titleTextStyle: fontStyle(
           color: textPrimary,
           fontSize: 20,
           fontWeight: FontWeight.w700,
@@ -93,8 +117,8 @@ class ThemePreset {
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: primary, width: 1.5),
         ),
-        labelStyle: GoogleFonts.sora(color: textSecondary, fontWeight: FontWeight.w500),
-        hintStyle: GoogleFonts.sora(color: const Color(0xB394A3B8)),
+        labelStyle: fontStyle(color: textSecondary, fontWeight: FontWeight.w500),
+        hintStyle: fontStyle(color: const Color(0xB394A3B8)),
         prefixIconColor: primary,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -106,7 +130,7 @@ class ThemePreset {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: GoogleFonts.sora(
+          textStyle: fontStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
           ),
@@ -116,8 +140,8 @@ class ThemePreset {
         backgroundColor: const Color(0x1AFFFFFF),
         selectedColor: primary.withValues(alpha: 0.2),
         secondarySelectedColor: primary,
-        labelStyle: GoogleFonts.sora(color: textPrimary, fontWeight: FontWeight.w600),
-        secondaryLabelStyle: GoogleFonts.sora(color: primary, fontWeight: FontWeight.bold),
+        labelStyle: fontStyle(color: textPrimary, fontWeight: FontWeight.w600),
+        secondaryLabelStyle: fontStyle(color: primary, fontWeight: FontWeight.bold),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
@@ -127,7 +151,7 @@ class ThemePreset {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: surfaceContainer,
-        contentTextStyle: GoogleFonts.sora(
+        contentTextStyle: fontStyle(
           color: textPrimary,
           fontWeight: FontWeight.w600,
           fontSize: 13,

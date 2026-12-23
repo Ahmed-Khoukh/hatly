@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/theme.dart';
 import '../../core/providers/firebase_providers.dart';
 import '../../core/services/notification_service.dart';
+import '../../core/utils/localization_helpers.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/household/presentation/household_controller.dart';
 import '../../features/settings/presentation/settings_screen.dart';
@@ -185,6 +186,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
             SettingsScreen(),
           ];
 
+    final l10n = context.l10n;
     final currentTheme = ref.watch(activeThemeProvider);
     final bgGradient = ref.watch(activeGradientProvider);
     final primaryColor = Theme.of(context).colorScheme.primary;
@@ -256,28 +258,28 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                       ? [
                           _NavBarItem(
                             icon: Icons.home_outlined,
-                            selectedIcon:Icons.home_rounded,
-                            label: 'Home',
+                            selectedIcon: Icons.home_rounded,
+                            label: l10n.navHome,
                             isSelected: _currentIndex == 0,
                             onTap: () => setState(() => _currentIndex = 0),
                           ),
                           _NavBarItem(
                             icon: Icons.add_circle_outline_rounded,
                             selectedIcon: Icons.add_circle_rounded,
-                            label: 'Create',
+                            label: l10n.navCreate,
                             isSelected: _currentIndex == 1,
                             onTap: () => setState(() => _currentIndex = 1),
                           ),
                           _NavBarItem(
                             icon: Icons.history_rounded,
-                            label: 'History',
+                            label: l10n.navHistory,
                             isSelected: _currentIndex == 2,
                             onTap: () => setState(() => _currentIndex = 2),
                           ),
                           _NavBarItem(
                             icon: Icons.settings_outlined,
                             selectedIcon: Icons.settings_rounded,
-                            label: 'Settings',
+                            label: l10n.navSettings,
                             isSelected: _currentIndex == 3,
                             onTap: () => setState(() => _currentIndex = 3),
                           ),
@@ -286,20 +288,20 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                           _NavBarItem(
                             icon: Icons.home_outlined,
                             selectedIcon: Icons.home_rounded,
-                            label: 'Home',
+                            label: l10n.navHome,
                             isSelected: _currentIndex == 0,
                             onTap: () => setState(() => _currentIndex = 0),
                           ),
                           _NavBarItem(
                             icon: Icons.history_rounded,
-                            label: 'History',
+                            label: l10n.navHistory,
                             isSelected: _currentIndex == 1,
                             onTap: () => setState(() => _currentIndex = 1),
                           ),
                           _NavBarItem(
                             icon: Icons.settings_outlined,
                             selectedIcon: Icons.settings_rounded,
-                            label: 'Settings',
+                            label: l10n.navSettings,
                             isSelected: _currentIndex == 2,
                             onTap: () => setState(() => _currentIndex = 2),
                           ),
@@ -337,7 +339,7 @@ class _NavBarItem extends StatelessWidget {
 
     return Semantics(
       selected: isSelected,
-      label: '$label tab',
+      label: context.l10n.navTabSemantics(label),
       button: true,
       child: Material(
         type: MaterialType.transparency,

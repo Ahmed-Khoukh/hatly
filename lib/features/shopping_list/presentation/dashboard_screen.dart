@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/config/theme.dart';
+import '../../../core/utils/localization_helpers.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/glass_dialog.dart';
 import '../../../core/widgets/hatly_header_bar.dart';
@@ -27,8 +28,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     Clipboard.setData(ClipboardData(text: code));
     setState(() => _isCopied = true);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Invite code copied!'),
+      SnackBar(
+        content: Text(context.l10n.inviteCodeCopied),
       ),
     );
     Future.delayed(const Duration(seconds: 2), () {
@@ -48,6 +49,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final isOwner = currentUser != null &&
         currentHousehold != null &&
         (currentUser.uid == currentHousehold.adminId);
+    final l10n = context.l10n;
     final primaryColor = Theme.of(context).colorScheme.primary;
 
     return Scaffold(
@@ -56,7 +58,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         bottom: false,
         child: Column(
           children: [
-            const HatlyHeaderBar(title: 'Hatly'),
+            HatlyHeaderBar(title: l10n.appTitle),
 
             // Scrollable Dashboard Feed
             Expanded(
@@ -77,7 +79,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'FAMILY GROUP',
+                                    l10n.familyGroupUpper,
                                     style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
@@ -102,7 +104,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             const SizedBox(width: 10),
                             Semantics(
                               button: true,
-                              label: 'Copy invite code ${currentHousehold.inviteCode}',
+                              label: l10n.copyInviteCodeLabel(currentHousehold.inviteCode),
                               child: Material(
                                 color: Colors.transparent,
                                 child: InkWell(
@@ -126,6 +128,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                       children: [
                                         Text(
                                           currentHousehold.inviteCode,
+                                          textDirection: TextDirection.ltr,
                                           style: TextStyle(
                                             color: primaryColor,
                                             fontWeight: FontWeight.bold,
@@ -152,15 +155,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       ),
 
                     // Section Title Header
-                    const Padding(
-                      padding: EdgeInsets.only(left: 4, bottom: 12),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 4, bottom: 12),
                       child: Text(
-                        'ACTIVE SHOPPING LISTS',
-                        style: TextStyle(
+                        l10n.activeShoppingListsUpper,
+                        style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           color: AppTheme.textSecondary,
-                          letterSpacing: 1.0,
+                          letterSpacing: 0.8,
                         ),
                       ),
                     ),
@@ -177,7 +180,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       error: (err, stack) => GlassCard(
                         padding: const EdgeInsets.all(20),
                         child: Text(
-                          'Error loading lists: $err',
+                          l10n.errorLoadingLists('$err'),
                           style: const TextStyle(color: AppTheme.errorRed),
                         ),
                       ),
@@ -193,9 +196,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                   color: AppTheme.textSecondary,
                                 ),
                                 const SizedBox(height: 12),
-                                const Text(
-                                  'No active shopping lists',
-                                  style: TextStyle(
+                                Text(
+                                  l10n.noActiveLists,
+                                  style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
                                     color: AppTheme.textPrimary,
@@ -204,8 +207,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                 const SizedBox(height: 6),
                                 Text(
                                   isOwner
-                                      ? 'Tap the "+" tab below to create a new list for your family.'
-                                      : 'Waiting for the family owner to create a shopping list.',
+                                      ? l10n.noActiveListsOwner
+                                      : l10n.noActiveListsShopper,
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                     fontSize: 13,
@@ -242,12 +245,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
 void _confirmDeleteList(
     BuildContext context, WidgetRef ref, ShoppingListModel list) async {
+  final l10n = context.l10n;
   final confirmed = await showGlassConfirmationDialog(
     context: context,
-    title: 'Delete List',
-    content:
-        'Are you sure you want to delete "${list.title}"? This list will be permanently removed for all family members.',
-    confirmLabel: 'Delete List',
+    title: l10n.deleteList,
+    content: l10n.deleteListConfirm(list.title),
+    confirmLabel: l10n.deleteList,
     confirmColor: AppTheme.errorRed,
   );
 
@@ -258,7 +261,7 @@ void _confirmDeleteList(
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Shopping list "${list.title}" deleted'),
+          content: Text(context.l10n.listDeleted(list.title)),
           backgroundColor: Colors.red.shade900,
         ),
       );
@@ -279,11 +282,14 @@ class _ShoppingListCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final primaryColor = Theme.of(context).colorScheme.primary;
     final totalItems = list.items.length;
     final boughtItems = list.items.where((i) => i.status == 'bought').length;
     final progress = totalItems > 0 ? boughtItems / totalItems : 0.0;
     final percentInt = (progress * 100).toInt();
+    final assigneeLabel =
+        localizedAssigneeName(l10n, list.assignedTo, list.assignedToName);
 
     final household = ref.watch(currentHouseholdProvider).value;
     final categories = household?.activeCategories ?? CategoryModel.defaultCategories;
@@ -361,8 +367,8 @@ class _ShoppingListCard extends ConsumerWidget {
                           child: Semantics(
                             button: isOwner,
                             label: isOwner
-                                ? 'Assigned to ${list.assignedToName}. Tap to change assignment.'
-                                : 'Assigned to ${list.assignedToName}',
+                                ? l10n.assignedToTap(assigneeLabel)
+                                : l10n.assignedToLabel(assigneeLabel),
                             child: Material(
                               color: Colors.transparent,
                               child: InkWell(
@@ -402,7 +408,7 @@ class _ShoppingListCard extends ConsumerWidget {
                                       const SizedBox(width: 4),
                                       Flexible(
                                         child: Text(
-                                          list.assignedToName,
+                                          assigneeLabel,
                                           overflow: TextOverflow.ellipsis,
                                           maxLines: 1,
                                           style: TextStyle(
@@ -441,7 +447,7 @@ class _ShoppingListCard extends ConsumerWidget {
                     color: AppTheme.errorRed,
                     size: 22,
                   ),
-                  tooltip: 'Delete List',
+                  tooltip: l10n.deleteList,
                   onPressed: () => _confirmDeleteList(context, ref, list),
                 )
               else
@@ -459,7 +465,7 @@ class _ShoppingListCard extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '$boughtItems of $totalItems items bought',
+                l10n.itemsBoughtProgress(boughtItems, totalItems),
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -478,8 +484,8 @@ class _ShoppingListCard extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Semantics(
-            label: 'Shopping list progress',
-            value: '$percentInt percent completed',
+            label: l10n.listProgressLabel,
+            value: l10n.listProgressValue(percentInt),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(6),
               child: Container(

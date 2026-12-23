@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../app/config/theme.dart';
+import '../../../../core/utils/localization_helpers.dart';
 import '../../../auth/domain/user_model.dart';
 import '../../../household/domain/category_model.dart';
 
@@ -29,6 +30,7 @@ class _AddSubgroupDialogState extends State<AddSubgroupDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final primary = Theme.of(context).colorScheme.primary;
     final onPrimary = Theme.of(context).colorScheme.onPrimary;
 
@@ -38,9 +40,9 @@ class _AddSubgroupDialogState extends State<AddSubgroupDialog> {
         borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: AppTheme.glassBorder),
       ),
-      title: const Text(
-        'Add New Family Subgroup',
-        style: TextStyle(color: AppTheme.textPrimary),
+      title: Text(
+        l10n.addNewSubgroupTitle,
+        style: const TextStyle(color: AppTheme.textPrimary),
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -48,9 +50,9 @@ class _AddSubgroupDialogState extends State<AddSubgroupDialog> {
           TextField(
             controller: _groupNameCtrl,
             style: const TextStyle(color: AppTheme.textPrimary),
-            decoration: const InputDecoration(
-              labelText: 'Subgroup Name',
-              hintText: 'e.g. Sons, Kids, Drivers, Parents...',
+            decoration: InputDecoration(
+              labelText: l10n.subgroupNameLabel,
+              hintText: l10n.subgroupNameHint,
             ),
           ),
         ],
@@ -58,7 +60,7 @@ class _AddSubgroupDialogState extends State<AddSubgroupDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
+          child: Text(l10n.cancel, style: const TextStyle(color: AppTheme.textSecondary)),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
@@ -72,9 +74,9 @@ class _AddSubgroupDialogState extends State<AddSubgroupDialog> {
             widget.onAdd(groupName);
             Navigator.pop(context);
           },
-          child: const Text(
-            'Add Subgroup',
-            style: TextStyle(fontWeight: FontWeight.bold),
+          child: Text(
+            l10n.addSubgroupBtn,
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
       ],
@@ -146,9 +148,13 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final selectedColor = Color(
       int.parse(_selectedColorHex.replaceFirst('#', '0xFF')),
     );
+    final initialCatDisplay = _isEditing
+        ? localizedCategoryName(l10n, widget.initialCategory!)
+        : '';
 
     return AlertDialog(
       backgroundColor: AppTheme.surfaceContainer,
@@ -157,7 +163,7 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
         side: const BorderSide(color: AppTheme.glassBorder),
       ),
       title: Text(
-        _isEditing ? 'Edit Category: ${widget.initialCategory!.name}' : 'Add Store Category',
+        _isEditing ? l10n.editCategoryTitle(initialCatDisplay) : l10n.addStoreCategoryTitle,
         style: const TextStyle(color: AppTheme.textPrimary),
       ),
       content: SingleChildScrollView(
@@ -169,13 +175,13 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
               controller: _nameCtrl,
               style: const TextStyle(color: AppTheme.textPrimary),
               decoration: InputDecoration(
-                labelText: 'Category Name',
-                hintText: _isEditing ? null : 'e.g. Pets, Snacks, Baby...',
+                labelText: l10n.categoryNameLabel,
+                hintText: _isEditing ? null : l10n.categoryNameHint,
               ),
             ),
             const SizedBox(height: 16),
             Text(
-              _isEditing ? 'Category Color:' : 'Choose Category Color:',
+              _isEditing ? l10n.categoryColorLabel : l10n.chooseCategoryColorLabel,
               style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 10),
@@ -204,7 +210,7 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
             ),
             const SizedBox(height: 16),
             Text(
-              _isEditing ? 'Category Icon:' : 'Choose Category Icon:',
+              _isEditing ? l10n.categoryIconLabel : l10n.chooseCategoryIconLabel,
               style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 10),
@@ -250,7 +256,7 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
+          child: Text(l10n.cancel, style: const TextStyle(color: AppTheme.textSecondary)),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
@@ -278,7 +284,7 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
             Navigator.pop(context);
           },
           child: Text(
-            _isEditing ? 'Save Changes' : 'Save Category',
+            _isEditing ? l10n.saveChanges : l10n.saveCategory,
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
@@ -335,6 +341,7 @@ class _AssignSubgroupDialogState extends State<AssignSubgroupDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
       backgroundColor: AppTheme.surfaceContainer,
       shape: RoundedRectangleBorder(
@@ -342,7 +349,7 @@ class _AssignSubgroupDialogState extends State<AssignSubgroupDialog> {
         side: const BorderSide(color: AppTheme.glassBorder),
       ),
       title: Text(
-        'Assign Subgroup: ${widget.member.name}',
+        l10n.assignSubgroupTitle(widget.member.name),
         style: const TextStyle(color: AppTheme.textPrimary),
       ),
       content: SingleChildScrollView(
@@ -374,11 +381,16 @@ class _AssignSubgroupDialogState extends State<AssignSubgroupDialog> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        groupName == 'None' ? 'Unassigned / None' : '$groupName Subgroup',
-                        style: const TextStyle(
-                          color: AppTheme.textPrimary,
-                          fontWeight: FontWeight.bold,
+                      Flexible(
+                        child: Text(
+                          groupName == 'None'
+                              ? l10n.unassignedNone
+                              : l10n.subgroupLabel(groupName),
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppTheme.textPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       if (isSelected)
@@ -409,7 +421,7 @@ class _AssignSubgroupDialogState extends State<AssignSubgroupDialog> {
                     });
                   },
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Create New Subgroup'),
+                  label: Text(l10n.createNewSubgroup),
                 ),
               )
             else
@@ -419,9 +431,9 @@ class _AssignSubgroupDialogState extends State<AssignSubgroupDialog> {
                   controller: _newSubgroupCtrl,
                   autofocus: true,
                   style: const TextStyle(color: AppTheme.textPrimary),
-                  decoration: const InputDecoration(
-                    labelText: 'New Subgroup Name',
-                    hintText: 'e.g. Daughters, Drivers, Kids...',
+                  decoration: InputDecoration(
+                    labelText: l10n.newSubgroupNameLabel,
+                    hintText: l10n.newSubgroupNameHint,
                   ),
                 ),
               ),
@@ -431,7 +443,7 @@ class _AssignSubgroupDialogState extends State<AssignSubgroupDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
+          child: Text(l10n.cancel, style: const TextStyle(color: AppTheme.textSecondary)),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
@@ -463,9 +475,9 @@ class _AssignSubgroupDialogState extends State<AssignSubgroupDialog> {
             widget.onSave(updatedSubgroups);
             Navigator.pop(context);
           },
-          child: const Text(
-            'Save Assignment',
-            style: TextStyle(fontWeight: FontWeight.bold),
+          child: Text(
+            l10n.saveAssignment,
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
       ],

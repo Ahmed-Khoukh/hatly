@@ -1,7 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hatly/app/config/theme.dart';
+import '../utils/localization_helpers.dart';
 import 'app_image_view.dart';
 
 /// Opens a full-screen interactive Glass Image Viewer dialog with pinch-to-zoom and pan.
@@ -56,6 +56,8 @@ class _GlassImageViewerContentState extends State<_GlassImageViewerContent> {
   @override
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).colorScheme.primary;
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
 
     return BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
@@ -113,7 +115,7 @@ class _GlassImageViewerContentState extends State<_GlassImageViewerContent> {
                               widget.itemName,
                               overflow: TextOverflow.ellipsis,
                               maxLines: 1,
-                              style: GoogleFonts.sora(
+                              style: textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
                                 color: AppTheme.textPrimary,
@@ -122,7 +124,7 @@ class _GlassImageViewerContentState extends State<_GlassImageViewerContent> {
                             if (widget.category != null)
                               Text(
                                 widget.category!,
-                                style: GoogleFonts.sora(
+                                style: textTheme.labelSmall?.copyWith(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w500,
                                   color: primaryColor,
@@ -133,7 +135,7 @@ class _GlassImageViewerContentState extends State<_GlassImageViewerContent> {
                       ),
                       IconButton(
                         onPressed: _resetZoom,
-                        tooltip: 'Reset Zoom',
+                        tooltip: l10n.resetZoom,
                         icon: const Icon(
                           Icons.restart_alt_rounded,
                           color: AppTheme.textSecondary,
@@ -142,7 +144,7 @@ class _GlassImageViewerContentState extends State<_GlassImageViewerContent> {
                       ),
                       IconButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        tooltip: 'Close',
+                        tooltip: l10n.close,
                         icon: const Icon(
                           Icons.close_rounded,
                           color: AppTheme.textPrimary,
@@ -186,12 +188,15 @@ class _GlassImageViewerContentState extends State<_GlassImageViewerContent> {
                         color: AppTheme.textSecondary,
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        'Pinch to zoom in / Double tap to pan',
-                        style: GoogleFonts.sora(
-                          fontSize: 11,
-                          color: AppTheme.textSecondary,
-                          fontWeight: FontWeight.w500,
+                      Flexible(
+                        child: Text(
+                          l10n.zoomHint,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.labelSmall?.copyWith(
+                            fontSize: 11,
+                            color: AppTheme.textSecondary,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],

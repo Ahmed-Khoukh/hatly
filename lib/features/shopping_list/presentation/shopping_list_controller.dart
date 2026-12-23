@@ -190,6 +190,17 @@ class ShoppingListController extends StateNotifier<AsyncValue<void>> {
     );
   }
 
+  /// Restore a previously removed item (preserving ID, photo, note, and status).
+  Future<void> restoreItemToList({
+    required String listId,
+    required ShoppingItemModel item,
+  }) async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(
+      () => repository.addItemToList(listId: listId, item: item),
+    );
+  }
+
   /// Remove an item from an active list in real-time
   Future<void> removeItemFromList({
     required String listId,

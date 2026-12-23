@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../../app/config/theme.dart';
+import '../../../../core/utils/localization_helpers.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/glass_dialog.dart';
 import '../../../auth/domain/user_model.dart';
@@ -35,6 +35,7 @@ class HouseholdSettingsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final primaryColor = currentTheme.primary;
     final onPrimary = currentTheme.themeData.colorScheme.onPrimary;
 
@@ -43,13 +44,13 @@ class HouseholdSettingsCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'FAMILY GROUP MANAGEMENT',
-            style: TextStyle(
+          Text(
+            l10n.familyGroupManagementUpper,
+            style: const TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.bold,
               color: AppTheme.textSecondary,
-              letterSpacing: 0.8,
+              letterSpacing: 0.6,
             ),
           ),
           const SizedBox(height: 8),
@@ -75,9 +76,9 @@ class HouseholdSettingsCard extends ConsumerWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'INVITE CODE',
-                      style: TextStyle(
+                    Text(
+                      l10n.inviteCodeUpper,
+                      style: const TextStyle(
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
                         color: AppTheme.textSecondary,
@@ -86,7 +87,8 @@ class HouseholdSettingsCard extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       household.inviteCode,
-                      style: GoogleFonts.sora(
+                      textDirection: TextDirection.ltr,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w900,
                         fontSize: 22,
                         color: primaryColor,
@@ -110,13 +112,16 @@ class HouseholdSettingsCard extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'FAMILY SUBGROUPS',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.textSecondary,
-                  letterSpacing: 0.8,
+              Flexible(
+                child: Text(
+                  l10n.familySubgroupsUpper,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textSecondary,
+                    letterSpacing: 0.6,
+                  ),
                 ),
               ),
               if (isOwner)
@@ -124,7 +129,7 @@ class HouseholdSettingsCard extends ConsumerWidget {
                   onPressed: onAddSubgroup,
                   icon: Icon(Icons.add_rounded, size: 16, color: primaryColor),
                   label: Text(
-                    'Add Group',
+                    l10n.addGroup,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -152,7 +157,7 @@ class HouseholdSettingsCard extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      '$groupName Subgroup',
+                      l10n.subgroupLabel(groupName),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -163,16 +168,15 @@ class HouseholdSettingsCard extends ConsumerWidget {
                       const SizedBox(width: 4),
                       Semantics(
                         button: true,
-                        label: 'Delete $groupName subgroup',
+                        label: l10n.deleteSubgroupTooltip(groupName),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(12),
                           onTap: () async {
                             final confirmed = await showGlassConfirmationDialog(
                               context: context,
-                              title: 'Remove Subgroup',
-                              content:
-                                  'Remove "$groupName Subgroup"? Members inside it will become unassigned.',
-                              confirmLabel: 'Remove',
+                              title: l10n.removeSubgroupTitle,
+                              content: l10n.removeSubgroupConfirm(groupName),
+                              confirmLabel: l10n.remove,
                               confirmColor: AppTheme.errorRed,
                             );
                             if (confirmed == true) {
@@ -209,9 +213,9 @@ class HouseholdSettingsCard extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        const Text(
-                          'Pending Join Requests',
-                          style: TextStyle(
+                        Text(
+                          l10n.pendingJoinRequests,
+                          style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
                             color: AppTheme.textPrimary,
@@ -226,7 +230,7 @@ class HouseholdSettingsCard extends ConsumerWidget {
                             borderRadius: BorderRadius.circular(50),
                           ),
                           child: Text(
-                            '${pendingUsers.length} New',
+                            l10n.pendingNewCount(pendingUsers.length),
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
@@ -260,6 +264,7 @@ class HouseholdSettingsCard extends ConsumerWidget {
                                   ),
                                   Text(
                                     user.email,
+                                    textDirection: TextDirection.ltr,
                                     style: const TextStyle(
                                       fontSize: 11,
                                       color: AppTheme.textSecondary,
@@ -295,9 +300,9 @@ class HouseholdSettingsCard extends ConsumerWidget {
                 );
               },
             ),
-          const Text(
-            'Approved Family Members',
-            style: TextStyle(
+          Text(
+            l10n.approvedFamilyMembers,
+            style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 14,
               color: AppTheme.textPrimary,
@@ -309,7 +314,7 @@ class HouseholdSettingsCard extends ConsumerWidget {
               child: CircularProgressIndicator(color: primaryColor),
             ),
             error: (e, _) => Text(
-              'Error loading members: $e',
+              l10n.errorLoadingMembers('$e'),
               style: const TextStyle(color: AppTheme.errorRed),
             ),
             data: (members) {
@@ -317,12 +322,13 @@ class HouseholdSettingsCard extends ConsumerWidget {
                 children: members.map((member) {
                   final isMemberAdmin = member.uid == household.adminId;
 
-                  String memberSubgroup = 'Unassigned';
+                  String? memberSubgroup;
                   household.subgroups.forEach((groupName, uids) {
                     if (uids.contains(member.uid)) {
                       memberSubgroup = groupName;
                     }
                   });
+                  final subgroupDisplay = memberSubgroup ?? l10n.unassigned;
 
                   return Container(
                     margin: const EdgeInsets.only(bottom: 8),
@@ -384,7 +390,7 @@ class HouseholdSettingsCard extends ConsumerWidget {
                                     ),
                                     const SizedBox(width: 2),
                                     Text(
-                                      'Admin',
+                                      l10n.admin,
                                       style: TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w600,
@@ -396,6 +402,7 @@ class HouseholdSettingsCard extends ConsumerWidget {
                               ),
                               Text(
                                 member.email,
+                                textDirection: TextDirection.ltr,
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 1,
                                 style: const TextStyle(
@@ -421,12 +428,12 @@ class HouseholdSettingsCard extends ConsumerWidget {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
-                                color: memberSubgroup != 'Unassigned'
+                                color: memberSubgroup != null
                                     ? primaryColor.withValues(alpha: 0.15)
                                     : const Color(0x1AFFFFFF),
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
-                                  color: memberSubgroup != 'Unassigned'
+                                  color: memberSubgroup != null
                                       ? primaryColor.withValues(alpha: 0.4)
                                       : const Color(0x33FFFFFF),
                                 ),
@@ -435,11 +442,11 @@ class HouseholdSettingsCard extends ConsumerWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    memberSubgroup,
+                                    subgroupDisplay,
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
-                                      color: memberSubgroup != 'Unassigned'
+                                      color: memberSubgroup != null
                                           ? primaryColor
                                           : AppTheme.textSecondary,
                                     ),

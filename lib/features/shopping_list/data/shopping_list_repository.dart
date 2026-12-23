@@ -104,6 +104,7 @@ class ShoppingListRepository {
       if (!snapshot.exists || snapshot.data() == null) return;
 
       final list = ShoppingListModel.fromMap(snapshot.data()!, snapshot.id);
+      if (list.items.any((i) => i.id == item.id)) return;
       final updatedItems = List<ShoppingItemModel>.from(list.items)..add(item);
 
       transaction.update(docRef, {

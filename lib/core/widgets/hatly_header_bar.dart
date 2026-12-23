@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../../app/config/theme.dart';
 
-/// Reusable application header bar with branded logo, title, optional leading widget, and optional trailing action.
+/// Unified, theme-aware top header bar used across Hatly screens.
 class HatlyHeaderBar extends StatelessWidget {
   final String title;
   final Widget? leading;
@@ -9,7 +9,7 @@ class HatlyHeaderBar extends StatelessWidget {
 
   const HatlyHeaderBar({
     super.key,
-    this.title = 'Hatly',
+    required this.title,
     this.leading,
     this.trailing,
   });
@@ -17,15 +17,19 @@ class HatlyHeaderBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).colorScheme.primary;
+    final titleStyle = Theme.of(context).textTheme.titleLarge;
 
     return Container(
-      padding: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 10),
+      padding: const EdgeInsetsDirectional.only(
+        start: 16,
+        end: 16,
+        top: 12,
+        bottom: 10,
+      ),
       decoration: const BoxDecoration(
+        color: Colors.transparent,
         border: Border(
-          bottom: BorderSide(
-            color: Color(0x33FFFFFF),
-            width: 1,
-          ),
+          bottom: BorderSide(color: AppTheme.glassBorder, width: 0.4),
         ),
       ),
       child: Row(
@@ -59,11 +63,11 @@ class HatlyHeaderBar extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.sora(
+              style: titleStyle?.copyWith(
                 fontWeight: FontWeight.w800,
                 fontSize: 20,
                 color: primaryColor,
-                letterSpacing: -0.5,
+                letterSpacing: -0.3,
               ),
             ),
           ),

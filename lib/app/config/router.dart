@@ -2,9 +2,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../config/theme.dart';
 import '../../core/providers/firebase_providers.dart';
+import '../../core/utils/localization_helpers.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../features/auth/domain/user_model.dart';
 import '../../features/auth/presentation/auth_controller.dart';
@@ -157,8 +157,8 @@ class _AppSplashScreenState extends ConsumerState<AppSplashScreen>
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Hatly',
-                    style: GoogleFonts.sora(
+                    context.l10n.appTitle,
+                    style: Theme.of(context).textTheme.displaySmall?.copyWith(
                       fontWeight: FontWeight.w800,
                       fontSize: 38,
                       color: primaryColor,
@@ -167,11 +167,11 @@ class _AppSplashScreenState extends ConsumerState<AppSplashScreen>
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Real-Time Family Shopping',
-                    style: GoogleFonts.sora(
+                    context.l10n.splashTagline,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontSize: 13,
                       color: AppTheme.textSecondary,
-                      letterSpacing: 0.5,
+                      letterSpacing: 0.3,
                     ),
                   ),
                   const SizedBox(height: 36),
@@ -191,8 +191,8 @@ class _AppSplashScreenState extends ConsumerState<AppSplashScreen>
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          'Loading family workspace...',
-                          style: GoogleFonts.sora(
+                          context.l10n.loadingWorkspace,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: AppTheme.textPrimary,

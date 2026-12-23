@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import '../../app/config/theme.dart';
+import '../utils/localization_helpers.dart';
 
 /// Displays a styled glassmorphic confirmation dialog.
 Future<bool?> showGlassConfirmationDialog({
   required BuildContext context,
   required String title,
   required String content,
-  String confirmLabel = 'Confirm',
-  String cancelLabel = 'Cancel',
+  String? confirmLabel,
+  String? cancelLabel,
   Color? confirmColor,
   Color? confirmTextColor,
 }) {
+  final l10n = context.l10n;
+  final effectiveConfirmLabel = confirmLabel ?? l10n.confirm;
+  final effectiveCancelLabel = cancelLabel ?? l10n.cancel;
   final primaryColor = Theme.of(context).colorScheme.primary;
   final onPrimary = Theme.of(context).colorScheme.onPrimary;
   final effectiveConfirmColor = confirmColor == AppTheme.errorRed
@@ -52,7 +56,7 @@ Future<bool?> showGlassConfirmationDialog({
           ),
           onPressed: () => Navigator.pop(ctx, false),
           child: Text(
-            cancelLabel,
+            effectiveCancelLabel,
             style: const TextStyle(color: AppTheme.textSecondary),
           ),
         ),
@@ -67,7 +71,7 @@ Future<bool?> showGlassConfirmationDialog({
           ),
           onPressed: () => Navigator.pop(ctx, true),
           child: Text(
-            confirmLabel,
+            effectiveConfirmLabel,
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),

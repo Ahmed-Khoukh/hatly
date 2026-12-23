@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/config/theme.dart';
+import '../../../core/utils/localization_helpers.dart';
 import '../../../core/widgets/app_image_view.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/glass_dialog.dart';
@@ -20,7 +21,10 @@ class HistoryScreen extends ConsumerWidget {
     ShoppingListModel list,
     List<CategoryModel> categories,
   ) {
+    final l10n = context.l10n;
     final primaryColor = Theme.of(context).colorScheme.primary;
+    final assigneeLabel =
+        localizedAssigneeName(l10n, list.assignedTo, list.assignedToName);
 
     showDialog(
       context: context,
@@ -59,7 +63,7 @@ class HistoryScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Assigned to: ${list.assignedToName} • ${list.items.length} items',
+                    l10n.historyDialogMeta(assigneeLabel, list.items.length),
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppTheme.textSecondary,
@@ -122,7 +126,7 @@ class HistoryScreen extends ConsumerWidget {
                                     item.note!.isNotEmpty) ...[
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Note: ${item.note}',
+                                    l10n.notePrefix(item.note!),
                                     style: const TextStyle(
                                       fontSize: 11,
                                       color: AppTheme.textSecondary,
@@ -138,13 +142,13 @@ class HistoryScreen extends ConsumerWidget {
                             const SizedBox(width: 8),
                             Semantics(
                               button: true,
-                              label: 'View photo of ${item.name}',
+                              label: l10n.viewPhotoOf(item.name),
                               child: InkWell(
                                 onTap: () => showGlassImageViewerDialog(
                                   context: context,
                                   imageUrl: item.imageUrl!,
                                   itemName: item.name,
-                                  category: item.category,
+                                  category: localizedCategoryName(l10n, match),
                                 ),
                                 borderRadius: BorderRadius.circular(8),
                                 child: AppImageView(
@@ -168,7 +172,7 @@ class HistoryScreen extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(50),
                             ),
                             child: Text(
-                              item.category,
+                              localizedCategoryName(l10n, match),
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
@@ -188,7 +192,7 @@ class HistoryScreen extends ConsumerWidget {
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: Text(
-                'Close',
+                l10n.close,
                 style: TextStyle(color: primaryColor),
               ),
             ),
@@ -203,12 +207,12 @@ class HistoryScreen extends ConsumerWidget {
     WidgetRef ref,
     ShoppingListModel list,
   ) async {
+    final l10n = context.l10n;
     final confirmed = await showGlassConfirmationDialog(
       context: context,
-      title: 'Delete History List',
-      content:
-          'Are you sure you want to delete "${list.title}" from history? This action cannot be undone.',
-      confirmLabel: 'Delete',
+      title: l10n.deleteHistoryTitle,
+      content: l10n.deleteHistoryConfirm(list.title),
+      confirmLabel: l10n.delete,
       confirmColor: AppTheme.errorRed,
     );
 
@@ -219,7 +223,7 @@ class HistoryScreen extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('History list "${list.title}" deleted'),
+            content: Text(context.l10n.historyListDeleted(list.title)),
             backgroundColor: Colors.red.shade900,
           ),
         );
@@ -239,6 +243,7 @@ class HistoryScreen extends ConsumerWidget {
     final categories =
         household?.activeCategories ?? CategoryModel.defaultCategories;
 
+    final l10n = context.l10n;
     final primaryColor = Theme.of(context).colorScheme.primary;
 
     return Scaffold(
@@ -247,13 +252,13 @@ class HistoryScreen extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            const HatlyHeaderBar(title: 'History & Archive'),
+            HatlyHeaderBar(title: l10n.historyHeader),
               Expanded(
                 child: household == null
-                    ? const Center(
+                    ? Center(
                         child: Text(
-                          'No active household selected',
-                          style: TextStyle(color: AppTheme.textSecondary),
+                          l10n.noActiveHousehold,
+                          style: const TextStyle(color: AppTheme.textSecondary),
                         ),
                       )
                     : ref.watch(completedListsProvider).when(
@@ -264,7 +269,7 @@ class HistoryScreen extends ConsumerWidget {
                         ),
                         error: (err, _) => Center(
                           child: Text(
-                            'Error loading history: $err',
+                            l10n.errorLoadingHistory('$err'),
                             style: const TextStyle(color: AppTheme.errorRed),
                           ),
                         ),
@@ -285,9 +290,9 @@ class HistoryScreen extends ConsumerWidget {
                                           .withValues(alpha: 0.6),
                                     ),
                                     const SizedBox(height: 16),
-                                    const Text(
-                                      'No Completed Lists Yet',
-                                      style: TextStyle(
+                                    Text(
+                                      l10n.noCompletedLists,
+                                      style: const TextStyle(
                                         fontSize: 17,
                                         fontWeight: FontWeight.bold,
                                         color: AppTheme.textPrimary,
@@ -296,8 +301,8 @@ class HistoryScreen extends ConsumerWidget {
                                     const SizedBox(height: 6),
                                     Text(
                                       isOwner
-                                          ? 'When shopping trips are completed, they will appear here for easy 1-tap re-ordering.'
-                                          : 'When shopping trips are completed, they will appear here in your trip history archive.',
+                                          ? l10n.noCompletedListsOwner
+                                          : l10n.noCompletedListsShopper,
                                       textAlign: TextAlign.center,
                                       style: const TextStyle(
                                         color: AppTheme.textSecondary,
@@ -354,7 +359,7 @@ class HistoryScreen extends ConsumerWidget {
                                               color: AppTheme.errorRed,
                                               size: 20,
                                             ),
-                                            tooltip: 'Delete List',
+                                            tooltip: l10n.deleteList,
                                             onPressed: () =>
                                                 _confirmDeleteList(
                                                     context, ref, list),
@@ -384,7 +389,7 @@ class HistoryScreen extends ConsumerWidget {
                                               ),
                                               const SizedBox(width: 4),
                                               Text(
-                                                'Completed',
+                                                l10n.completedBadge,
                                                 style: TextStyle(
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.bold,
@@ -398,7 +403,7 @@ class HistoryScreen extends ConsumerWidget {
                                     ),
                                     const SizedBox(height: 8),
                                     Text(
-                                      '${list.items.length} items • Completed on $dateStr',
+                                      l10n.historyListMeta(list.items.length, dateStr),
                                       style: const TextStyle(
                                         fontSize: 12,
                                         color: AppTheme.textSecondary,
@@ -428,7 +433,7 @@ class HistoryScreen extends ConsumerWidget {
                                                 )
                                                 .createList(
                                                   title:
-                                                      '${list.title} (Re-order)',
+                                                      '${list.title} ${l10n.reorderSuffix}',
                                                   assignedTo: list.assignedTo,
                                                   assignedToName:
                                                       list.assignedToName,
@@ -445,9 +450,9 @@ class HistoryScreen extends ConsumerWidget {
                                             if (context.mounted) {
                                               ScaffoldMessenger.of(context)
                                                   .showSnackBar(
-                                                const SnackBar(
+                                                SnackBar(
                                                   content: Text(
-                                                    'List duplicated and re-sent!',
+                                                    context.l10n.listDuplicatedSent,
                                                   ),
                                                 ),
                                               );
@@ -459,7 +464,7 @@ class HistoryScreen extends ConsumerWidget {
                                             color: primaryColor,
                                           ),
                                           label: Text(
-                                            'Duplicate & Re-Send List',
+                                            l10n.duplicateAndResend,
                                             style: TextStyle(
                                               color: primaryColor,
                                               fontWeight: FontWeight.bold,
