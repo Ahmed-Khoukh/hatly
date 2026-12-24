@@ -125,6 +125,7 @@ class _AppSplashScreenState extends ConsumerState<AppSplashScreen>
   Widget build(BuildContext context) {
     final bgGradient = ref.watch(activeGradientProvider);
     final primaryColor = Theme.of(context).colorScheme.primary;
+    final isDark = AppTheme.isDark(context);
 
     return Scaffold(
       body: Container(
@@ -145,16 +146,24 @@ class _AppSplashScreenState extends ConsumerState<AppSplashScreen>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: primaryColor,
-                        width: 2,
+                        color: isDark ? primaryColor : const Color(0x1F0F172A),
+                        width: isDark ? 2 : 1.5,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: primaryColor.withValues(alpha: 0.3),
-                          blurRadius: 20,
-                          spreadRadius: 2,
-                        ),
-                      ],
+                      boxShadow: isDark
+                          ? [
+                              BoxShadow(
+                                color: primaryColor.withValues(alpha: 0.3),
+                                blurRadius: 20,
+                                spreadRadius: 2,
+                              ),
+                            ]
+                          : const [
+                              BoxShadow(
+                                color: Color(0x1F0F172A),
+                                blurRadius: 16,
+                                offset: Offset(0, 6),
+                              ),
+                            ],
                     ),
                     child: ClipOval(
                       child: Image.asset(
@@ -277,7 +286,7 @@ class RouterNotifier extends ChangeNotifier {
     ref.listen<AsyncValue<User?>>(
       authStateProvider,
       (_, next) {
-        if (!next.isLoading) {
+        if (next.hasValue) {
           _isAuthResolved = true;
           _isLoggedIn = next.value != null;
           _scheduleNotify();

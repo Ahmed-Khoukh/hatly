@@ -26,6 +26,25 @@
     },
     {
       "client_info": {
+        "mobilesdk_app_id": "1:535130089179:android:8649d2b935692a00234efe",
+        "android_client_info": {
+          "package_name": "com.ahmedkhoukh.hatly.debug"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCn1-eclbvLMJVMtnCICO83mEspjomtCqg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:535130089179:android:6d5d67820f6626d0234efe",
         "android_client_info": {
           "package_name": "com.example.hatly"

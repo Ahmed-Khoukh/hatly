@@ -340,6 +340,7 @@ class _NavBarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
     final activeColor = Theme.of(context).colorScheme.primary;
     final inactiveColor = AppTheme.textSecondaryOf(context);
 
@@ -362,33 +363,50 @@ class _NavBarItem extends StatelessWidget {
                 Stack(
                   alignment: Alignment.center,
                   children: [
-                    // Soft Radial Ambient Glow behind Icon
-                    AnimatedContainer(
-                      duration: MediaQuery.disableAnimationsOf(context)
-                          ? Duration.zero
-                          : const Duration(milliseconds: 250),
-                      curve: Curves.easeOutCubic,
-                      width: isSelected ? 38 : 0,
-                      height: isSelected ? 38 : 0,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: isSelected
-                            ? RadialGradient(
-                                colors: [
-                                  activeColor.withValues(alpha: 0.35),
-                                  activeColor.withValues(alpha: 0.12),
-                                  Colors.transparent,
-                                ],
-                                stops: const [0.0, 0.55, 1.0],
-                              )
-                            : null,
+                    if (isDark)
+                      // Soft Radial Ambient Glow behind Icon (Dark Mode)
+                      AnimatedContainer(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 250),
+                        curve: Curves.easeOutCubic,
+                        width: isSelected ? 38 : 0,
+                        height: isSelected ? 38 : 0,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: isSelected
+                              ? RadialGradient(
+                                  colors: [
+                                    activeColor.withValues(alpha: 0.35),
+                                    activeColor.withValues(alpha: 0.12),
+                                    Colors.transparent,
+                                  ],
+                                  stops: const [0.0, 0.55, 1.0],
+                                )
+                              : null,
+                        ),
+                      )
+                    else
+                      // Crisp tinted pill behind Icon (Light Mode)
+                      AnimatedContainer(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
+                        width: isSelected ? 44 : 0,
+                        height: isSelected ? 30 : 0,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(15),
+                          color: isSelected
+                              ? activeColor.withValues(alpha: 0.14)
+                              : Colors.transparent,
+                        ),
                       ),
-                    ),
                     Icon(
                       isSelected ? (selectedIcon ?? icon) : icon,
                       color: isSelected ? activeColor : inactiveColor,
                       size: 24,
-                      shadows: isSelected
+                      shadows: isDark && isSelected
                           ? [
                               Shadow(
                                 color: activeColor.withValues(alpha: 0.7),
@@ -412,7 +430,7 @@ class _NavBarItem extends StatelessWidget {
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                     letterSpacing: 0.2,
                     decoration: TextDecoration.none,
-                    shadows: isSelected
+                    shadows: isDark && isSelected
                         ? [
                             Shadow(
                               color: activeColor.withValues(alpha: 0.6),

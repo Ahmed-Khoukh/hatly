@@ -75,6 +75,7 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
     final bgGradient = ref.watch(activeGradientProvider);
     final primaryColor = Theme.of(context).colorScheme.primary;
     final onPrimary = Theme.of(context).colorScheme.onPrimary;
+    final isDark = AppTheme.isDark(context);
 
     return Scaffold(
       body: Stack(
@@ -220,9 +221,21 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
                                           padding: const EdgeInsets.symmetric(vertical: 12),
                                           decoration: BoxDecoration(
                                             color: !_isJoining
-                                                ? primaryColor
+                                                ? (isDark
+                                                    ? Colors.white
+                                                        .withValues(alpha: 0.16)
+                                                    : Colors.white)
                                                 : Colors.transparent,
                                             borderRadius: BorderRadius.circular(10),
+                                            boxShadow: !_isJoining && !isDark
+                                                ? const [
+                                                    BoxShadow(
+                                                      color: Color(0x140F172A),
+                                                      blurRadius: 6,
+                                                      offset: Offset(0, 2),
+                                                    ),
+                                                  ]
+                                                : null,
                                           ),
                                           child: Text(
                                             l10n.createHousehold,
@@ -230,7 +243,7 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
                                             style: TextStyle(
                                               fontWeight: FontWeight.bold,
                                               color: !_isJoining
-                                                  ? onPrimary
+                                                  ? AppTheme.textPrimaryOf(context)
                                                   : AppTheme.textSecondaryOf(context),
                                             ),
                                           ),
@@ -251,9 +264,21 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
                                           padding: const EdgeInsets.symmetric(vertical: 12),
                                           decoration: BoxDecoration(
                                             color: _isJoining
-                                                ? primaryColor
+                                                ? (isDark
+                                                    ? Colors.white
+                                                        .withValues(alpha: 0.16)
+                                                    : Colors.white)
                                                 : Colors.transparent,
                                             borderRadius: BorderRadius.circular(10),
+                                            boxShadow: _isJoining && !isDark
+                                                ? const [
+                                                    BoxShadow(
+                                                      color: Color(0x140F172A),
+                                                      blurRadius: 6,
+                                                      offset: Offset(0, 2),
+                                                    ),
+                                                  ]
+                                                : null,
                                           ),
                                           child: Text(
                                             l10n.joinHousehold,
@@ -261,7 +286,7 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
                                             style: TextStyle(
                                               fontWeight: FontWeight.bold,
                                               color: _isJoining
-                                                  ? onPrimary
+                                                  ? AppTheme.textPrimaryOf(context)
                                                   : AppTheme.textSecondaryOf(context),
                                             ),
                                           ),

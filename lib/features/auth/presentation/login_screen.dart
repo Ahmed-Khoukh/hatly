@@ -62,6 +62,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final bgGradient = ref.watch(activeGradientProvider);
     final primaryColor = Theme.of(context).colorScheme.primary;
     final onPrimary = Theme.of(context).colorScheme.onPrimary;
+    final isDark = AppTheme.isDark(context);
 
     ref.listen<AsyncValue<void>>(authControllerProvider, (previous, next) {
       if (next.hasError) {
@@ -201,16 +202,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: primaryColor.withValues(alpha: 0.45),
-                            width: 2,
+                            color: isDark
+                                ? primaryColor.withValues(alpha: 0.45)
+                                : const Color(0x1F0F172A),
+                            width: isDark ? 2 : 1.5,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: primaryColor.withValues(alpha: 0.25),
-                              blurRadius: 18,
-                              spreadRadius: 1,
-                            ),
-                          ],
+                          boxShadow: isDark
+                              ? [
+                                  BoxShadow(
+                                    color: primaryColor.withValues(alpha: 0.25),
+                                    blurRadius: 18,
+                                    spreadRadius: 1,
+                                  ),
+                                ]
+                              : const [
+                                  BoxShadow(
+                                    color: Color(0x1F0F172A),
+                                    blurRadius: 16,
+                                    offset: Offset(0, 6),
+                                  ),
+                                ],
                         ),
                         child: ClipOval(
                           child: Image.asset(
@@ -273,9 +284,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                           padding: const EdgeInsets.symmetric(vertical: 12),
                                           decoration: BoxDecoration(
                                             color: !_isSignUp
-                                                ? primaryColor
+                                                ? (isDark
+                                                    ? Colors.white
+                                                        .withValues(alpha: 0.16)
+                                                    : Colors.white)
                                                 : Colors.transparent,
                                             borderRadius: BorderRadius.circular(10),
+                                            boxShadow: !_isSignUp && !isDark
+                                                ? const [
+                                                    BoxShadow(
+                                                      color: Color(0x140F172A),
+                                                      blurRadius: 6,
+                                                      offset: Offset(0, 2),
+                                                    ),
+                                                  ]
+                                                : null,
                                           ),
                                           child: Text(
                                             l10n.signIn,
@@ -283,7 +306,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                             style: TextStyle(
                                               fontWeight: FontWeight.bold,
                                               color: !_isSignUp
-                                                  ? onPrimary
+                                                  ? AppTheme.textPrimaryOf(context)
                                                   : AppTheme.textSecondaryOf(context),
                                             ),
                                           ),
@@ -305,9 +328,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                           padding: const EdgeInsets.symmetric(vertical: 12),
                                           decoration: BoxDecoration(
                                             color: _isSignUp
-                                                ? primaryColor
+                                                ? (isDark
+                                                    ? Colors.white
+                                                        .withValues(alpha: 0.16)
+                                                    : Colors.white)
                                                 : Colors.transparent,
                                             borderRadius: BorderRadius.circular(10),
+                                            boxShadow: _isSignUp && !isDark
+                                                ? const [
+                                                    BoxShadow(
+                                                      color: Color(0x140F172A),
+                                                      blurRadius: 6,
+                                                      offset: Offset(0, 2),
+                                                    ),
+                                                  ]
+                                                : null,
                                           ),
                                           child: Text(
                                             l10n.signUp,
@@ -315,7 +350,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                             style: TextStyle(
                                               fontWeight: FontWeight.bold,
                                               color: _isSignUp
-                                                  ? onPrimary
+                                                  ? AppTheme.textPrimaryOf(context)
                                                   : AppTheme.textSecondaryOf(context),
                                             ),
                                           ),

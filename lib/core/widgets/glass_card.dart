@@ -35,12 +35,30 @@ class GlassCard extends StatelessWidget {
     final effectiveFill = fillColor ??
         (isDark
             ? Colors.white.withValues(alpha: 0.08)
-            : Colors.white.withValues(alpha: 0.78));
+            : Colors.white.withValues(alpha: 0.88));
     final effectiveBorder = borderColor ??
         (isDark
             ? Colors.white.withValues(alpha: 0.2)
-            : primaryColor.withValues(alpha: 0.20));
+            : const Color(0x1A0F172A));
     final radius = BorderRadius.circular(borderRadius);
+
+    final shadows = hasActiveGlow
+        ? [
+            BoxShadow(
+              color: primaryColor.withValues(alpha: isDark ? 0.3 : 0.22),
+              blurRadius: 15,
+              spreadRadius: 1,
+            ),
+          ]
+        : (isDark
+            ? null
+            : const [
+                BoxShadow(
+                  color: Color(0x0F0F172A),
+                  blurRadius: 14,
+                  offset: Offset(0, 4),
+                ),
+              ]);
 
     final decoration = BoxDecoration(
       color: effectiveFill,
@@ -49,23 +67,6 @@ class GlassCard extends StatelessWidget {
         color: effectiveBorder,
         width: 1,
       ),
-      boxShadow: hasActiveGlow
-          ? [
-              BoxShadow(
-                color: primaryColor.withValues(alpha: isDark ? 0.3 : 0.22),
-                blurRadius: 15,
-                spreadRadius: 1,
-              ),
-            ]
-          : (isDark
-              ? null
-              : const [
-                  BoxShadow(
-                    color: Color(0x120F172A),
-                    blurRadius: 14,
-                    offset: Offset(0, 4),
-                  ),
-                ]),
     );
 
     final Widget content = onTap != null
@@ -92,6 +93,10 @@ class GlassCard extends StatelessWidget {
     if (!enableBlur) {
       return Container(
         margin: margin,
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: shadows,
+        ),
         child: ClipRRect(
           borderRadius: radius,
           child: content,
@@ -101,6 +106,10 @@ class GlassCard extends StatelessWidget {
 
     return Container(
       margin: margin,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: shadows,
+      ),
       child: ClipRRect(
         borderRadius: radius,
         child: BackdropFilter(

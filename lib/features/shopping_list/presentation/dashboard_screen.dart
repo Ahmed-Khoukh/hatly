@@ -444,7 +444,7 @@ class _ShoppingListCard extends ConsumerWidget {
                 IconButton(
                   icon: Icon(
                     Icons.delete_outline_rounded,
-                    color: AppTheme.errorRedOf(context),
+                    color: AppTheme.textSecondaryOf(context),
                     size: 22,
                   ),
                   tooltip: l10n.deleteList,
@@ -477,7 +477,9 @@ class _ShoppingListCard extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: cardColor,
+                  color: percentInt > 0
+                      ? primaryColor
+                      : AppTheme.textSecondaryOf(context),
                 ),
               ),
             ],
@@ -507,7 +509,7 @@ class _ShoppingListCard extends ConsumerWidget {
                       value: animValue,
                       minHeight: 7,
                       backgroundColor: AppTheme.controlFillOf(context),
-                      valueColor: AlwaysStoppedAnimation<Color>(cardColor),
+                      valueColor: AlwaysStoppedAnimation<Color>(primaryColor),
                     );
                   },
                 ),

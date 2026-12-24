@@ -45,6 +45,21 @@ void main() {
       }
     });
 
+    test('backgroundGradientFor resolves AlignmentDirectional for LTR and RTL', () {
+      final ltr = ThemePreset.emeraldSlate.backgroundGradientFor(
+        Brightness.dark,
+        textDirection: TextDirection.ltr,
+      ) as RadialGradient;
+      final rtl = ThemePreset.emeraldSlate.backgroundGradientFor(
+        Brightness.dark,
+        textDirection: TextDirection.rtl,
+      ) as RadialGradient;
+
+      expect(ltr.center, const Alignment(-0.8, -0.9));
+      expect(rtl.center, const Alignment(0.8, -0.9));
+      expect(ltr, isNot(equals(rtl)));
+    });
+
     test('ThemeController saves and loads theme via SharedPreferences', () async {
       SharedPreferences.setMockInitialValues({'hatly_active_theme_id': 'cyber_violet'});
       final prefs = await SharedPreferences.getInstance();

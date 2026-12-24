@@ -58,9 +58,13 @@ class ThemePreset {
   /// Computed RadialGradient for dark scaffold and list backgrounds.
   Gradient get backgroundGradient => backgroundGradientFor(Brightness.dark);
 
-  /// Computed RadialGradient for the given [brightness].
-  Gradient backgroundGradientFor(Brightness brightness) => RadialGradient(
-        center: gradientCenter,
+  /// Computed RadialGradient for the given [brightness] and [textDirection].
+  Gradient backgroundGradientFor(
+    Brightness brightness, {
+    TextDirection textDirection = TextDirection.ltr,
+  }) =>
+      RadialGradient(
+        center: gradientCenter.resolve(textDirection),
         radius: gradientRadius,
         colors: brightness == Brightness.dark
             ? gradientColors
@@ -178,7 +182,11 @@ class ThemePreset {
         labelStyle:
             fontStyle(color: resolvedTextSecondary, fontWeight: FontWeight.w500),
         hintStyle: fontStyle(color: resolvedHint),
-        prefixIconColor: resolvedPrimary,
+        prefixIconColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.focused)
+              ? resolvedPrimary
+              : resolvedTextSecondary,
+        ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(

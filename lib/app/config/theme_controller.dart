@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'locale_controller.dart';
 import 'theme_presets.dart';
 
 const String _kActiveThemePrefKey = 'hatly_active_theme_id';
@@ -91,5 +92,11 @@ final activeBrightnessProvider = Provider<Brightness>((ref) {
 final activeGradientProvider = Provider<Gradient>((ref) {
   final theme = ref.watch(activeThemeProvider);
   final brightness = ref.watch(activeBrightnessProvider);
-  return theme.backgroundGradientFor(brightness);
+  final locale = ref.watch(activeLocaleProvider);
+  final textDirection =
+      locale.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr;
+  return theme.backgroundGradientFor(
+    brightness,
+    textDirection: textDirection,
+  );
 });
