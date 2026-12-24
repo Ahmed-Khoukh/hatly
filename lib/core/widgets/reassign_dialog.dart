@@ -58,15 +58,18 @@ Future<void> showReassignListDialog({
               dropdownItems.any((item) => item.value == currentValue);
 
           return AlertDialog(
-            backgroundColor: AppTheme.surfaceContainer,
+            backgroundColor: AppTheme.surfaceContainerOf(context),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
-              side: const BorderSide(color: AppTheme.glassBorder),
+              side: BorderSide(color: AppTheme.glassBorderOf(context)),
             ),
             title: Text(
               l10n.reassignTitle(list.title),
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppTheme.textPrimary, fontSize: 16),
+              style: TextStyle(
+                color: AppTheme.textPrimaryOf(context),
+                fontSize: 16,
+              ),
             ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
@@ -74,9 +77,9 @@ Future<void> showReassignListDialog({
               children: [
                 Text(
                   l10n.reassignDesc,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppTheme.textSecondary,
+                    color: AppTheme.textSecondaryOf(context),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -84,14 +87,16 @@ Future<void> showReassignListDialog({
                   isExpanded: true,
                   initialValue:
                       hasCurrentValue ? currentValue : 'All|All Family',
-                  dropdownColor: AppTheme.surfaceContainer,
+                  dropdownColor: AppTheme.surfaceContainerOf(context),
                   items: dropdownItems.map((item) {
                     return DropdownMenuItem<String>(
                       value: item.value,
                       child: Text(
                         (item.child as Text).data ?? '',
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: AppTheme.textPrimary),
+                        style: TextStyle(
+                          color: AppTheme.textPrimaryOf(context),
+                        ),
                       ),
                     );
                   }).toList(),
@@ -112,7 +117,7 @@ Future<void> showReassignListDialog({
                 onPressed: () => Navigator.pop(ctx),
                 child: Text(
                   l10n.cancel,
-                  style: const TextStyle(color: AppTheme.textSecondary),
+                  style: TextStyle(color: AppTheme.textSecondaryOf(ctx)),
                 ),
               ),
               ElevatedButton(

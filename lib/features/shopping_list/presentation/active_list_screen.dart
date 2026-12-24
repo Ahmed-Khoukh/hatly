@@ -62,7 +62,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppTheme.surfaceContainer,
+      backgroundColor: AppTheme.surfaceContainerOf(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -77,25 +77,25 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: AppTheme.glassBorderOf(ctx),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
                   l10n.attachPhotoSheetTitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    color: AppTheme.textPrimary,
+                    color: AppTheme.textPrimaryOf(context),
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   l10n.attachPhotoSheetSubtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppTheme.textSecondary,
+                    color: AppTheme.textSecondaryOf(context),
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -109,7 +109,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                     child: Icon(Icons.camera_alt_rounded, color: primaryColor),
                   ),
                   title: Text(l10n.takePhotoCamera,
-                      style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+                      style: TextStyle(color: AppTheme.textPrimaryOf(context), fontWeight: FontWeight.w600)),
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickImage(ImageSource.camera);
@@ -125,7 +125,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                     child: Icon(Icons.photo_library_rounded, color: primaryColor),
                   ),
                   title: Text(l10n.chooseFromGallery,
-                      style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+                      style: TextStyle(color: AppTheme.textPrimaryOf(context), fontWeight: FontWeight.w600)),
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickImage(ImageSource.gallery);
@@ -250,7 +250,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
       error: (err, stack) => Scaffold(
         appBar: AppBar(title: Text(l10n.error)),
         body: Center(
-          child: Text('${l10n.error}: $err', style: const TextStyle(color: AppTheme.errorRed)),
+          child: Text('${l10n.error}: $err', style: TextStyle(color: AppTheme.errorRedOf(context))),
         ),
       ),
       data: (list) {
@@ -259,7 +259,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
             appBar: AppBar(title: Text(l10n.listNotFoundTitle)),
             body: Center(
               child: Text(l10n.listNotFoundBody,
-                  style: const TextStyle(color: AppTheme.textSecondary)),
+                  style: TextStyle(color: AppTheme.textSecondaryOf(context))),
             ),
           );
         }
@@ -311,8 +311,8 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                   HatlyHeaderBar(
                     title: list.title,
                     leading: IconButton(
-                      icon: const Icon(Icons.arrow_back_rounded,
-                          color: AppTheme.textPrimary),
+                      icon: Icon(Icons.arrow_back_rounded,
+                          color: AppTheme.textPrimaryOf(context)),
                       onPressed: () => Navigator.pop(context),
                     ),
                     trailing: isOwner
@@ -320,9 +320,9 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               IconButton(
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.delete_outline_rounded,
-                                  color: AppTheme.errorRed,
+                                  color: AppTheme.errorRedOf(context),
                                   size: 22,
                                 ),
                                 tooltip: l10n.deleteList,
@@ -387,10 +387,10 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                                           : l10n.liveProgressPercent(percentInt),
                                       overflow: TextOverflow.ellipsis,
                                       maxLines: 1,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 15,
-                                        color: AppTheme.textPrimary,
+                                        color: AppTheme.textPrimaryOf(context),
                                       ),
                                     ),
                                   ),
@@ -424,7 +424,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                                 return LinearProgressIndicator(
                                   value: animValue,
                                   minHeight: 10,
-                                  backgroundColor: const Color(0x1AFFFFFF),
+                                  backgroundColor: AppTheme.controlFillOf(context),
                                   valueColor: AlwaysStoppedAnimation<Color>(
                                       primaryColor),
                                 );
@@ -458,12 +458,12 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                                       decoration: BoxDecoration(
                                         color: isOwner
                                             ? primaryColor.withValues(alpha: 0.12)
-                                            : const Color(0x14FFFFFF),
+                                            : AppTheme.subtleFillOf(context),
                                         borderRadius: BorderRadius.circular(20),
                                         border: Border.all(
                                           color: isOwner
                                               ? primaryColor.withValues(alpha: 0.3)
-                                              : const Color(0x1FFFFFFF),
+                                              : AppTheme.subtleBorderOf(context),
                                           width: 1,
                                         ),
                                       ),
@@ -475,7 +475,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                                             size: 13,
                                             color: isOwner
                                                 ? primaryColor
-                                                : AppTheme.textSecondary,
+                                                : AppTheme.textSecondaryOf(context),
                                           ),
                                           const SizedBox(width: 5),
                                           Flexible(
@@ -488,7 +488,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                                                 fontWeight: FontWeight.w600,
                                                 color: isOwner
                                                     ? primaryColor
-                                                    : AppTheme.textSecondary,
+                                                    : AppTheme.textSecondaryOf(context),
                                               ),
                                             ),
                                           ),
@@ -564,16 +564,20 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
           bottomSheet: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: bgGradient.colors.last.withValues(alpha: 0.95),
+              color: AppTheme.isDark(context)
+                  ? bgGradient.colors.last.withValues(alpha: 0.95)
+                  : Colors.white.withValues(alpha: 0.94),
               border: Border(
                 top: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.12),
+                  color: AppTheme.subtleBorderOf(context),
                   width: 1,
                 ),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.5),
+                  color: AppTheme.isDark(context)
+                      ? Colors.black.withValues(alpha: 0.5)
+                      : const Color(0x140F172A),
                   blurRadius: 16,
                   offset: const Offset(0, -4),
                 ),
@@ -631,18 +635,18 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                               Expanded(
                                 child: Text(
                                   l10n.photoAttachedToItem,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
-                                    color: AppTheme.textPrimary,
+                                    color: AppTheme.textPrimaryOf(context),
                                   ),
                                 ),
                               ),
                               GestureDetector(
                                 onTap: () => setState(
                                     () => _pendingLiveItemImage = null),
-                                child: const Icon(Icons.close_rounded,
-                                    size: 18, color: AppTheme.textSecondary),
+                                child: Icon(Icons.close_rounded,
+                                    size: 18, color: AppTheme.textSecondaryOf(context)),
                               ),
                             ],
                           ),
@@ -658,7 +662,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                                   : Icons.camera_alt_outlined,
                               color: _pendingLiveItemImage != null
                                   ? primaryColor
-                                  : AppTheme.textSecondary,
+                                  : AppTheme.textSecondaryOf(context),
                             ),
                             tooltip: l10n.attachReferencePhoto,
                             onPressed: _showImageSourcePicker,
@@ -666,7 +670,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                           Expanded(
                             child: TextField(
                               controller: _quickAddController,
-                              style: const TextStyle(color: AppTheme.textPrimary),
+                              style: TextStyle(color: AppTheme.textPrimaryOf(context)),
                               decoration: InputDecoration(
                                 hintText: l10n.addItemLiveHint,
                               ),
@@ -746,8 +750,8 @@ class _CategoryPillChoice extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? color.withValues(alpha: 0.25) : const Color(0x0DFFFFFF),
-            border: Border.all(color: isSelected ? color : const Color(0x1AF8FAFC)),
+            color: isSelected ? color.withValues(alpha: 0.25) : AppTheme.subtleFillOf(context),
+            border: Border.all(color: isSelected ? color : AppTheme.subtleBorderOf(context)),
             borderRadius: BorderRadius.circular(50),
           ),
           child: Text(
@@ -755,7 +759,7 @@ class _CategoryPillChoice extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              color: isSelected ? color : AppTheme.textSecondary,
+              color: isSelected ? color : AppTheme.textSecondaryOf(context),
             ),
           ),
         ),
@@ -839,14 +843,14 @@ class _CategorySection extends ConsumerWidget {
                         color: isBought
                             ? primaryColor
                             : (isOutOfStock
-                                ? AppTheme.errorRed.withValues(alpha: 0.2)
+                                ? AppTheme.errorRedOf(context).withValues(alpha: 0.2)
                                 : Colors.transparent),
                         border: Border.all(
                           color: isBought
                               ? primaryColor
                               : (isOutOfStock
-                                  ? AppTheme.errorRed
-                                  : AppTheme.textSecondary.withValues(alpha: 0.5)),
+                                  ? AppTheme.errorRedOf(context)
+                                  : AppTheme.textSecondaryOf(context).withValues(alpha: 0.5)),
                           width: 2,
                         ),
                       ),
@@ -854,8 +858,8 @@ class _CategorySection extends ConsumerWidget {
                           ? Icon(Icons.check_rounded,
                               size: 16, color: onPrimary)
                           : (isOutOfStock
-                              ? const Icon(Icons.close_rounded,
-                                  size: 16, color: AppTheme.errorRed)
+                              ? Icon(Icons.close_rounded,
+                                  size: 16, color: AppTheme.errorRedOf(context))
                               : null),
                     ),
                   ),
@@ -871,8 +875,8 @@ class _CategorySection extends ConsumerWidget {
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: isBought
-                              ? AppTheme.textSecondary
-                              : AppTheme.textPrimary,
+                              ? AppTheme.textSecondaryOf(context)
+                              : AppTheme.textPrimaryOf(context),
                           decoration:
                               isBought ? TextDecoration.lineThrough : null,
                         ),
@@ -881,9 +885,9 @@ class _CategorySection extends ConsumerWidget {
                         const SizedBox(height: 2),
                         Text(
                           l10n.notePrefix(item.note!),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppTheme.errorRed,
+                            color: AppTheme.errorRedOf(context),
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -957,8 +961,8 @@ class _CategorySection extends ConsumerWidget {
                 ],
                 if (isOwner)
                   IconButton(
-                    icon: const Icon(Icons.delete_outline_rounded,
-                        color: AppTheme.errorRed, size: 20),
+                    icon: Icon(Icons.delete_outline_rounded,
+                        color: AppTheme.errorRedOf(context), size: 20),
                     tooltip: l10n.removeItemTooltip(item.name),
                     onPressed: () {
                       final removedItem = item;
@@ -994,8 +998,8 @@ class _CategorySection extends ConsumerWidget {
                     icon: Icon(
                       Icons.warning_amber_rounded,
                       color: isOutOfStock
-                          ? AppTheme.errorRed
-                          : AppTheme.textSecondary,
+                          ? AppTheme.errorRedOf(context)
+                          : AppTheme.textSecondaryOf(context),
                       size: 22,
                     ),
                     onPressed: () => onOutOfStockTap(item),
@@ -1038,26 +1042,26 @@ class _OutOfStockDialogState extends State<_OutOfStockDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AlertDialog(
-      backgroundColor: AppTheme.surfaceContainer,
+      backgroundColor: AppTheme.surfaceContainerOf(context),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppTheme.glassBorder),
+        side: BorderSide(color: AppTheme.glassBorderOf(context)),
       ),
       title: Text(
         l10n.outOfStockTitle(widget.item.name),
-        style: const TextStyle(color: AppTheme.textPrimary),
+        style: TextStyle(color: AppTheme.textPrimaryOf(context)),
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             l10n.outOfStockDesc,
-            style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+            style: TextStyle(fontSize: 13, color: AppTheme.textSecondaryOf(context)),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _noteController,
-            style: const TextStyle(color: AppTheme.textPrimary),
+            style: TextStyle(color: AppTheme.textPrimaryOf(context)),
             decoration: InputDecoration(
               labelText: l10n.commentNoteLabel,
               hintText: l10n.commentNoteHint,
@@ -1068,12 +1072,16 @@ class _OutOfStockDialogState extends State<_OutOfStockDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel, style: const TextStyle(color: AppTheme.textSecondary)),
+          child: Text(l10n.cancel, style: TextStyle(color: AppTheme.textSecondaryOf(context))),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.errorRed,
-            foregroundColor: const Color(0xFF690005),
+            backgroundColor: AppTheme.isDark(context)
+                ? AppTheme.errorRed
+                : const Color(0xFFDC2626),
+            foregroundColor: AppTheme.isDark(context)
+                ? const Color(0xFF690005)
+                : Colors.white,
           ),
           onPressed: () {
             widget.onSave(_noteController.text);

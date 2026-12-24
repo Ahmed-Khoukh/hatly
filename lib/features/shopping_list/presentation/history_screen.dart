@@ -30,10 +30,10 @@ class HistoryScreen extends ConsumerWidget {
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: AppTheme.surfaceContainer,
+          backgroundColor: AppTheme.surfaceContainerOf(context),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: AppTheme.glassBorder),
+            side: BorderSide(color: AppTheme.glassBorderOf(context)),
           ),
           title: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -41,8 +41,8 @@ class HistoryScreen extends ConsumerWidget {
               Expanded(
                 child: Text(
                   list.title,
-                  style: const TextStyle(
-                    color: AppTheme.textPrimary,
+                  style: TextStyle(
+                    color: AppTheme.textPrimaryOf(context),
                     fontWeight: FontWeight.bold,
                     fontSize: 18,
                   ),
@@ -64,9 +64,9 @@ class HistoryScreen extends ConsumerWidget {
                 children: [
                   Text(
                     l10n.historyDialogMeta(assigneeLabel, list.items.length),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppTheme.textSecondary,
+                      color: AppTheme.textSecondaryOf(context),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -90,9 +90,9 @@ class HistoryScreen extends ConsumerWidget {
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0x0DFFFFFF),
+                        color: AppTheme.subtleFillOf(context),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0x1AF8FAFC)),
+                        border: Border.all(color: AppTheme.subtleBorderOf(context)),
                       ),
                       child: Row(
                         children: [
@@ -103,7 +103,7 @@ class HistoryScreen extends ConsumerWidget {
                             size: 18,
                             color: isBought
                                 ? primaryColor
-                                : AppTheme.errorRed,
+                                : AppTheme.errorRedOf(context),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -115,11 +115,11 @@ class HistoryScreen extends ConsumerWidget {
                                   style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 14,
-                                    color: AppTheme.textPrimary,
+                                    color: AppTheme.textPrimaryOf(context),
                                     decoration: isBought
                                         ? TextDecoration.lineThrough
                                         : TextDecoration.none,
-                                    decorationColor: AppTheme.textSecondary,
+                                    decorationColor: AppTheme.textSecondaryOf(context),
                                   ),
                                 ),
                                 if (item.note != null &&
@@ -127,9 +127,9 @@ class HistoryScreen extends ConsumerWidget {
                                   const SizedBox(height: 2),
                                   Text(
                                     l10n.notePrefix(item.note!),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
-                                      color: AppTheme.textSecondary,
+                                      color: AppTheme.textSecondaryOf(context),
                                       fontStyle: FontStyle.italic,
                                     ),
                                   ),
@@ -258,7 +258,7 @@ class HistoryScreen extends ConsumerWidget {
                     ? Center(
                         child: Text(
                           l10n.noActiveHousehold,
-                          style: const TextStyle(color: AppTheme.textSecondary),
+                          style: TextStyle(color: AppTheme.textSecondaryOf(context)),
                         ),
                       )
                     : ref.watch(completedListsProvider).when(
@@ -270,7 +270,7 @@ class HistoryScreen extends ConsumerWidget {
                         error: (err, _) => Center(
                           child: Text(
                             l10n.errorLoadingHistory('$err'),
-                            style: const TextStyle(color: AppTheme.errorRed),
+                            style: TextStyle(color: AppTheme.errorRedOf(context)),
                           ),
                         ),
                         data: (completedLists) {
@@ -292,10 +292,10 @@ class HistoryScreen extends ConsumerWidget {
                                     const SizedBox(height: 16),
                                     Text(
                                       l10n.noCompletedLists,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 17,
                                         fontWeight: FontWeight.bold,
-                                        color: AppTheme.textPrimary,
+                                        color: AppTheme.textPrimaryOf(context),
                                       ),
                                     ),
                                     const SizedBox(height: 6),
@@ -304,8 +304,8 @@ class HistoryScreen extends ConsumerWidget {
                                           ? l10n.noCompletedListsOwner
                                           : l10n.noCompletedListsShopper,
                                       textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                        color: AppTheme.textSecondary,
+                                      style: TextStyle(
+                                        color: AppTheme.textSecondaryOf(context),
                                         fontSize: 13,
                                       ),
                                     ),
@@ -345,18 +345,18 @@ class HistoryScreen extends ConsumerWidget {
                                         Expanded(
                                           child: Text(
                                             list.title,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 16,
                                               fontWeight: FontWeight.bold,
-                                              color: AppTheme.textPrimary,
+                                              color: AppTheme.textPrimaryOf(context),
                                             ),
                                           ),
                                         ),
                                         if (isOwner)
                                           IconButton(
-                                            icon: const Icon(
+                                            icon: Icon(
                                               Icons.delete_outline_rounded,
-                                              color: AppTheme.errorRed,
+                                              color: AppTheme.errorRedOf(context),
                                               size: 20,
                                             ),
                                             tooltip: l10n.deleteList,
@@ -404,9 +404,9 @@ class HistoryScreen extends ConsumerWidget {
                                     const SizedBox(height: 8),
                                     Text(
                                       l10n.historyListMeta(list.items.length, dateStr),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
-                                        color: AppTheme.textSecondary,
+                                        color: AppTheme.textSecondaryOf(context),
                                       ),
                                     ),
                                     if (isOwner) ...[

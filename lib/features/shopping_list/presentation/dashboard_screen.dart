@@ -92,8 +92,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                     currentHousehold.name,
                                     overflow: TextOverflow.ellipsis,
                                     maxLines: 1,
-                                    style: const TextStyle(
-                                      color: AppTheme.textPrimary,
+                                    style: TextStyle(
+                                      color: AppTheme.textPrimaryOf(context),
                                       fontWeight: FontWeight.bold,
                                       fontSize: 18,
                                     ),
@@ -159,10 +159,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       padding: const EdgeInsetsDirectional.only(start: 4, bottom: 12),
                       child: Text(
                         l10n.activeShoppingListsUpper,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: AppTheme.textSecondary,
+                          color: AppTheme.textSecondaryOf(context),
                           letterSpacing: 0.8,
                         ),
                       ),
@@ -181,7 +181,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         padding: const EdgeInsets.all(20),
                         child: Text(
                           l10n.errorLoadingLists('$err'),
-                          style: const TextStyle(color: AppTheme.errorRed),
+                          style: TextStyle(color: AppTheme.errorRedOf(context)),
                         ),
                       ),
                       data: (lists) {
@@ -190,18 +190,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             padding: const EdgeInsets.all(32),
                             child: Column(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.shopping_bag_outlined,
                                   size: 48,
-                                  color: AppTheme.textSecondary,
+                                  color: AppTheme.textSecondaryOf(context),
                                 ),
                                 const SizedBox(height: 12),
                                 Text(
                                   l10n.noActiveLists,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
-                                    color: AppTheme.textPrimary,
+                                    color: AppTheme.textPrimaryOf(context),
                                   ),
                                 ),
                                 const SizedBox(height: 6),
@@ -210,9 +210,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                       ? l10n.noActiveListsOwner
                                       : l10n.noActiveListsShopper,
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
-                                    color: AppTheme.textSecondary,
+                                    color: AppTheme.textSecondaryOf(context),
                                   ),
                                 ),
                               ],
@@ -354,10 +354,10 @@ class _ShoppingListCard extends ConsumerWidget {
                       list.title,
                       overflow: TextOverflow.ellipsis,
                       maxLines: 1,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 17,
-                        color: AppTheme.textPrimary,
+                        color: AppTheme.textPrimaryOf(context),
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -386,12 +386,12 @@ class _ShoppingListCard extends ConsumerWidget {
                                   decoration: BoxDecoration(
                                     color: isOwner
                                         ? primaryColor.withValues(alpha: 0.12)
-                                        : const Color(0x14FFFFFF),
+                                        : AppTheme.subtleFillOf(context),
                                     borderRadius: BorderRadius.circular(20),
                                     border: Border.all(
                                       color: isOwner
                                           ? primaryColor.withValues(alpha: 0.3)
-                                          : const Color(0x1FFFFFFF),
+                                          : AppTheme.subtleBorderOf(context),
                                       width: 1,
                                     ),
                                   ),
@@ -403,7 +403,7 @@ class _ShoppingListCard extends ConsumerWidget {
                                         size: 12,
                                         color: isOwner
                                             ? primaryColor
-                                            : AppTheme.textSecondary,
+                                            : AppTheme.textSecondaryOf(context),
                                       ),
                                       const SizedBox(width: 4),
                                       Flexible(
@@ -416,7 +416,7 @@ class _ShoppingListCard extends ConsumerWidget {
                                             fontWeight: FontWeight.w600,
                                             color: isOwner
                                                 ? primaryColor
-                                                : AppTheme.textSecondary,
+                                                : AppTheme.textSecondaryOf(context),
                                           ),
                                         ),
                                       ),
@@ -442,19 +442,19 @@ class _ShoppingListCard extends ConsumerWidget {
               ),
               if (isOwner)
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.delete_outline_rounded,
-                    color: AppTheme.errorRed,
+                    color: AppTheme.errorRedOf(context),
                     size: 22,
                   ),
                   tooltip: l10n.deleteList,
                   onPressed: () => _confirmDeleteList(context, ref, list),
                 )
               else
-                const Icon(
+                Icon(
                   Icons.arrow_forward_ios_rounded,
                   size: 16,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.textSecondaryOf(context),
                 ),
             ],
           ),
@@ -466,10 +466,10 @@ class _ShoppingListCard extends ConsumerWidget {
             children: [
               Text(
                 l10n.itemsBoughtProgress(boughtItems, totalItems),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.textSecondaryOf(context),
                 ),
               ),
               Text(
@@ -492,7 +492,7 @@ class _ShoppingListCard extends ConsumerWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
-                    color: const Color(0x24FFFFFF),
+                    color: AppTheme.controlBorderOf(context),
                     width: 0.8,
                   ),
                 ),
@@ -506,7 +506,7 @@ class _ShoppingListCard extends ConsumerWidget {
                     return LinearProgressIndicator(
                       value: animValue,
                       minHeight: 7,
-                      backgroundColor: const Color(0x1AFFFFFF),
+                      backgroundColor: AppTheme.controlFillOf(context),
                       valueColor: AlwaysStoppedAnimation<Color>(cardColor),
                     );
                   },

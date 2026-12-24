@@ -26,10 +26,10 @@ class HatlyHeaderBar extends StatelessWidget {
         top: 12,
         bottom: 10,
       ),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: Colors.transparent,
         border: Border(
-          bottom: BorderSide(color: AppTheme.glassBorder, width: 0.4),
+          bottom: BorderSide(color: AppTheme.glassBorderOf(context), width: 0.6),
         ),
       ),
       child: Row(

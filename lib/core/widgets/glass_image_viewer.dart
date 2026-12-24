@@ -66,12 +66,16 @@ class _GlassImageViewerContentState extends State<_GlassImageViewerContent> {
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0x33101E33),
+            color: AppTheme.isDark(context)
+                ? const Color(0x33101E33)
+                : Colors.white.withValues(alpha: 0.92),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: const Color(0x33FFFFFF), width: 1.2),
+            border: Border.all(color: AppTheme.glassBorderOf(context), width: 1.2),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.6),
+                color: AppTheme.isDark(context)
+                    ? Colors.black.withValues(alpha: 0.6)
+                    : const Color(0x260F172A),
                 blurRadius: 30,
                 offset: const Offset(0, 10),
               ),
@@ -85,10 +89,10 @@ class _GlassImageViewerContentState extends State<_GlassImageViewerContent> {
                 // Top Header Bar
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: const BoxDecoration(
-                    color: Color(0x1AFFFFFF),
+                  decoration: BoxDecoration(
+                    color: AppTheme.controlFillOf(context),
                     border: Border(
-                      bottom: BorderSide(color: Color(0x1AFFFFFF), width: 1),
+                      bottom: BorderSide(color: AppTheme.controlFillOf(context), width: 1),
                     ),
                   ),
                   child: Row(
@@ -118,7 +122,7 @@ class _GlassImageViewerContentState extends State<_GlassImageViewerContent> {
                               style: textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
-                                color: AppTheme.textPrimary,
+                                color: AppTheme.textPrimaryOf(context),
                               ),
                             ),
                             if (widget.category != null)
@@ -136,18 +140,18 @@ class _GlassImageViewerContentState extends State<_GlassImageViewerContent> {
                       IconButton(
                         onPressed: _resetZoom,
                         tooltip: l10n.resetZoom,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.restart_alt_rounded,
-                          color: AppTheme.textSecondary,
+                          color: AppTheme.textSecondaryOf(context),
                           size: 20,
                         ),
                       ),
                       IconButton(
                         onPressed: () => Navigator.of(context).pop(),
                         tooltip: l10n.close,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close_rounded,
-                          color: AppTheme.textPrimary,
+                          color: AppTheme.textPrimaryOf(context),
                           size: 22,
                         ),
                       ),
@@ -178,14 +182,14 @@ class _GlassImageViewerContentState extends State<_GlassImageViewerContent> {
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 10),
-                  color: const Color(0x0DFFFFFF),
+                  color: AppTheme.subtleFillOf(context),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.pinch_rounded,
                         size: 14,
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                       ),
                       const SizedBox(width: 6),
                       Flexible(
@@ -194,7 +198,7 @@ class _GlassImageViewerContentState extends State<_GlassImageViewerContent> {
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.labelSmall?.copyWith(
                             fontSize: 11,
-                            color: AppTheme.textSecondary,
+                            color: AppTheme.textSecondaryOf(context),
                             fontWeight: FontWeight.w500,
                           ),
                         ),

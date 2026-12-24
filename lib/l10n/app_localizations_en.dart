@@ -731,6 +731,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeSectionTitle => 'App Theme & Styling (10 Presets)';
 
   @override
+  String get themeModeDark => 'Dark';
+
+  @override
+  String get themeModeLight => 'Light';
+
+  @override
   String themeActiveLabel(String emoji, String name) {
     return 'Active: $emoji $name';
   }

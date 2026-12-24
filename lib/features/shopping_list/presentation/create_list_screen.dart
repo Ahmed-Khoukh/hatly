@@ -65,7 +65,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppTheme.surfaceContainer,
+      backgroundColor: AppTheme.surfaceContainerOf(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -80,25 +80,25 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: AppTheme.glassBorderOf(ctx),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
                   l10n.attachPhotoSheetTitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    color: AppTheme.textPrimary,
+                    color: AppTheme.textPrimaryOf(context),
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   l10n.attachPhotoSheetSubtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppTheme.textSecondary,
+                    color: AppTheme.textSecondaryOf(context),
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -112,7 +112,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                     child: Icon(Icons.camera_alt_rounded, color: primaryColor),
                   ),
                   title: Text(l10n.takePhotoCamera,
-                      style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+                      style: TextStyle(color: AppTheme.textPrimaryOf(context), fontWeight: FontWeight.w600)),
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickImage(ImageSource.camera);
@@ -128,7 +128,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                     child: Icon(Icons.photo_library_rounded, color: primaryColor),
                   ),
                   title: Text(l10n.chooseFromGallery,
-                      style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+                      style: TextStyle(color: AppTheme.textPrimaryOf(context), fontWeight: FontWeight.w600)),
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickImage(ImageSource.gallery);
@@ -171,14 +171,14 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: AppTheme.surfaceContainer,
+          backgroundColor: AppTheme.surfaceContainerOf(context),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: AppTheme.glassBorder),
+            side: BorderSide(color: AppTheme.glassBorderOf(context)),
           ),
           title: Text(
             l10n.parseBulkTitle,
-            style: const TextStyle(color: AppTheme.textPrimary),
+            style: TextStyle(color: AppTheme.textPrimaryOf(context)),
           ),
           content: SingleChildScrollView(
             child: Column(
@@ -186,13 +186,13 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
               children: [
                 Text(
                   l10n.parseBulkDesc,
-                  style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                  style: TextStyle(fontSize: 13, color: AppTheme.textSecondaryOf(context)),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _whatsappTextController,
                   maxLines: 6,
-                  style: const TextStyle(color: AppTheme.textPrimary),
+                  style: TextStyle(color: AppTheme.textPrimaryOf(context)),
                   decoration: InputDecoration(
                     hintText: l10n.parseBulkHint,
                   ),
@@ -203,7 +203,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(l10n.cancel, style: const TextStyle(color: AppTheme.textSecondary)),
+              child: Text(l10n.cancel, style: TextStyle(color: AppTheme.textSecondaryOf(context))),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -317,17 +317,17 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                             children: [
                               Text(
                                 l10n.listDetailsUpper,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
-                                  color: AppTheme.textSecondary,
+                                  color: AppTheme.textSecondaryOf(context),
                                   letterSpacing: 0.8,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               TextFormField(
                                 controller: _titleController,
-                                style: const TextStyle(color: AppTheme.textPrimary),
+                                style: TextStyle(color: AppTheme.textPrimaryOf(context)),
                                 decoration: InputDecoration(
                                   hintText: l10n.listTitleHint,
                                 ),
@@ -341,10 +341,10 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                               const SizedBox(height: 16),
                               Text(
                                 l10n.assignToUpper,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
-                                  color: AppTheme.textSecondary,
+                                  color: AppTheme.textSecondaryOf(context),
                                   letterSpacing: 0.8,
                                 ),
                               ),
@@ -362,9 +362,9 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                       const SizedBox(width: 10),
                                       Text(
                                         l10n.loadingMembers,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13,
-                                          color: AppTheme.textSecondary,
+                                          color: AppTheme.textSecondaryOf(context),
                                         ),
                                       ),
                                     ],
@@ -374,9 +374,9 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                   padding: const EdgeInsets.symmetric(vertical: 8),
                                   child: Text(
                                     l10n.membersLoadFallback,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
-                                      color: AppTheme.errorRed,
+                                      color: AppTheme.errorRedOf(context),
                                     ),
                                   ),
                                 ),
@@ -434,15 +434,15 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                     key: ValueKey(safeValue),
                                     isExpanded: true,
                                     initialValue: safeValue,
-                                    dropdownColor: AppTheme.surfaceContainer,
+                                    dropdownColor: AppTheme.surfaceContainerOf(context),
                                     items: dropdownItems.map((item) {
                                       return DropdownMenuItem<String>(
                                         value: item.value,
                                         child: Text(
                                           (item.child as Text).data ?? '',
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                              color: AppTheme.textPrimary),
+                                          style: TextStyle(
+                                              color: AppTheme.textPrimaryOf(context)),
                                         ),
                                       );
                                     }).toList(),
@@ -471,10 +471,10 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                             children: [
                               Text(
                                 l10n.quickAddUpper,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
-                                  color: AppTheme.textSecondary,
+                                  color: AppTheme.textSecondaryOf(context),
                                   letterSpacing: 0.8,
                                 ),
                               ),
@@ -510,8 +510,8 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                   Expanded(
                                     child: TextFormField(
                                       controller: _itemInputController,
-                                      style: const TextStyle(
-                                          color: AppTheme.textPrimary),
+                                      style: TextStyle(
+                                          color: AppTheme.textPrimaryOf(context)),
                                       decoration: InputDecoration(
                                         hintText: l10n.typeItemHint,
                                         suffixIcon: IconButton(
@@ -522,7 +522,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                                 : Icons.camera_alt_outlined,
                                             color: _pendingItemImage != null
                                                 ? primaryColor
-                                                : AppTheme.textSecondary,
+                                                : AppTheme.textSecondaryOf(context),
                                             size: 22,
                                           ),
                                           onPressed: _showImageSourcePicker,
@@ -582,18 +582,18 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                       const SizedBox(width: 8),
                                       Text(
                                         l10n.photoAttached,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
-                                          color: AppTheme.textPrimary,
+                                          color: AppTheme.textPrimaryOf(context),
                                         ),
                                       ),
                                       const SizedBox(width: 6),
                                       IconButton(
-                                        icon: const Icon(
+                                        icon: Icon(
                                           Icons.close_rounded,
                                           size: 16,
-                                          color: AppTheme.errorRed,
+                                          color: AppTheme.errorRedOf(context),
                                         ),
                                         padding: EdgeInsets.zero,
                                         constraints: const BoxConstraints(),
@@ -638,17 +638,17 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                           children: [
                             Text(
                               l10n.itemsTitle,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: AppTheme.textPrimary,
+                                color: AppTheme.textPrimaryOf(context),
                               ),
                             ),
                             Text(
                               l10n.itemsCount(_items.length),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
-                                color: AppTheme.textSecondary,
+                                color: AppTheme.textSecondaryOf(context),
                               ),
                             ),
                           ],
@@ -663,7 +663,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                               child: Text(
                                 l10n.noItemsAddedYet,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(color: AppTheme.textSecondary),
+                                style: TextStyle(color: AppTheme.textSecondaryOf(context)),
                               ),
                             ),
                           )
@@ -726,10 +726,10 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                         children: [
                                           Text(
                                             item.name,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontWeight: FontWeight.bold,
                                               fontSize: 15,
-                                              color: AppTheme.textPrimary,
+                                              color: AppTheme.textPrimaryOf(context),
                                             ),
                                           ),
                                           const SizedBox(height: 4),
@@ -794,9 +794,9 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                     ),
                                     IconButton(
                                       tooltip: l10n.deleteItemTooltip(_items[index].name),
-                                      icon: const Icon(
+                                      icon: Icon(
                                           Icons.delete_outline_rounded,
-                                          color: AppTheme.errorRed,
+                                          color: AppTheme.errorRedOf(context),
                                           size: 20),
                                       onPressed: () {
                                         final removedIndex = index;
@@ -920,22 +920,22 @@ class _CategorySelectorPill extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? color.withValues(alpha: 0.22) : const Color(0x0DFFFFFF),
+            color: isSelected ? color.withValues(alpha: 0.22) : AppTheme.subtleFillOf(context),
             border: Border.all(
-              color: isSelected ? color : const Color(0x1AF8FAFC),
+              color: isSelected ? color : AppTheme.subtleBorderOf(context),
             ),
             borderRadius: BorderRadius.circular(50),
           ),
           child: Row(
             children: [
-              Icon(icon, size: 16, color: isSelected ? color : AppTheme.textSecondary),
+              Icon(icon, size: 16, color: isSelected ? color : AppTheme.textSecondaryOf(context)),
               const SizedBox(width: 6),
               Text(
                 label,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  color: isSelected ? color : AppTheme.textSecondary,
+                  color: isSelected ? color : AppTheme.textSecondaryOf(context),
                 ),
               ),
             ],

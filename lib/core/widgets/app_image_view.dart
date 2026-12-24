@@ -115,12 +115,12 @@ class _AppImageViewState extends State<AppImageView> {
     return Container(
       width: widget.width,
       height: widget.height,
-      color: Colors.white.withValues(alpha: 0.05),
+      color: AppTheme.subtleFillOf(context),
       alignment: Alignment.center,
-      child: const Icon(
+      child: Icon(
         Icons.broken_image_rounded,
         size: 18,
-        color: AppTheme.textSecondary,
+        color: AppTheme.textSecondaryOf(context),
       ),
     );
   }

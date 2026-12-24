@@ -188,6 +188,8 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
 
     final l10n = context.l10n;
     final currentTheme = ref.watch(activeThemeProvider);
+    final activeBrightness = ref.watch(activeBrightnessProvider);
+    final isDark = activeBrightness == Brightness.dark;
     final bgGradient = ref.watch(activeGradientProvider);
     final primaryColor = Theme.of(context).colorScheme.primary;
 
@@ -237,16 +239,20 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 decoration: BoxDecoration(
-                  color: currentTheme.backgroundGradient.colors.last
-                      .withValues(alpha: 0.65),
+                  color: isDark
+                      ? currentTheme.backgroundGradient.colors.last
+                          .withValues(alpha: 0.65)
+                      : Colors.white.withValues(alpha: 0.88),
                   borderRadius: BorderRadius.circular(32),
                   border: Border.all(
-                    color: primaryColor.withValues(alpha: 0.25),
+                    color: primaryColor.withValues(alpha: isDark ? 0.25 : 0.22),
                     width: 1.2,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.35),
+                      color: isDark
+                          ? Colors.black.withValues(alpha: 0.35)
+                          : const Color(0x1A0F172A),
                       blurRadius: 22,
                       offset: const Offset(0, 8),
                     ),
@@ -335,7 +341,7 @@ class _NavBarItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final activeColor = Theme.of(context).colorScheme.primary;
-    final inactiveColor = AppTheme.textSecondary;
+    final inactiveColor = AppTheme.textSecondaryOf(context);
 
     return Semantics(
       selected: isSelected,

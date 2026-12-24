@@ -205,8 +205,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ThemePreset currentTheme,
   ) {
     final l10n = context.l10n;
-    final primaryColor = currentTheme.primary;
-    final onPrimary = currentTheme.themeDataFor(activeLocale).colorScheme.onPrimary;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+    final onPrimary = Theme.of(context).colorScheme.onPrimary;
     final isArabic = activeLocale.languageCode == 'ar';
 
     Widget optionPill({
@@ -233,10 +233,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 decoration: BoxDecoration(
                   color: isSelected
                       ? primaryColor
-                      : const Color(0x0DFFFFFF),
+                      : AppTheme.subtleFillOf(context),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: isSelected ? primaryColor : const Color(0x33FFFFFF),
+                    color: isSelected ? primaryColor : AppTheme.glassBorderOf(context),
                     width: isSelected ? 1.5 : 1,
                   ),
                 ),
@@ -255,7 +255,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: isSelected ? onPrimary : AppTheme.textPrimary,
+                          color: isSelected ? onPrimary : AppTheme.textPrimaryOf(context),
                         ),
                       ),
                     ),
@@ -294,17 +294,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   children: [
                     Text(
                       l10n.languageTitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
+                        color: AppTheme.textPrimaryOf(context),
                       ),
                     ),
                     Text(
                       l10n.languageSubtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                       ),
                     ),
                   ],
@@ -343,8 +343,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ThemePreset currentTheme,
   ) {
     final l10n = context.l10n;
-    final primaryColor = currentTheme.primary;
-    final onPrimary = currentTheme.themeData.colorScheme.onPrimary;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+    final onPrimary = Theme.of(context).colorScheme.onPrimary;
 
     return GlassCard(
       padding: const EdgeInsets.all(20),
@@ -358,10 +358,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Text(
                   l10n.myProfileUpper,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.textSecondary,
+                    color: AppTheme.textSecondaryOf(context),
                     letterSpacing: 0.6,
                   ),
                 ),
@@ -372,10 +372,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 decoration: BoxDecoration(
                   color: isOwner
                       ? primaryColor.withValues(alpha: 0.15)
-                      : const Color(0x1AFFFFFF),
+                      : AppTheme.controlFillOf(context),
                   borderRadius: BorderRadius.circular(50),
                   border: Border.all(
-                    color: isOwner ? primaryColor : AppTheme.glassBorder,
+                    color: isOwner ? primaryColor : AppTheme.glassBorderOf(context),
                   ),
                 ),
                 child: Row(
@@ -386,7 +386,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ? Icons.workspace_premium_rounded
                           : Icons.shopping_bag_outlined,
                       size: 13,
-                      color: isOwner ? primaryColor : AppTheme.textSecondary,
+                      color: isOwner ? primaryColor : AppTheme.textSecondaryOf(context),
                     ),
                     const SizedBox(width: 4),
                     Text(
@@ -394,7 +394,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: isOwner ? primaryColor : AppTheme.textSecondary,
+                        color: isOwner ? primaryColor : AppTheme.textSecondaryOf(context),
                       ),
                     ),
                   ],
@@ -433,19 +433,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   children: [
                     Text(
                       currentUser?.name ?? l10n.userFallback,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
-                        color: AppTheme.textPrimary,
+                        color: AppTheme.textPrimaryOf(context),
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       currentUser?.email ?? '',
                       textDirection: TextDirection.ltr,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                       ),
                     ),
                   ],
@@ -459,7 +459,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Expanded(
                 child: TextField(
                   controller: _nameController,
-                  style: const TextStyle(color: AppTheme.textPrimary),
+                  style: TextStyle(color: AppTheme.textPrimaryOf(context)),
                   decoration: InputDecoration(
                     labelText: l10n.displayName,
                     hintText: l10n.yourNameHint,
@@ -487,20 +487,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 18),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Color(0x66F87171)),
+              side: BorderSide(
+                color: AppTheme.errorRedOf(context).withValues(alpha: 0.45),
+              ),
               minimumSize: const Size(double.infinity, 44),
             ),
             onPressed: () {
               ref.read(authControllerProvider.notifier).signOut();
             },
-            icon: const Icon(
+            icon: Icon(
               Icons.logout_rounded,
-              color: AppTheme.errorRed,
+              color: AppTheme.errorRedOf(context),
               size: 18,
             ),
             label: Text(
               l10n.signOut,
-              style: const TextStyle(color: AppTheme.errorRed),
+              style: TextStyle(color: AppTheme.errorRedOf(context)),
             ),
           ),
         ],
@@ -513,7 +515,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ThemePreset currentTheme,
   ) {
     final l10n = context.l10n;
-    final primaryColor = currentTheme.primary;
+    final primaryColor = Theme.of(context).colorScheme.primary;
 
     return GlassCard(
       padding: const EdgeInsets.all(20),
@@ -527,10 +529,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Text(
                   l10n.storeCategoriesUpper,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.textSecondary,
+                    color: AppTheme.textSecondaryOf(context),
                     letterSpacing: 0.6,
                   ),
                 ),
@@ -560,9 +562,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0x0DFFFFFF),
+                color: AppTheme.subtleFillOf(context),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0x1AF8FAFC)),
+                border: Border.all(color: AppTheme.subtleBorderOf(context)),
               ),
               child: Row(
                 children: [
@@ -578,19 +580,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   Expanded(
                     child: Text(
                       catLabel,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 15,
-                        color: AppTheme.textPrimary,
+                        color: AppTheme.textPrimaryOf(context),
                       ),
                     ),
                   ),
                   IconButton(
                     tooltip: l10n.editCategoryTooltip(catLabel),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.edit_outlined,
                       size: 18,
-                      color: AppTheme.textSecondary,
+                      color: AppTheme.textSecondaryOf(context),
                     ),
                     onPressed: () => _showCategoryEditorDialog(
                       categories,
@@ -599,10 +601,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   IconButton(
                     tooltip: l10n.deleteCategoryTooltip(catLabel),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.delete_outline_rounded,
                       size: 18,
-                      color: AppTheme.errorRed,
+                      color: AppTheme.errorRedOf(context),
                     ),
                     onPressed: () => _deleteCategory(cat, categories),
                   ),

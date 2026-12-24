@@ -55,7 +55,18 @@ class _AppSplashScreenState extends ConsumerState<AppSplashScreen>
 
   Future<void> _startSplashTimer() async {
     final startTime = DateTime.now();
-    final authUser = ref.read(firebaseAuthProvider).currentUser;
+    final auth = ref.read(firebaseAuthProvider);
+    User? authUser = auth.currentUser;
+    if (authUser == null) {
+      try {
+        authUser = await auth
+            .authStateChanges()
+            .first
+            .timeout(const Duration(seconds: 3), onTimeout: () => null);
+      } catch (e) {
+        debugPrint('Splash auth restore check error: $e');
+      }
+    }
 
     if (authUser == null) {
       final elapsed = DateTime.now().difference(startTime).inMilliseconds;
@@ -170,7 +181,7 @@ class _AppSplashScreenState extends ConsumerState<AppSplashScreen>
                     context.l10n.splashTagline,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontSize: 13,
-                      color: AppTheme.textSecondary,
+                      color: AppTheme.textSecondaryOf(context),
                       letterSpacing: 0.3,
                     ),
                   ),
@@ -195,7 +206,7 @@ class _AppSplashScreenState extends ConsumerState<AppSplashScreen>
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: AppTheme.textPrimary,
+                            color: AppTheme.textPrimaryOf(context),
                           ),
                         ),
                       ],
@@ -246,6 +257,7 @@ Page<dynamic> _buildFadeSlidePage({
 
 /// ChangeNotifier that triggers GoRouter redirects whenever Auth or Household states change.
 class RouterNotifier extends ChangeNotifier {
+  bool _isAuthResolved = false;
   bool _isLoggedIn = false;
   bool _isApprovedMember = false;
   bool _isInitialDataLoaded = false;
@@ -253,7 +265,11 @@ class RouterNotifier extends ChangeNotifier {
   bool _disposed = false;
 
   RouterNotifier(Ref ref) {
-    _isLoggedIn = ref.read(authStateProvider).value != null;
+    final authState = ref.read(authStateProvider);
+    final cachedUser =
+        authState.value ?? ref.read(firebaseAuthProvider).currentUser;
+    _isLoggedIn = cachedUser != null;
+    _isAuthResolved = authState.hasValue || cachedUser != null;
     _isApprovedMember = ref.read(isApprovedMemberProvider);
     final initState = ref.read(appInitialDataLoaderProvider);
     _isInitialDataLoaded = initState.hasValue && (initState.value ?? false);
@@ -261,8 +277,11 @@ class RouterNotifier extends ChangeNotifier {
     ref.listen<AsyncValue<User?>>(
       authStateProvider,
       (_, next) {
-        _isLoggedIn = next.value != null;
-        _scheduleNotify();
+        if (!next.isLoading) {
+          _isAuthResolved = true;
+          _isLoggedIn = next.value != null;
+          _scheduleNotify();
+        }
       },
     );
     ref.listen<AsyncValue<UserModel?>>(
@@ -306,8 +325,10 @@ class RouterNotifier extends ChangeNotifier {
     required String location,
     required bool isApprovedMember,
     required bool isInitialDataLoaded,
+    bool isAuthResolved = true,
   }) {
     if (location == '/splash') return null;
+    if (!isAuthResolved) return null;
     if (!isLoggedIn) return location == '/login' ? null : '/login';
     if (location == '/login') return '/splash';
     if (isApprovedMember && location == '/household-setup') return '/';
@@ -323,6 +344,7 @@ class RouterNotifier extends ChangeNotifier {
       location: state.matchedLocation,
       isApprovedMember: _isApprovedMember,
       isInitialDataLoaded: _isInitialDataLoaded,
+      isAuthResolved: _isAuthResolved,
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/app_localizations.dart';
@@ -6,7 +7,7 @@ import 'config/locale_controller.dart';
 import 'config/router.dart';
 import 'config/theme.dart';
 
-/// Root Application Widget wrapped in [ConsumerWidget] to watch router, theme, and locale configuration.
+/// Root Application Widget wrapped in [ConsumerWidget] to watch router, theme, brightness, and locale.
 class HatlyApp extends ConsumerWidget {
   const HatlyApp({super.key});
 
@@ -14,8 +15,11 @@ class HatlyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     final activeTheme = ref.watch(activeThemeProvider);
+    final activeBrightness = ref.watch(activeBrightnessProvider);
     final activeLocale = ref.watch(activeLocaleProvider);
-    final resolvedTheme = activeTheme.themeDataFor(activeLocale);
+    final resolvedTheme =
+        activeTheme.themeDataFor(activeLocale, brightness: activeBrightness);
+    final isDark = activeBrightness == Brightness.dark;
 
     return MaterialApp.router(
       title: activeLocale.languageCode == 'ar' ? 'هاتلي' : 'Hatly',
@@ -29,13 +33,18 @@ class HatlyApp extends ConsumerWidget {
       ],
       theme: resolvedTheme,
       darkTheme: resolvedTheme,
-      themeMode: ThemeMode.dark,
+      themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
       routerConfig: router,
       debugShowCheckedModeBanner: false,
       builder: (context, child) {
-        return GestureDetector(
-          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-          child: child,
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: isDark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark,
+          child: GestureDetector(
+            onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+            child: child,
+          ),
         );
       },
     );

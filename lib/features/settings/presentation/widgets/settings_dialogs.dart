@@ -35,21 +35,21 @@ class _AddSubgroupDialogState extends State<AddSubgroupDialog> {
     final onPrimary = Theme.of(context).colorScheme.onPrimary;
 
     return AlertDialog(
-      backgroundColor: AppTheme.surfaceContainer,
+      backgroundColor: AppTheme.surfaceContainerOf(context),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppTheme.glassBorder),
+        side: BorderSide(color: AppTheme.glassBorderOf(context)),
       ),
       title: Text(
         l10n.addNewSubgroupTitle,
-        style: const TextStyle(color: AppTheme.textPrimary),
+        style: TextStyle(color: AppTheme.textPrimaryOf(context)),
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
             controller: _groupNameCtrl,
-            style: const TextStyle(color: AppTheme.textPrimary),
+            style: TextStyle(color: AppTheme.textPrimaryOf(context)),
             decoration: InputDecoration(
               labelText: l10n.subgroupNameLabel,
               hintText: l10n.subgroupNameHint,
@@ -60,7 +60,7 @@ class _AddSubgroupDialogState extends State<AddSubgroupDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel, style: const TextStyle(color: AppTheme.textSecondary)),
+          child: Text(l10n.cancel, style: TextStyle(color: AppTheme.textSecondaryOf(context))),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
@@ -157,14 +157,14 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
         : '';
 
     return AlertDialog(
-      backgroundColor: AppTheme.surfaceContainer,
+      backgroundColor: AppTheme.surfaceContainerOf(context),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppTheme.glassBorder),
+        side: BorderSide(color: AppTheme.glassBorderOf(context)),
       ),
       title: Text(
         _isEditing ? l10n.editCategoryTitle(initialCatDisplay) : l10n.addStoreCategoryTitle,
-        style: const TextStyle(color: AppTheme.textPrimary),
+        style: TextStyle(color: AppTheme.textPrimaryOf(context)),
       ),
       content: SingleChildScrollView(
         child: Column(
@@ -173,7 +173,7 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
           children: [
             TextField(
               controller: _nameCtrl,
-              style: const TextStyle(color: AppTheme.textPrimary),
+              style: TextStyle(color: AppTheme.textPrimaryOf(context)),
               decoration: InputDecoration(
                 labelText: l10n.categoryNameLabel,
                 hintText: _isEditing ? null : l10n.categoryNameHint,
@@ -182,7 +182,7 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
             const SizedBox(height: 16),
             Text(
               _isEditing ? l10n.categoryColorLabel : l10n.chooseCategoryColorLabel,
-              style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+              style: TextStyle(fontSize: 12, color: AppTheme.textSecondaryOf(context)),
             ),
             const SizedBox(height: 10),
             Wrap(
@@ -200,7 +200,9 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
                       shape: BoxShape.circle,
                       color: Color(colorInt),
                       border: Border.all(
-                        color: isSelected ? Colors.white : Colors.transparent,
+                        color: isSelected
+                            ? AppTheme.textPrimaryOf(context)
+                            : Colors.transparent,
                         width: 3,
                       ),
                     ),
@@ -211,7 +213,7 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
             const SizedBox(height: 16),
             Text(
               _isEditing ? l10n.categoryIconLabel : l10n.chooseCategoryIconLabel,
-              style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+              style: TextStyle(fontSize: 12, color: AppTheme.textSecondaryOf(context)),
             ),
             const SizedBox(height: 10),
             Wrap(
@@ -234,17 +236,17 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
                     decoration: BoxDecoration(
                       color: isSelected
                           ? selectedColor.withValues(alpha: 0.25)
-                          : const Color(0x0DFFFFFF),
+                          : AppTheme.subtleFillOf(context),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: isSelected ? selectedColor : const Color(0x1AF8FAFC),
+                        color: isSelected ? selectedColor : AppTheme.subtleBorderOf(context),
                         width: isSelected ? 2 : 1,
                       ),
                     ),
                     child: Icon(
                       dummyCat.iconData,
                       size: 20,
-                      color: isSelected ? selectedColor : AppTheme.textSecondary,
+                      color: isSelected ? selectedColor : AppTheme.textSecondaryOf(context),
                     ),
                   ),
                 );
@@ -256,7 +258,7 @@ class _CategoryEditorDialogState extends State<CategoryEditorDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel, style: const TextStyle(color: AppTheme.textSecondary)),
+          child: Text(l10n.cancel, style: TextStyle(color: AppTheme.textSecondaryOf(context))),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
@@ -343,14 +345,14 @@ class _AssignSubgroupDialogState extends State<AssignSubgroupDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AlertDialog(
-      backgroundColor: AppTheme.surfaceContainer,
+      backgroundColor: AppTheme.surfaceContainerOf(context),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppTheme.glassBorder),
+        side: BorderSide(color: AppTheme.glassBorderOf(context)),
       ),
       title: Text(
         l10n.assignSubgroupTitle(widget.member.name),
-        style: const TextStyle(color: AppTheme.textPrimary),
+        style: TextStyle(color: AppTheme.textPrimaryOf(context)),
       ),
       content: SingleChildScrollView(
         child: Column(
@@ -370,12 +372,12 @@ class _AssignSubgroupDialogState extends State<AssignSubgroupDialog> {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)
-                        : const Color(0x0DFFFFFF),
+                        : AppTheme.subtleFillOf(context),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: isSelected
                           ? Theme.of(context).colorScheme.primary
-                          : const Color(0x1AF8FAFC),
+                          : AppTheme.subtleBorderOf(context),
                     ),
                   ),
                   child: Row(
@@ -387,8 +389,8 @@ class _AssignSubgroupDialogState extends State<AssignSubgroupDialog> {
                               ? l10n.unassignedNone
                               : l10n.subgroupLabel(groupName),
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppTheme.textPrimary,
+                          style: TextStyle(
+                            color: AppTheme.textPrimaryOf(context),
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -430,7 +432,7 @@ class _AssignSubgroupDialogState extends State<AssignSubgroupDialog> {
                 child: TextField(
                   controller: _newSubgroupCtrl,
                   autofocus: true,
-                  style: const TextStyle(color: AppTheme.textPrimary),
+                  style: TextStyle(color: AppTheme.textPrimaryOf(context)),
                   decoration: InputDecoration(
                     labelText: l10n.newSubgroupNameLabel,
                     hintText: l10n.newSubgroupNameHint,
@@ -443,7 +445,7 @@ class _AssignSubgroupDialogState extends State<AssignSubgroupDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel, style: const TextStyle(color: AppTheme.textSecondary)),
+          child: Text(l10n.cancel, style: TextStyle(color: AppTheme.textSecondaryOf(context))),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(

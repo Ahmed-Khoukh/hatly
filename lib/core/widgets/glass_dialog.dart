@@ -30,22 +30,22 @@ Future<bool?> showGlassConfirmationDialog({
   return showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: AppTheme.surfaceContainer,
+      backgroundColor: AppTheme.surfaceContainerOf(ctx),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppTheme.glassBorder),
+        side: BorderSide(color: AppTheme.glassBorderOf(ctx)),
       ),
       title: Text(
         title,
-        style: const TextStyle(
-          color: AppTheme.textPrimary,
+        style: TextStyle(
+          color: AppTheme.textPrimaryOf(ctx),
           fontWeight: FontWeight.bold,
         ),
       ),
       content: Text(
         content,
-        style: const TextStyle(
-          color: AppTheme.textSecondary,
+        style: TextStyle(
+          color: AppTheme.textSecondaryOf(ctx),
           fontSize: 14,
         ),
       ),
@@ -57,7 +57,7 @@ Future<bool?> showGlassConfirmationDialog({
           onPressed: () => Navigator.pop(ctx, false),
           child: Text(
             effectiveCancelLabel,
-            style: const TextStyle(color: AppTheme.textSecondary),
+            style: TextStyle(color: AppTheme.textSecondaryOf(ctx)),
           ),
         ),
         ElevatedButton(

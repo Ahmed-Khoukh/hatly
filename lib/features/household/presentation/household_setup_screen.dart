@@ -104,15 +104,15 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
                                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                                   fontSize: 28,
                                   fontWeight: FontWeight.w900,
-                                  color: AppTheme.textPrimary,
+                                  color: AppTheme.textPrimaryOf(context),
                                 ),
                               ),
                               const SizedBox(height: 8),
                               Text(
                                 l10n.setupSubtitle,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: AppTheme.textSecondary,
+                                style: TextStyle(
+                                  color: AppTheme.textSecondaryOf(context),
                                   fontSize: 14,
                                 ),
                               ),
@@ -147,36 +147,44 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
                                 Text(
                                   l10n.requestSentTitle(household.name),
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
-                                    color: AppTheme.textPrimary,
+                                    color: AppTheme.textPrimaryOf(context),
                                   ),
                                 ),
                                 const SizedBox(height: 10),
                                 Text(
                                   l10n.requestSentBody,
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
-                                    color: AppTheme.textSecondary,
+                                    color: AppTheme.textSecondaryOf(context),
                                   ),
                                 ),
                                 const SizedBox(height: 24),
                                 OutlinedButton.icon(
                                   style: OutlinedButton.styleFrom(
-                                    side: const BorderSide(color: Color(0x66F87171)),
+                                    side: BorderSide(
+                                      color: AppTheme.errorRedOf(context)
+                                          .withValues(alpha: 0.45),
+                                    ),
                                   ),
                                   onPressed: () {
                                     ref
                                         .read(authControllerProvider.notifier)
                                         .signOut();
                                   },
-                                  icon: const Icon(Icons.logout_rounded,
-                                      color: Color(0xFFF87171), size: 18),
+                                  icon: Icon(
+                                    Icons.logout_rounded,
+                                    color: AppTheme.errorRedOf(context),
+                                    size: 18,
+                                  ),
                                   label: Text(
                                     l10n.signOut,
-                                    style: const TextStyle(color: Color(0xFFF87171)),
+                                    style: TextStyle(
+                                      color: AppTheme.errorRedOf(context),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -194,7 +202,7 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
                             Container(
                               padding: const EdgeInsets.all(4),
                               decoration: BoxDecoration(
-                                color: const Color(0x1AFFFFFF),
+                                color: AppTheme.controlFillOf(context),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Row(
@@ -223,7 +231,7 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
                                               fontWeight: FontWeight.bold,
                                               color: !_isJoining
                                                   ? onPrimary
-                                                  : AppTheme.textSecondary,
+                                                  : AppTheme.textSecondaryOf(context),
                                             ),
                                           ),
                                         ),
@@ -254,7 +262,7 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
                                               fontWeight: FontWeight.bold,
                                               color: _isJoining
                                                   ? onPrimary
-                                                  : AppTheme.textSecondary,
+                                                  : AppTheme.textSecondaryOf(context),
                                             ),
                                           ),
                                         ),
@@ -280,21 +288,21 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
                                           .titleMedium
                                           ?.copyWith(
                                             fontWeight: FontWeight.bold,
-                                            color: AppTheme.textPrimary,
+                                            color: AppTheme.textPrimaryOf(context),
                                           ),
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
                                       l10n.createHouseholdDesc,
-                                      style: const TextStyle(
-                                          color: AppTheme.textSecondary, fontSize: 13),
+                                      style: TextStyle(
+                                          color: AppTheme.textSecondaryOf(context), fontSize: 13),
                                     ),
                                     const SizedBox(height: 20),
                                     TextFormField(
                                       controller: _nameController,
                                       textInputAction: TextInputAction.done,
                                       onFieldSubmitted: (_) => _submitCreate(),
-                                      style: const TextStyle(color: AppTheme.textPrimary),
+                                      style: TextStyle(color: AppTheme.textPrimaryOf(context)),
                                       decoration: InputDecoration(
                                         labelText: l10n.familyName,
                                         hintText: l10n.familyNameHint,
@@ -339,14 +347,14 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
                                           .titleMedium
                                           ?.copyWith(
                                             fontWeight: FontWeight.bold,
-                                            color: AppTheme.textPrimary,
+                                            color: AppTheme.textPrimaryOf(context),
                                           ),
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
                                       l10n.joinHouseholdDesc,
-                                      style: const TextStyle(
-                                          color: AppTheme.textSecondary, fontSize: 13),
+                                      style: TextStyle(
+                                          color: AppTheme.textSecondaryOf(context), fontSize: 13),
                                     ),
                                     const SizedBox(height: 20),
                                     TextFormField(
@@ -355,8 +363,8 @@ class _HouseholdSetupScreenState extends ConsumerState<HouseholdSetupScreen> {
                                       textCapitalization: TextCapitalization.characters,
                                       textInputAction: TextInputAction.done,
                                       onFieldSubmitted: (_) => _submitJoin(),
-                                      style: const TextStyle(
-                                        color: AppTheme.textPrimary,
+                                      style: TextStyle(
+                                        color: AppTheme.textPrimaryOf(context),
                                         letterSpacing: 2.0,
                                         fontWeight: FontWeight.bold,
                                       ),

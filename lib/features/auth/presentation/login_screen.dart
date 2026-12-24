@@ -149,19 +149,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       Text(
                         l10n.loadingLists,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
-                          color: AppTheme.textPrimary,
+                          color: AppTheme.textPrimaryOf(context),
                         ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         l10n.preparingWorkspace,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppTheme.textSecondary,
+                          color: AppTheme.textSecondaryOf(context),
                         ),
                       ),
                     ],
@@ -229,7 +229,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.textPrimary,
+                            color: AppTheme.textPrimaryOf(context),
                             letterSpacing: -0.5,
                           ),
                     ),
@@ -238,7 +238,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       l10n.loginSubtitle,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppTheme.textSecondary,
+                            color: AppTheme.textSecondaryOf(context),
                           ),
                     ),
                     const SizedBox(height: 28),
@@ -253,7 +253,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             // Segmented Tab Switcher (Sign In vs Sign Up)
                             Container(
                               decoration: BoxDecoration(
-                                color: const Color(0x1AFFFFFF),
+                                color: AppTheme.controlFillOf(context),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               padding: const EdgeInsets.all(4),
@@ -284,7 +284,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                               fontWeight: FontWeight.bold,
                                               color: !_isSignUp
                                                   ? onPrimary
-                                                  : AppTheme.textSecondary,
+                                                  : AppTheme.textSecondaryOf(context),
                                             ),
                                           ),
                                         ),
@@ -316,7 +316,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                               fontWeight: FontWeight.bold,
                                               color: _isSignUp
                                                   ? onPrimary
-                                                  : AppTheme.textSecondary,
+                                                  : AppTheme.textSecondaryOf(context),
                                             ),
                                           ),
                                         ),
@@ -338,7 +338,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       controller: _nameController,
                                       textInputAction: TextInputAction.next,
                                       autofillHints: const [AutofillHints.name],
-                                      style: const TextStyle(color: AppTheme.textPrimary),
+                                      style: TextStyle(color: AppTheme.textPrimaryOf(context)),
                                       decoration: InputDecoration(
                                         labelText: l10n.fullName,
                                         prefixIcon: const Icon(Icons.person_outline),
@@ -360,7 +360,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     textDirection: TextDirection.ltr,
                                     textInputAction: TextInputAction.next,
                                     autofillHints: const [AutofillHints.email],
-                                    style: const TextStyle(color: AppTheme.textPrimary),
+                                    style: TextStyle(color: AppTheme.textPrimaryOf(context)),
                                     decoration: InputDecoration(
                                       labelText: l10n.emailAddress,
                                       prefixIcon: const Icon(Icons.email_outlined),
@@ -389,7 +389,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                           : AutofillHints.password,
                                     ],
                                     onFieldSubmitted: (_) => _submit(),
-                                    style: const TextStyle(color: AppTheme.textPrimary),
+                                    style: TextStyle(color: AppTheme.textPrimaryOf(context)),
                                     decoration: InputDecoration(
                                       labelText: l10n.password,
                                       prefixIcon: const Icon(Icons.lock_outline),

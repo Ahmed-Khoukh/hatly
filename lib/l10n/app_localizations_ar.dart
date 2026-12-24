@@ -727,6 +727,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themeSectionTitle => 'المظهر والألوان (10 ثيمات)';
 
   @override
+  String get themeModeDark => 'داكن';
+
+  @override
+  String get themeModeLight => 'فاتح';
+
+  @override
   String themeActiveLabel(String emoji, String name) {
     return 'الحالي: $emoji $name';
   }

@@ -207,6 +207,8 @@
   "newSubgroupNameHint": "مثال: البنات، السائقين، الأطفال...",
   "saveAssignment": "حفظ التعيين",
   "themeSectionTitle": "المظهر والألوان (10 ثيمات)",
+  "themeModeDark": "داكن",
+  "themeModeLight": "فاتح",
   "themeActiveLabel": "الحالي: {emoji} {name}",
   "themeSectionDesc": "اضغط على أي مظهر بالأسفل لتجربة الألوان مباشرة على التطبيق بالكامل:",
   "switchThemeLabel": "التبديل إلى مظهر {name}",

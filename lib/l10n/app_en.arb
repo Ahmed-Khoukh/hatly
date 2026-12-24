@@ -506,6 +506,8 @@
   "newSubgroupNameHint": "e.g. Daughters, Drivers, Kids...",
   "saveAssignment": "Save Assignment",
   "themeSectionTitle": "App Theme & Styling (10 Presets)",
+  "themeModeDark": "Dark",
+  "themeModeLight": "Light",
   "themeActiveLabel": "Active: {emoji} {name}",
   "@themeActiveLabel": {
     "placeholders": {

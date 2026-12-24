@@ -15,6 +15,19 @@ void main() {
       );
     });
 
+    test('does not redirect to /login while auth is still resolving on cold start', () {
+      expect(
+        RouterNotifier.evaluateRedirect(
+          isLoggedIn: false,
+          isAuthResolved: false,
+          location: '/',
+          isApprovedMember: false,
+          isInitialDataLoaded: false,
+        ),
+        isNull,
+      );
+    });
+
     test('redirects unauthenticated users to /login', () {
       expect(
         RouterNotifier.evaluateRedirect(

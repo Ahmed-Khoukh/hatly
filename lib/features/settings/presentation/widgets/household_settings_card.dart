@@ -36,8 +36,8 @@ class HouseholdSettingsCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final primaryColor = currentTheme.primary;
-    final onPrimary = currentTheme.themeData.colorScheme.onPrimary;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+    final onPrimary = Theme.of(context).colorScheme.onPrimary;
 
     return GlassCard(
       padding: const EdgeInsets.all(20),
@@ -46,29 +46,29 @@ class HouseholdSettingsCard extends ConsumerWidget {
         children: [
           Text(
             l10n.familyGroupManagementUpper,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.bold,
-              color: AppTheme.textSecondary,
+              color: AppTheme.textSecondaryOf(context),
               letterSpacing: 0.6,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             household.name,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary,
+              color: AppTheme.textPrimaryOf(context),
             ),
           ),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0x0DFFFFFF),
+              color: AppTheme.subtleFillOf(context),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0x1AF8FAFC)),
+              border: Border.all(color: AppTheme.subtleBorderOf(context)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -78,10 +78,10 @@ class HouseholdSettingsCard extends ConsumerWidget {
                   children: [
                     Text(
                       l10n.inviteCodeUpper,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textSecondary,
+                        color: AppTheme.textSecondaryOf(context),
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -116,10 +116,10 @@ class HouseholdSettingsCard extends ConsumerWidget {
                 child: Text(
                   l10n.familySubgroupsUpper,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.textSecondary,
+                    color: AppTheme.textSecondaryOf(context),
                     letterSpacing: 0.6,
                   ),
                 ),
@@ -215,10 +215,10 @@ class HouseholdSettingsCard extends ConsumerWidget {
                       children: [
                         Text(
                           l10n.pendingJoinRequests,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
-                            color: AppTheme.textPrimary,
+                            color: AppTheme.textPrimaryOf(context),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -246,7 +246,7 @@ class HouseholdSettingsCard extends ConsumerWidget {
                         margin: const EdgeInsets.only(bottom: 8),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0x0DFFFFFF),
+                          color: AppTheme.subtleFillOf(context),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -257,17 +257,17 @@ class HouseholdSettingsCard extends ConsumerWidget {
                                 children: [
                                   Text(
                                     user.name,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.bold,
-                                      color: AppTheme.textPrimary,
+                                      color: AppTheme.textPrimaryOf(context),
                                     ),
                                   ),
                                   Text(
                                     user.email,
                                     textDirection: TextDirection.ltr,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
-                                      color: AppTheme.textSecondary,
+                                      color: AppTheme.textSecondaryOf(context),
                                     ),
                                   ),
                                 ],
@@ -283,8 +283,8 @@ class HouseholdSettingsCard extends ConsumerWidget {
                               },
                             ),
                             IconButton(
-                              icon: const Icon(Icons.cancel_rounded,
-                                  color: AppTheme.errorRed),
+                              icon: Icon(Icons.cancel_rounded,
+                                  color: AppTheme.errorRedOf(context)),
                               onPressed: () {
                                 ref
                                     .read(householdControllerProvider.notifier)
@@ -302,10 +302,10 @@ class HouseholdSettingsCard extends ConsumerWidget {
             ),
           Text(
             l10n.approvedFamilyMembers,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 14,
-              color: AppTheme.textPrimary,
+              color: AppTheme.textPrimaryOf(context),
             ),
           ),
           const SizedBox(height: 10),
@@ -315,7 +315,7 @@ class HouseholdSettingsCard extends ConsumerWidget {
             ),
             error: (e, _) => Text(
               l10n.errorLoadingMembers('$e'),
-              style: const TextStyle(color: AppTheme.errorRed),
+              style: TextStyle(color: AppTheme.errorRedOf(context)),
             ),
             data: (members) {
               return Column(
@@ -334,9 +334,9 @@ class HouseholdSettingsCard extends ConsumerWidget {
                     margin: const EdgeInsets.only(bottom: 8),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0x0DFFFFFF),
+                      color: AppTheme.subtleFillOf(context),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0x1AF8FAFC)),
+                      border: Border.all(color: AppTheme.subtleBorderOf(context)),
                     ),
                     child: Row(
                       children: [
@@ -347,7 +347,7 @@ class HouseholdSettingsCard extends ConsumerWidget {
                             shape: BoxShape.circle,
                             color: isMemberAdmin
                                 ? primaryColor.withValues(alpha: 0.2)
-                                : const Color(0x1AFFFFFF),
+                                : AppTheme.controlFillOf(context),
                           ),
                           child: Center(
                             child: Text(
@@ -358,7 +358,7 @@ class HouseholdSettingsCard extends ConsumerWidget {
                                 fontWeight: FontWeight.bold,
                                 color: isMemberAdmin
                                     ? primaryColor
-                                    : AppTheme.textPrimary,
+                                    : AppTheme.textPrimaryOf(context),
                               ),
                             ),
                           ),
@@ -375,9 +375,9 @@ class HouseholdSettingsCard extends ConsumerWidget {
                                       member.name,
                                       overflow: TextOverflow.ellipsis,
                                       maxLines: 1,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontWeight: FontWeight.bold,
-                                        color: AppTheme.textPrimary,
+                                        color: AppTheme.textPrimaryOf(context),
                                       ),
                                     ),
                                   ),
@@ -405,9 +405,9 @@ class HouseholdSettingsCard extends ConsumerWidget {
                                 textDirection: TextDirection.ltr,
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 1,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
-                                  color: AppTheme.textSecondary,
+                                  color: AppTheme.textSecondaryOf(context),
                                 ),
                               ),
                             ],
@@ -430,12 +430,12 @@ class HouseholdSettingsCard extends ConsumerWidget {
                               decoration: BoxDecoration(
                                 color: memberSubgroup != null
                                     ? primaryColor.withValues(alpha: 0.15)
-                                    : const Color(0x1AFFFFFF),
+                                    : AppTheme.controlFillOf(context),
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
                                   color: memberSubgroup != null
                                       ? primaryColor.withValues(alpha: 0.4)
-                                      : const Color(0x33FFFFFF),
+                                      : AppTheme.glassBorderOf(context),
                                 ),
                               ),
                               child: Row(
@@ -448,7 +448,7 @@ class HouseholdSettingsCard extends ConsumerWidget {
                                       fontWeight: FontWeight.bold,
                                       color: memberSubgroup != null
                                           ? primaryColor
-                                          : AppTheme.textSecondary,
+                                          : AppTheme.textSecondaryOf(context),
                                     ),
                                   ),
                                   if (isOwner) ...[

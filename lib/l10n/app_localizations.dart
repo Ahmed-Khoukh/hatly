@@ -1340,6 +1340,18 @@ abstract class AppLocalizations {
   /// **'App Theme & Styling (10 Presets)'**
   String get themeSectionTitle;
 
+  /// No description provided for @themeModeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeModeDark;
+
+  /// No description provided for @themeModeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeModeLight;
+
   /// No description provided for @themeActiveLabel.
   ///
   /// In en, this message translates to:

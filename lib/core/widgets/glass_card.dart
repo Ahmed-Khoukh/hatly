@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../../app/config/theme.dart';
 
 class GlassCard extends StatelessWidget {
   final Widget child;
@@ -29,9 +30,16 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveFill = fillColor ?? Colors.white.withValues(alpha: 0.08);
-    final effectiveBorder = borderColor ?? Colors.white.withValues(alpha: 0.2);
+    final isDark = AppTheme.isDark(context);
     final primaryColor = Theme.of(context).colorScheme.primary;
+    final effectiveFill = fillColor ??
+        (isDark
+            ? Colors.white.withValues(alpha: 0.08)
+            : Colors.white.withValues(alpha: 0.78));
+    final effectiveBorder = borderColor ??
+        (isDark
+            ? Colors.white.withValues(alpha: 0.2)
+            : primaryColor.withValues(alpha: 0.20));
     final radius = BorderRadius.circular(borderRadius);
 
     final decoration = BoxDecoration(
@@ -44,12 +52,20 @@ class GlassCard extends StatelessWidget {
       boxShadow: hasActiveGlow
           ? [
               BoxShadow(
-                color: primaryColor.withValues(alpha: 0.3),
+                color: primaryColor.withValues(alpha: isDark ? 0.3 : 0.22),
                 blurRadius: 15,
                 spreadRadius: 1,
               ),
             ]
-          : null,
+          : (isDark
+              ? null
+              : const [
+                  BoxShadow(
+                    color: Color(0x120F172A),
+                    blurRadius: 14,
+                    offset: Offset(0, 4),
+                  ),
+                ]),
     );
 
     final Widget content = onTap != null
