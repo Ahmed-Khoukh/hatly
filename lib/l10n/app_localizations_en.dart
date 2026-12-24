@@ -829,4 +829,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeNordicGlacierSub => 'Frosted Arctic Slate';
+
+  @override
+  String get appUpdatesTitle => 'App Updates';
+
+  @override
+  String currentVersionLabel(String version) {
+    return 'Current version: v$version';
+  }
+
+  @override
+  String get checkForUpdates => 'Check for Updates';
+
+  @override
+  String get checkingForUpdates => 'Checking...';
+
+  @override
+  String upToDateMessage(String version) {
+    return 'You\'re on the latest version (v$version)';
+  }
+
+  @override
+  String get updateCheckFailed =>
+      'Couldn\'t check for updates. Check your connection.';
+
+  @override
+  String get updateAvailableTitle => 'Update Available';
+
+  @override
+  String updateVersionSummary(String current, String latest) {
+    return 'v$current → v$latest';
+  }
+
+  @override
+  String get updateNow => 'Update Now';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String downloadingUpdate(int percent) {
+    return 'Downloading update... $percent%';
+  }
+
+  @override
+  String get downloadingUpdateIndeterminate => 'Downloading update...';
+
+  @override
+  String get updateInstallPermissionHint =>
+      'Allow Hatly to install updates in Android settings, then tap Update Now again.';
+
+  @override
+  String get updateDownloadFailed => 'Download failed. Please try again.';
 }

@@ -237,5 +237,19 @@
   "themeRoyalSovereignName": "ملكي ذهبي",
   "themeRoyalSovereignSub": "ذهبي وبنفسجي داكن",
   "themeNordicGlacierName": "جليد الشمال",
-  "themeNordicGlacierSub": "أزرق جليدي هادئ"
+  "themeNordicGlacierSub": "أزرق جليدي هادئ",
+  "appUpdatesTitle": "تحديثات التطبيق",
+  "currentVersionLabel": "الإصدار الحالي: v{version}",
+  "checkForUpdates": "التحقق من التحديثات",
+  "checkingForUpdates": "جاري التحقق...",
+  "upToDateMessage": "أنت تستخدم أحدث إصدار (v{version})",
+  "updateCheckFailed": "تعذر التحقق من التحديثات. تحقق من اتصالك بالإنترنت.",
+  "updateAvailableTitle": "تحديث جديد متاح",
+  "updateVersionSummary": "v{current} → v{latest}",
+  "updateNow": "تحديث الآن",
+  "updateLater": "لاحقاً",
+  "downloadingUpdate": "جاري تحميل التحديث... {percent}%",
+  "downloadingUpdateIndeterminate": "جاري تحميل التحديث...",
+  "updateInstallPermissionHint": "اسمح لتطبيق هاتلي بتثبيت التحديثات من إعدادات أندرويد، ثم اضغط تحديث الآن مرة أخرى.",
+  "updateDownloadFailed": "فشل التحميل. حاول مرة أخرى."
 }

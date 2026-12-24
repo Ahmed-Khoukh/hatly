@@ -1525,6 +1525,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Frosted Arctic Slate'**
   String get themeNordicGlacierSub;
+
+  /// No description provided for @appUpdatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App Updates'**
+  String get appUpdatesTitle;
+
+  /// No description provided for @currentVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current version: v{version}'**
+  String currentVersionLabel(String version);
+
+  /// No description provided for @checkForUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for Updates'**
+  String get checkForUpdates;
+
+  /// No description provided for @checkingForUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking...'**
+  String get checkingForUpdates;
+
+  /// No description provided for @upToDateMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on the latest version (v{version})'**
+  String upToDateMessage(String version);
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check for updates. Check your connection.'**
+  String get updateCheckFailed;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Available'**
+  String get updateAvailableTitle;
+
+  /// No description provided for @updateVersionSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'v{current} → v{latest}'**
+  String updateVersionSummary(String current, String latest);
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Now'**
+  String get updateNow;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
+
+  /// No description provided for @downloadingUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading update... {percent}%'**
+  String downloadingUpdate(int percent);
+
+  /// No description provided for @downloadingUpdateIndeterminate.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading update...'**
+  String get downloadingUpdateIndeterminate;
+
+  /// No description provided for @updateInstallPermissionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Hatly to install updates in Android settings, then tap Update Now again.'**
+  String get updateInstallPermissionHint;
+
+  /// No description provided for @updateDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed. Please try again.'**
+  String get updateDownloadFailed;
 }
 
 class _AppLocalizationsDelegate

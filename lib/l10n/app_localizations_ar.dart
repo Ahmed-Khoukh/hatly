@@ -825,4 +825,56 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get themeNordicGlacierSub => 'أزرق جليدي هادئ';
+
+  @override
+  String get appUpdatesTitle => 'تحديثات التطبيق';
+
+  @override
+  String currentVersionLabel(String version) {
+    return 'الإصدار الحالي: v$version';
+  }
+
+  @override
+  String get checkForUpdates => 'التحقق من التحديثات';
+
+  @override
+  String get checkingForUpdates => 'جاري التحقق...';
+
+  @override
+  String upToDateMessage(String version) {
+    return 'أنت تستخدم أحدث إصدار (v$version)';
+  }
+
+  @override
+  String get updateCheckFailed =>
+      'تعذر التحقق من التحديثات. تحقق من اتصالك بالإنترنت.';
+
+  @override
+  String get updateAvailableTitle => 'تحديث جديد متاح';
+
+  @override
+  String updateVersionSummary(String current, String latest) {
+    return 'v$current → v$latest';
+  }
+
+  @override
+  String get updateNow => 'تحديث الآن';
+
+  @override
+  String get updateLater => 'لاحقاً';
+
+  @override
+  String downloadingUpdate(int percent) {
+    return 'جاري تحميل التحديث... $percent%';
+  }
+
+  @override
+  String get downloadingUpdateIndeterminate => 'جاري تحميل التحديث...';
+
+  @override
+  String get updateInstallPermissionHint =>
+      'اسمح لتطبيق هاتلي بتثبيت التحديثات من إعدادات أندرويد، ثم اضغط تحديث الآن مرة أخرى.';
+
+  @override
+  String get updateDownloadFailed => 'فشل التحميل. حاول مرة أخرى.';
 }

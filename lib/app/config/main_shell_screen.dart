@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/theme.dart';
 import '../../core/providers/firebase_providers.dart';
+import '../../core/services/app_update_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/utils/localization_helpers.dart';
+import '../../core/widgets/update_dialog.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/household/presentation/household_controller.dart';
 import '../../features/settings/presentation/settings_screen.dart';
@@ -26,6 +28,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   StreamSubscription<QuerySnapshot>? _notifSub;
   bool _hasInitializedNotifs = false;
   bool _hasSubscribedTopic = false;
+  bool _hasCheckedUpdate = false;
   String? _listeningHouseholdId;
 
   @override
@@ -33,7 +36,18 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initNotifications();
+      _checkForAppUpdate();
     });
+  }
+
+  Future<void> _checkForAppUpdate() async {
+    if (_hasCheckedUpdate) return;
+    _hasCheckedUpdate = true;
+    final update =
+        await ref.read(appUpdateServiceProvider).checkForUpdate(silent: true);
+    if (update != null && mounted) {
+      await showAppUpdateDialog(context, update);
+    }
   }
 
   void _initNotifications() {

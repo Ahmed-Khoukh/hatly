@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/config/locale_controller.dart';
 import '../../../app/config/theme.dart';
+import '../../../core/services/app_update_service.dart';
 import '../../../core/utils/localization_helpers.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/hatly_header_bar.dart';
+import '../../../core/widgets/update_dialog.dart';
 import '../../auth/domain/user_model.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../household/domain/category_model.dart';
@@ -24,6 +26,8 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _nameController = TextEditingController();
   bool _isCopied = false;
+  bool _isCheckingUpdate = false;
+  String _currentVersion = '';
 
   @override
   void initState() {
@@ -33,7 +37,50 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (user != null) {
         _nameController.text = user.name;
       }
+      _loadCurrentVersion();
     });
+  }
+
+  Future<void> _loadCurrentVersion() async {
+    final version =
+        await ref.read(appUpdateServiceProvider).getCurrentVersion();
+    if (mounted) {
+      setState(() => _currentVersion = version);
+    }
+  }
+
+  Future<void> _checkForUpdatesManually() async {
+    if (_isCheckingUpdate) return;
+    setState(() => _isCheckingUpdate = true);
+    final l10n = context.l10n;
+    final updater = ref.read(appUpdateServiceProvider);
+    try {
+      final update = await updater.checkForUpdate(silent: false);
+      if (!mounted) return;
+      if (update != null) {
+        await showAppUpdateDialog(context, update);
+      } else {
+        final version = _currentVersion.isNotEmpty
+            ? _currentVersion
+            : await updater.getCurrentVersion();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.upToDateMessage(version))),
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.updateCheckFailed),
+          backgroundColor: Colors.red.shade900,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isCheckingUpdate = false);
+      }
+    }
   }
 
   @override
@@ -191,6 +238,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       _buildCategoryCard(categories, currentTheme),
                     ],
                   ],
+                  const SizedBox(height: 20),
+                  _buildAppUpdatesCard(),
                 ],
               ),
             ),
@@ -612,6 +661,85 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             );
           }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAppUpdatesCard() {
+    final l10n = context.l10n;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+    final onPrimary = Theme.of(context).colorScheme.onPrimary;
+
+    return GlassCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: primaryColor.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.system_update_rounded,
+                  color: primaryColor,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.appUpdatesTitle,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        color: AppTheme.textPrimaryOf(context),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.currentVersionLabel(
+                        _currentVersion.isNotEmpty ? _currentVersion : '...',
+                      ),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.textSecondaryOf(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ElevatedButton(
+            onPressed: _isCheckingUpdate ? null : _checkForUpdatesManually,
+            style: ElevatedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              textStyle: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            child: _isCheckingUpdate
+                ? SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: onPrimary,
+                    ),
+                  )
+                : Text(l10n.checkForUpdates),
+          ),
         ],
       ),
     );

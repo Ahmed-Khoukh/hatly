@@ -563,5 +563,50 @@
   "themeRoyalSovereignName": "Royal Sovereign",
   "themeRoyalSovereignSub": "Imperial Gold & Amethyst",
   "themeNordicGlacierName": "Nordic Glacier",
-  "themeNordicGlacierSub": "Frosted Arctic Slate"
+  "themeNordicGlacierSub": "Frosted Arctic Slate",
+  "appUpdatesTitle": "App Updates",
+  "currentVersionLabel": "Current version: v{version}",
+  "@currentVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "checkForUpdates": "Check for Updates",
+  "checkingForUpdates": "Checking...",
+  "upToDateMessage": "You're on the latest version (v{version})",
+  "@upToDateMessage": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckFailed": "Couldn't check for updates. Check your connection.",
+  "updateAvailableTitle": "Update Available",
+  "updateVersionSummary": "v{current} → v{latest}",
+  "@updateVersionSummary": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Update Now",
+  "updateLater": "Later",
+  "downloadingUpdate": "Downloading update... {percent}%",
+  "@downloadingUpdate": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadingUpdateIndeterminate": "Downloading update...",
+  "updateInstallPermissionHint": "Allow Hatly to install updates in Android settings, then tap Update Now again.",
+  "updateDownloadFailed": "Download failed. Please try again."
 }
