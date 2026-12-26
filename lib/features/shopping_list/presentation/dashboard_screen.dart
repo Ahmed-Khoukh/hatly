@@ -49,6 +49,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final isOwner = currentUser != null &&
         currentHousehold != null &&
         (currentUser.uid == currentHousehold.adminId);
+    final draftLists = isOwner
+        ? (ref.watch(draftListsProvider).value ?? const <ShoppingListModel>[])
+        : const <ShoppingListModel>[];
     final l10n = context.l10n;
     final primaryColor = Theme.of(context).colorScheme.primary;
 
@@ -153,6 +156,33 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           ],
                         ),
                       ),
+
+                    // Owner-only Drafts Section (hidden from shoppers)
+                    if (isOwner && draftLists.isNotEmpty) ...[
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                            start: 4, bottom: 12),
+                        child: Text(
+                          l10n.draftListsUpper,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.textSecondaryOf(context),
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ),
+                      ...draftLists.map((list) {
+                        return _ShoppingListCard(
+                          list: list,
+                          isOwner: true,
+                          onTap: () {
+                            context.push('/shopping-list/${list.id}');
+                          },
+                        );
+                      }),
+                      const SizedBox(height: 6),
+                    ],
 
                     // Section Title Header
                     Padding(
@@ -288,6 +318,7 @@ class _ShoppingListCard extends ConsumerWidget {
     final boughtItems = list.items.where((i) => i.status == 'bought').length;
     final progress = totalItems > 0 ? boughtItems / totalItems : 0.0;
     final percentInt = (progress * 100).toInt();
+    final isDraft = list.status == 'draft';
     final assigneeLabel =
         localizedAssigneeName(l10n, list.assignedTo, list.assignedToName);
 
@@ -399,7 +430,9 @@ class _ShoppingListCard extends ConsumerWidget {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Icon(
-                                        Icons.person_rounded,
+                                        isDraft
+                                            ? Icons.drafts_outlined
+                                            : Icons.person_rounded,
                                         size: 12,
                                         color: isOwner
                                             ? primaryColor
@@ -435,6 +468,17 @@ class _ShoppingListCard extends ConsumerWidget {
                             ),
                           ),
                         ),
+                        if (list.hasPendingWrites) ...[
+                          const SizedBox(width: 6),
+                          Tooltip(
+                            message: l10n.syncingChanges,
+                            child: Icon(
+                              Icons.cloud_upload_outlined,
+                              size: 14,
+                              color: AppTheme.textSecondaryOf(context),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ],

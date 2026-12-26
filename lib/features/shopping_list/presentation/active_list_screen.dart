@@ -2,9 +2,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../app/config/preferences_controller.dart';
 import '../../../app/config/theme.dart';
 import '../../../core/utils/localization_helpers.dart';
 import '../../../core/widgets/app_image_view.dart';
+import '../../../core/widgets/edit_item_dialog.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/glass_dialog.dart';
 import '../../../core/widgets/glass_image_viewer.dart';
@@ -30,12 +32,14 @@ class ActiveListScreen extends ConsumerStatefulWidget {
 
 class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
   final _quickAddController = TextEditingController();
+  final _quickAddFocusNode = FocusNode();
   String _selectedCategory = 'Supermarket';
   File? _pendingLiveItemImage;
 
   @override
   void dispose() {
     _quickAddController.dispose();
+    _quickAddFocusNode.dispose();
     super.dispose();
   }
 
@@ -141,13 +145,22 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
 
   void _addItem() async {
     final text = _quickAddController.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty) {
+      if (!ref.read(keepKeyboardOpenProvider)) _quickAddFocusNode.unfocus();
+      return;
+    }
 
     final image = _pendingLiveItemImage;
     _quickAddController.clear();
     setState(() {
       _pendingLiveItemImage = null;
     });
+
+    if (ref.read(keepKeyboardOpenProvider)) {
+      _quickAddFocusNode.requestFocus();
+    } else {
+      _quickAddFocusNode.unfocus();
+    }
 
     await ref.read(shoppingListControllerProvider.notifier).addItemToList(
           listId: widget.listId,
@@ -211,6 +224,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
 
   Future<void> _showOutOfStockDialog(
     BuildContext context,
+    String listTitle,
     ShoppingItemModel item,
   ) async {
     await showDialog(
@@ -225,6 +239,8 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                 itemId: item.id,
                 status: 'outOfStock',
                 note: note,
+                listTitle: listTitle,
+                itemName: item.name,
               );
         },
       ),
@@ -266,6 +282,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
 
         final isOwner = currentUser?.uid == household?.adminId ||
             currentUser?.uid == list.createdBy;
+        final isDraft = list.status == 'draft';
         final assigneeLabel =
             localizedAssigneeName(l10n, list.assignedTo, list.assignedToName);
 
@@ -340,16 +357,24 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                 ),
-                                onPressed: () => _sendUpdateNotification(
-                                  list.title,
-                                  list.assignedTo,
-                                  list.assignedToName,
-                                ),
-                                icon: const Icon(
-                                    Icons.notifications_active_rounded,
+                                onPressed: isDraft
+                                    ? () => showReassignListDialog(
+                                          context: context,
+                                          ref: ref,
+                                          list: list,
+                                        )
+                                    : () => _sendUpdateNotification(
+                                          list.title,
+                                          list.assignedTo,
+                                          list.assignedToName,
+                                        ),
+                                icon: Icon(
+                                    isDraft
+                                        ? Icons.send_rounded
+                                        : Icons.notifications_active_rounded,
                                     size: 18),
                                 label: Text(
-                                  l10n.update,
+                                  isDraft ? l10n.assignAndSend : l10n.update,
                                   style: const TextStyle(
                                       fontSize: 13, fontWeight: FontWeight.bold),
                                 ),
@@ -398,6 +423,36 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                               ),
                             ),
                             const SizedBox(width: 8),
+                            if (list.hasPendingWrites) ...[
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: primaryColor.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.cloud_upload_outlined,
+                                      size: 12,
+                                      color: primaryColor,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      l10n.syncingChanges,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                        color: primaryColor,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                            ],
                             Text(
                               l10n.itemsBoughtShort(boughtItems, totalItems),
                               style: TextStyle(
@@ -471,7 +526,9 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Icon(
-                                            Icons.person_rounded,
+                                            isDraft
+                                                ? Icons.drafts_outlined
+                                                : Icons.person_rounded,
                                             size: 13,
                                             color: isOwner
                                                 ? primaryColor
@@ -544,10 +601,11 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                             title: localizedCategoryName(l10n, match),
                             color: catColor,
                             items: catItems,
+                            categories: categories,
                             listId: widget.listId,
                             isOwner: isOwner,
                             onOutOfStockTap: (item) =>
-                                _showOutOfStockDialog(context, item),
+                                _showOutOfStockDialog(context, list.title, item),
                           );
                         }),
                         const SizedBox(height: 140),
@@ -670,11 +728,13 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                           Expanded(
                             child: TextField(
                               controller: _quickAddController,
+                              focusNode: _quickAddFocusNode,
+                              textInputAction: TextInputAction.done,
                               style: TextStyle(color: AppTheme.textPrimaryOf(context)),
                               decoration: InputDecoration(
                                 hintText: l10n.addItemLiveHint,
                               ),
-                              onSubmitted: (_) => _addItem(),
+                              onEditingComplete: _addItem,
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -703,7 +763,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                     onPressed: () {
                       ref
                           .read(shoppingListControllerProvider.notifier)
-                          .completeList(widget.listId);
+                          .completeList(list);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(l10n.tripFinished),
@@ -772,6 +832,7 @@ class _CategorySection extends ConsumerWidget {
   final String title;
   final Color color;
   final List<ShoppingItemModel> items;
+  final List<CategoryModel> categories;
   final String listId;
   final bool isOwner;
   final Function(ShoppingItemModel) onOutOfStockTap;
@@ -780,6 +841,7 @@ class _CategorySection extends ConsumerWidget {
     required this.title,
     required this.color,
     required this.items,
+    required this.categories,
     required this.listId,
     required this.isOwner,
     required this.onOutOfStockTap,
@@ -818,10 +880,43 @@ class _CategorySection extends ConsumerWidget {
                 );
           }
 
+          Future<void> editItem() async {
+            final result = await showEditItemDialog(
+              context: context,
+              item: item,
+              categories: categories,
+            );
+            if (result == null || !context.mounted) return;
+            await ref
+                .read(shoppingListControllerProvider.notifier)
+                .updateItemInList(
+                  listId: listId,
+                  item: item.copyWith(
+                    name: result.name,
+                    category: result.category,
+                  ),
+                  newImageFile: result.newImageFile,
+                  removeImage: result.removeImage,
+                );
+            if (context.mounted) {
+              final hasError =
+                  ref.read(shoppingListControllerProvider).hasError;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    hasError ? context.l10n.error : context.l10n.itemUpdated,
+                  ),
+                  backgroundColor: hasError ? Colors.red.shade900 : null,
+                  duration: const Duration(seconds: 2),
+                ),
+              );
+            }
+          }
+
           return GlassCard(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(12),
-            onTap: isOwner ? null : toggleBought,
+            onTap: isOwner ? editItem : toggleBought,
             child: Row(
               children: [
                 // Status Check Indicator with 48x48dp Visual Target & Semantics
@@ -959,10 +1054,18 @@ class _CategorySection extends ConsumerWidget {
                     ),
                   ),
                 ],
-                if (isOwner)
+                if (isOwner) ...[
+                  IconButton(
+                    icon: Icon(Icons.edit_outlined,
+                        color: AppTheme.textSecondaryOf(context), size: 19),
+                    visualDensity: VisualDensity.compact,
+                    tooltip: l10n.editItemTooltip(item.name),
+                    onPressed: editItem,
+                  ),
                   IconButton(
                     icon: Icon(Icons.delete_outline_rounded,
                         color: AppTheme.errorRedOf(context), size: 20),
+                    visualDensity: VisualDensity.compact,
                     tooltip: l10n.removeItemTooltip(item.name),
                     onPressed: () {
                       final removedItem = item;
@@ -991,7 +1094,8 @@ class _CategorySection extends ConsumerWidget {
                         ),
                       );
                     },
-                  )
+                  ),
+                ]
                 else if (!isBought)
                   IconButton(
                     tooltip: l10n.reportOutOfStock,

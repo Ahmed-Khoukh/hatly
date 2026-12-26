@@ -472,34 +472,34 @@ class NotificationService {
     }
   }
 
-  /// Push a real-time list creation notification to assigned family member(s).
-  Future<void> sendListCreatedNotification({
-    required String listTitle,
+  Future<void> _dispatchNotification({
+    String? listId,
+    required String title,
+    required String body,
     required String recipientUidOrSubgroup,
     required String recipientName,
+    required String type,
     String? householdId,
     String? senderUid,
   }) async {
     try {
       final docRef = firestore.collection('notifications').doc();
-      final title = 'New Shopping List! 🛒';
-      final body = 'New list "$listTitle" was created for $recipientName';
-
       await docRef.set({
         'id': docRef.id,
+        'listId': ?listId,
         'title': title,
         'body': body,
         'recipient': recipientUidOrSubgroup,
         'recipientName': recipientName,
         'householdId': householdId ?? '',
         'senderUid': senderUid ?? '',
-        'type': 'list_created',
+        'type': type,
         'createdAt': FieldValue.serverTimestamp(),
-        'expiresAt': Timestamp.fromDate(DateTime.now().add(const Duration(days: 30))),
+        'expiresAt':
+            Timestamp.fromDate(DateTime.now().add(const Duration(days: 30))),
         'isRead': false,
       });
 
-      // Resolve FCM tokens for intended recipients (strictly excluding senderUid / Owner!)
       final targetTokens = await _resolveTargetFcmTokens(
         recipientUidOrSubgroup: recipientUidOrSubgroup,
         householdId: householdId,
@@ -507,7 +507,6 @@ class NotificationService {
       );
 
       if (targetTokens.isNotEmpty) {
-        // Dispatch high-priority FCM v1 Push via Cloudflare Worker
         await sendFcmV1PushBatch(
           title: title,
           body: body,
@@ -517,7 +516,82 @@ class NotificationService {
         );
       }
     } catch (e) {
-      debugPrint('Error sending list created notification: $e');
+      debugPrint('Error dispatching $type notification: $e');
     }
+  }
+
+  /// Push a real-time list creation notification to assigned family member(s).
+  Future<void> sendListCreatedNotification({
+    required String listTitle,
+    required String recipientUidOrSubgroup,
+    required String recipientName,
+    String? householdId,
+    String? senderUid,
+  }) {
+    return _dispatchNotification(
+      title: 'New Shopping List! 🛒',
+      body: 'New list "$listTitle" was created for $recipientName',
+      recipientUidOrSubgroup: recipientUidOrSubgroup,
+      recipientName: recipientName,
+      type: 'list_created',
+      householdId: householdId,
+      senderUid: senderUid,
+    );
+  }
+
+  /// Push a notification to the household admin when a shopper finishes a list.
+  Future<void> sendListCompletedNotification({
+    required String listId,
+    required String listTitle,
+    required String shopperName,
+    required int boughtCount,
+    required int totalCount,
+    required int outOfStockCount,
+    required String adminUid,
+    required String householdId,
+    required String senderUid,
+  }) async {
+    if (adminUid.isEmpty || adminUid == senderUid) return;
+    final body = outOfStockCount > 0
+        ? '$shopperName finished "$listTitle" ($boughtCount/$totalCount bought, $outOfStockCount out of stock)'
+        : '$shopperName finished "$listTitle" ($boughtCount/$totalCount bought)';
+    await _dispatchNotification(
+      listId: listId,
+      title: 'Shopping Finished! ✅',
+      body: body,
+      recipientUidOrSubgroup: adminUid,
+      recipientName: 'Admin',
+      type: 'list_completed',
+      householdId: householdId,
+      senderUid: senderUid,
+    );
+  }
+
+  /// Push a notification to the household admin when a shopper flags an item out of stock.
+  Future<void> sendItemOutOfStockNotification({
+    required String listId,
+    required String listTitle,
+    required String itemName,
+    String? note,
+    required String shopperName,
+    required String adminUid,
+    required String householdId,
+    required String senderUid,
+  }) async {
+    if (adminUid.isEmpty || adminUid == senderUid) return;
+    final trimmedNote = note?.trim();
+    final body = (trimmedNote != null && trimmedNote.isNotEmpty)
+        ? '$shopperName flagged "$itemName" in "$listTitle": $trimmedNote'
+        : '$shopperName flagged "$itemName" out of stock in "$listTitle"';
+    await _dispatchNotification(
+      listId: listId,
+      title: 'Item Out of Stock ⚠️',
+      body: body,
+      recipientUidOrSubgroup: adminUid,
+      recipientName: 'Admin',
+      type: 'item_out_of_stock',
+      householdId: householdId,
+      senderUid: senderUid,
+    );
   }
 }

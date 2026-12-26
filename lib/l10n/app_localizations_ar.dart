@@ -877,4 +877,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateDownloadFailed => 'فشل التحميل. حاول مرة أخرى.';
+
+  @override
+  String get syncingChanges => 'جاري المزامنة…';
+
+  @override
+  String get draftListsUpper => 'المسودات';
+
+  @override
+  String get draftUnassigned => 'مسودة (غير مُعينة)';
+
+  @override
+  String get saveAsDraft => 'حفظ كمسودة';
+
+  @override
+  String get draftSavedSuccess => 'تم الحفظ في المسودات!';
+
+  @override
+  String get assignAndSend => 'تعيين وإرسال';
+
+  @override
+  String assignDraftTitle(String title) {
+    return 'إرسال المسودة: $title';
+  }
+
+  @override
+  String get assignDraftDesc => 'اختر من سيستلم قائمة التسوق:';
+
+  @override
+  String draftSentSuccess(String name) {
+    return 'تم إرسال القائمة إلى $name!';
+  }
+
+  @override
+  String get editItemTitle => 'تعديل الصنف';
+
+  @override
+  String get itemNameLabel => 'اسم الصنف';
+
+  @override
+  String get removePhotoBtn => 'حذف الصورة';
+
+  @override
+  String get itemUpdated => 'تم تحديث الصنف';
+
+  @override
+  String editItemTooltip(String name) {
+    return 'تعديل $name';
+  }
+
+  @override
+  String get keepKeyboardOpenTitle => 'إبقاء لوحة المفاتيح مفتوحة';
+
+  @override
+  String get keepKeyboardOpenSubtitle =>
+      'الاستعداد لكتابة الصنف التالي مباشرة بعد الإضافة';
 }

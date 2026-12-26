@@ -73,6 +73,68 @@ void main() {
       final cleared = updated.copyWith(status: 'pending', clearNote: true);
       expect(cleared.status, equals('pending'));
       expect(cleared.note, isNull);
+
+      final imageCleared = updated.copyWith(clearImageUrl: true);
+      expect(imageCleared.imageUrl, isNull);
+    });
+
+    test('itemStatuses map overlays items cleanly and clears legacy notes', () {
+      final list = ShoppingListModel.fromMap(
+        {
+          'householdId': 'HH_1',
+          'title': 'Weekly',
+          'createdBy': 'ADMIN',
+          'assignedTo': 'All',
+          'assignedToName': 'All Family',
+          'status': 'active',
+          'items': [
+            {'id': '1', 'name': 'Milk', 'category': 'Supermarket', 'status': 'pending'},
+            {
+              'id': '2',
+              'name': 'Bread',
+              'category': 'Bakery',
+              'status': 'outOfStock',
+              'note': 'Old note',
+            },
+            {'id': '3', 'name': 'Eggs', 'category': 'Supermarket', 'status': 'pending'},
+          ],
+          'itemStatuses': {
+            '1': {'status': 'bought'},
+            '2': {'status': 'bought'},
+            '3': {'status': 'outOfStock', 'note': 'None left'},
+          },
+        },
+        'LIST_2',
+        hasPendingWrites: true,
+      );
+
+      expect(list.hasPendingWrites, isTrue);
+      expect(list.toMap().containsKey('hasPendingWrites'), isFalse);
+      expect(list.items[0].status, equals('bought'));
+      expect(list.items[1].status, equals('bought'));
+      expect(list.items[1].note, isNull);
+      expect(list.items[2].status, equals('outOfStock'));
+      expect(list.items[2].note, equals('None left'));
+    });
+
+    test('draft status defaults hasPendingWrites false and round-trips', () {
+      final draft = ShoppingListModel.fromMap(
+        {
+          'householdId': 'HH_1',
+          'title': 'Later',
+          'createdBy': 'ADMIN',
+          'assignedTo': '',
+          'assignedToName': '',
+          'status': 'draft',
+          'items': [],
+        },
+        'DRAFT_1',
+      );
+
+      expect(draft.status, equals('draft'));
+      expect(draft.assignedTo, isEmpty);
+      expect(draft.hasPendingWrites, isFalse);
+      expect(draft.toMap()['status'], equals('draft'));
     });
   });
 }

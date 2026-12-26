@@ -251,5 +251,21 @@
   "downloadingUpdate": "جاري تحميل التحديث... {percent}%",
   "downloadingUpdateIndeterminate": "جاري تحميل التحديث...",
   "updateInstallPermissionHint": "اسمح لتطبيق هاتلي بتثبيت التحديثات من إعدادات أندرويد، ثم اضغط تحديث الآن مرة أخرى.",
-  "updateDownloadFailed": "فشل التحميل. حاول مرة أخرى."
+  "updateDownloadFailed": "فشل التحميل. حاول مرة أخرى.",
+  "syncingChanges": "جاري المزامنة…",
+  "draftListsUpper": "المسودات",
+  "draftUnassigned": "مسودة (غير مُعينة)",
+  "saveAsDraft": "حفظ كمسودة",
+  "draftSavedSuccess": "تم الحفظ في المسودات!",
+  "assignAndSend": "تعيين وإرسال",
+  "assignDraftTitle": "إرسال المسودة: {title}",
+  "assignDraftDesc": "اختر من سيستلم قائمة التسوق:",
+  "draftSentSuccess": "تم إرسال القائمة إلى {name}!",
+  "editItemTitle": "تعديل الصنف",
+  "itemNameLabel": "اسم الصنف",
+  "removePhotoBtn": "حذف الصورة",
+  "itemUpdated": "تم تحديث الصنف",
+  "editItemTooltip": "تعديل {name}",
+  "keepKeyboardOpenTitle": "إبقاء لوحة المفاتيح مفتوحة",
+  "keepKeyboardOpenSubtitle": "الاستعداد لكتابة الصنف التالي مباشرة بعد الإضافة"
 }

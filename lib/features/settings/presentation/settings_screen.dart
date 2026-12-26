@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/config/locale_controller.dart';
+import '../../../app/config/preferences_controller.dart';
 import '../../../app/config/theme.dart';
 import '../../../core/services/app_update_service.dart';
 import '../../../core/utils/localization_helpers.dart';
@@ -218,6 +219,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   _buildUserProfileCard(currentUser, isOwner, currentTheme),
                   const SizedBox(height: 20),
                   _buildLanguageCard(activeLocale, currentTheme),
+                  if (isOwner) ...[
+                    const SizedBox(height: 20),
+                    _buildKeyboardPreferenceCard(),
+                  ],
                   const SizedBox(height: 20),
                   ThemeSelectorSection(currentTheme: currentTheme),
                   if (household != null) ...[
@@ -662,6 +667,46 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             );
           }),
         ],
+      ),
+    );
+  }
+
+  Widget _buildKeyboardPreferenceCard() {
+    final l10n = context.l10n;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+    final keepOpen = ref.watch(keepKeyboardOpenProvider);
+
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: SwitchListTile.adaptive(
+        contentPadding: EdgeInsets.zero,
+        activeThumbColor: primaryColor,
+        secondary: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: primaryColor.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(Icons.keyboard_rounded, color: primaryColor, size: 20),
+        ),
+        title: Text(
+          l10n.keepKeyboardOpenTitle,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.textPrimaryOf(context),
+          ),
+        ),
+        subtitle: Text(
+          l10n.keepKeyboardOpenSubtitle,
+          style: TextStyle(
+            fontSize: 12,
+            color: AppTheme.textSecondaryOf(context),
+          ),
+        ),
+        value: keepOpen,
+        onChanged: (val) =>
+            ref.read(keepKeyboardOpenProvider.notifier).setKeepOpen(val),
       ),
     );
   }

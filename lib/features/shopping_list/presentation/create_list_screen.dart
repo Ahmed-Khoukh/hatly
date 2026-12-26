@@ -2,8 +2,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../app/config/preferences_controller.dart';
 import '../../../app/config/theme.dart';
 import '../../../core/utils/localization_helpers.dart';
+import '../../../core/widgets/edit_item_dialog.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/hatly_header_bar.dart';
 import '../../auth/presentation/auth_controller.dart';
@@ -24,6 +26,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _itemInputController = TextEditingController();
+  final _itemFocusNode = FocusNode();
   final _whatsappTextController = TextEditingController();
   final ImagePicker _imagePicker = ImagePicker();
 
@@ -39,6 +42,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
   void dispose() {
     _titleController.dispose();
     _itemInputController.dispose();
+    _itemFocusNode.dispose();
     _whatsappTextController.dispose();
     super.dispose();
   }
@@ -144,7 +148,10 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
 
   void _addItem() {
     final text = _itemInputController.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty) {
+      if (!ref.read(keepKeyboardOpenProvider)) _itemFocusNode.unfocus();
+      return;
+    }
 
     final itemId = '${DateTime.now().millisecondsSinceEpoch}_${_items.length}';
     final imageFile = _pendingItemImage;
@@ -162,6 +169,34 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
         _pendingItemImage = null;
       }
       _itemInputController.clear();
+    });
+
+    if (ref.read(keepKeyboardOpenProvider)) {
+      _itemFocusNode.requestFocus();
+    } else {
+      _itemFocusNode.unfocus();
+    }
+  }
+
+  Future<void> _editDraftItem(int index, List<CategoryModel> categories) async {
+    final current = _items[index];
+    final result = await showEditItemDialog(
+      context: context,
+      item: current,
+      categories: categories,
+      initialLocalImage: _itemImageFiles[current.id],
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      _items[index] = current.copyWith(
+        name: result.name,
+        category: result.category,
+      );
+      if (result.removeImage) {
+        _itemImageFiles.remove(current.id);
+      } else if (result.newImageFile != null) {
+        _itemImageFiles[current.id] = result.newImageFile!;
+      }
     });
   }
 
@@ -231,10 +266,10 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
     );
   }
 
-  void _submit() async {
+  Future<void> _submit({bool isDraft = false}) async {
     final l10n = context.l10n;
     if (!_formKey.currentState!.validate()) return;
-    if (_items.isEmpty) {
+    if (!isDraft && _items.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.addAtLeastOneItem),
@@ -249,6 +284,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
           assignedToName: _selectedAssignedToName,
           items: List.from(_items),
           itemImageFiles: _itemImageFiles,
+          isDraft: isDraft,
         );
 
     final resultState = ref.read(shoppingListControllerProvider);
@@ -267,7 +303,11 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(context.l10n.listCreatedSuccess),
+            content: Text(
+              isDraft
+                  ? context.l10n.draftSavedSuccess
+                  : context.l10n.listCreatedSuccess,
+            ),
           ),
         );
         _titleController.clear();
@@ -510,6 +550,8 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                   Expanded(
                                     child: TextFormField(
                                       controller: _itemInputController,
+                                      focusNode: _itemFocusNode,
+                                      textInputAction: TextInputAction.done,
                                       style: TextStyle(
                                           color: AppTheme.textPrimaryOf(context)),
                                       decoration: InputDecoration(
@@ -528,7 +570,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                           onPressed: _showImageSourcePicker,
                                         ),
                                       ),
-                                      onFieldSubmitted: (_) => _addItem(),
+                                      onEditingComplete: _addItem,
                                     ),
                                   ),
                                   const SizedBox(width: 10),
@@ -693,6 +735,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
 
                               return GlassCard(
                                 padding: const EdgeInsets.all(12),
+                                onTap: () => _editDraftItem(index, categories),
                                 child: Row(
                                   children: [
                                     if (hasLocalImage && localFile != null)
@@ -793,7 +836,19 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                       ),
                                     ),
                                     IconButton(
+                                      tooltip: l10n.editItemTooltip(_items[index].name),
+                                      visualDensity: VisualDensity.compact,
+                                      icon: Icon(
+                                        Icons.edit_outlined,
+                                        color: AppTheme.textSecondaryOf(context),
+                                        size: 19,
+                                      ),
+                                      onPressed: () =>
+                                          _editDraftItem(index, categories),
+                                    ),
+                                    IconButton(
                                       tooltip: l10n.deleteItemTooltip(_items[index].name),
+                                      visualDensity: VisualDensity.compact,
                                       icon: Icon(
                                           Icons.delete_outline_rounded,
                                           color: AppTheme.errorRedOf(context),
@@ -860,7 +915,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                             shadowColor: primaryColor
                                 .withValues(alpha: 0.4),
                           ),
-                          onPressed: state.isLoading ? null : _submit,
+                          onPressed: state.isLoading ? null : () => _submit(),
                           icon: state.isLoading
                               ? const SizedBox.shrink()
                               : const Icon(Icons.near_me_rounded, size: 20),
@@ -880,6 +935,33 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                     fontSize: 16,
                                   ),
                                 ),
+                        ),
+                        const SizedBox(height: 10),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(double.infinity, 48),
+                            side: BorderSide(
+                              color: AppTheme.glassBorderOf(context),
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          onPressed: state.isLoading
+                              ? null
+                              : () => _submit(isDraft: true),
+                          icon: Icon(
+                            Icons.drafts_outlined,
+                            size: 18,
+                            color: AppTheme.textPrimaryOf(context),
+                          ),
+                          label: Text(
+                            l10n.saveAsDraft,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.textPrimaryOf(context),
+                            ),
+                          ),
                         ),
                       ],
                     ),

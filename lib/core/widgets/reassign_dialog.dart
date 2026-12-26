@@ -22,8 +22,9 @@ Future<void> showReassignListDialog({
   final otherMembers = members.where((m) => m.uid != currentUid).toList();
   final subgroupKeys = <String>{'Sons', 'Parents', ...?household?.subgroups.keys};
 
-  String selectedAssignedTo = list.assignedTo;
-  String selectedAssignedToName = list.assignedToName;
+  final isDraft = list.status == 'draft';
+  String selectedAssignedTo = isDraft ? 'All' : list.assignedTo;
+  String selectedAssignedToName = isDraft ? 'All Family' : list.assignedToName;
 
   return showDialog(
     context: context,
@@ -64,7 +65,9 @@ Future<void> showReassignListDialog({
               side: BorderSide(color: AppTheme.glassBorderOf(context)),
             ),
             title: Text(
-              l10n.reassignTitle(list.title),
+              isDraft
+                  ? l10n.assignDraftTitle(list.title)
+                  : l10n.reassignTitle(list.title),
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: AppTheme.textPrimaryOf(context),
@@ -76,7 +79,7 @@ Future<void> showReassignListDialog({
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.reassignDesc,
+                  isDraft ? l10n.assignDraftDesc : l10n.reassignDesc,
                   style: TextStyle(
                     fontSize: 12,
                     color: AppTheme.textSecondaryOf(context),
@@ -127,14 +130,23 @@ Future<void> showReassignListDialog({
                 ),
                 onPressed: () async {
                   Navigator.pop(ctx);
-                  await ref
-                      .read(shoppingListControllerProvider.notifier)
-                      .updateListAssignment(
-                        listId: list.id,
-                        listTitle: list.title,
-                        newAssignedTo: selectedAssignedTo,
-                        newAssignedToName: selectedAssignedToName,
-                      );
+                  final notifier =
+                      ref.read(shoppingListControllerProvider.notifier);
+                  if (isDraft) {
+                    await notifier.publishDraftList(
+                      listId: list.id,
+                      listTitle: list.title,
+                      assignedTo: selectedAssignedTo,
+                      assignedToName: selectedAssignedToName,
+                    );
+                  } else {
+                    await notifier.updateListAssignment(
+                      listId: list.id,
+                      listTitle: list.title,
+                      newAssignedTo: selectedAssignedTo,
+                      newAssignedToName: selectedAssignedToName,
+                    );
+                  }
 
                   if (context.mounted) {
                     final displayTarget = localizedAssigneeName(
@@ -145,14 +157,16 @@ Future<void> showReassignListDialog({
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          context.l10n.listReassigned(displayTarget),
+                          isDraft
+                              ? context.l10n.draftSentSuccess(displayTarget)
+                              : context.l10n.listReassigned(displayTarget),
                         ),
                       ),
                     );
                   }
                 },
                 child: Text(
-                  l10n.saveAndNotify,
+                  isDraft ? l10n.assignAndSend : l10n.saveAndNotify,
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),

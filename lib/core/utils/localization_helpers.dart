@@ -14,6 +14,9 @@ String localizedAssigneeName(
   String assignedToName,
 ) {
   final targetClean = assignedTo.trim().toLowerCase();
+  if (targetClean.isEmpty) {
+    return l10n.draftUnassigned;
+  }
   if (targetClean == 'all' ||
       targetClean == 'everyone' ||
       targetClean == 'household' ||

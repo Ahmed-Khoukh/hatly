@@ -7,10 +7,11 @@ class ShoppingListModel {
   final String createdBy;
   final String assignedTo; // 'All', 'Sons', 'Parents', or userUid
   final String assignedToName; // Display target name
-  final String status; // 'active', 'completed'
+  final String status; // 'draft', 'active', 'completed'
   final DateTime createdAt;
   final DateTime updatedAt;
   final List<ShoppingItemModel> items;
+  final bool hasPendingWrites;
 
   const ShoppingListModel({
     required this.id,
@@ -23,13 +24,40 @@ class ShoppingListModel {
     required this.createdAt,
     required this.updatedAt,
     required this.items,
+    this.hasPendingWrites = false,
   });
 
-  factory ShoppingListModel.fromMap(Map<String, dynamic> map, String id) {
+  factory ShoppingListModel.fromMap(
+    Map<String, dynamic> map,
+    String id, {
+    bool hasPendingWrites = false,
+  }) {
     final rawItems = map['items'] as List? ?? [];
-    final parsedItems = rawItems
-        .map((e) => ShoppingItemModel.fromMap(Map<String, dynamic>.from(e as Map)))
-        .toList();
+    final rawStatuses = map['itemStatuses'] as Map?;
+    final parsedItems = rawItems.map((e) {
+      final item =
+          ShoppingItemModel.fromMap(Map<String, dynamic>.from(e as Map));
+      if (rawStatuses != null && rawStatuses[item.id] is Map) {
+        final statusEntry =
+            Map<String, dynamic>.from(rawStatuses[item.id] as Map);
+        final mergedStatus = statusEntry['status'] as String? ?? item.status;
+        final String? mergedNote;
+        if (statusEntry.containsKey('note')) {
+          mergedNote = statusEntry['note'] as String?;
+        } else if (mergedStatus == 'outOfStock') {
+          mergedNote = item.note;
+        } else {
+          // Clear legacy out-of-stock notes once toggled back to bought/pending.
+          mergedNote = null;
+        }
+        return item.copyWith(
+          status: mergedStatus,
+          note: mergedNote,
+          clearNote: mergedNote == null,
+        );
+      }
+      return item;
+    }).toList();
 
     return ShoppingListModel(
       id: id,
@@ -50,6 +78,7 @@ class ShoppingListModel {
               : (map['updatedAt'] as dynamic).toDate() as DateTime)
           : DateTime.now(),
       items: parsedItems,
+      hasPendingWrites: hasPendingWrites,
     );
   }
 

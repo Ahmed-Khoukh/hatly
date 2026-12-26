@@ -1609,6 +1609,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download failed. Please try again.'**
   String get updateDownloadFailed;
+
+  /// No description provided for @syncingChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncingChanges;
+
+  /// No description provided for @draftListsUpper.
+  ///
+  /// In en, this message translates to:
+  /// **'DRAFTS'**
+  String get draftListsUpper;
+
+  /// No description provided for @draftUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft (unassigned)'**
+  String get draftUnassigned;
+
+  /// No description provided for @saveAsDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as Draft'**
+  String get saveAsDraft;
+
+  /// No description provided for @draftSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Drafts!'**
+  String get draftSavedSuccess;
+
+  /// No description provided for @assignAndSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign & Send'**
+  String get assignAndSend;
+
+  /// No description provided for @assignDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Draft: {title}'**
+  String assignDraftTitle(String title);
+
+  /// No description provided for @assignDraftDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who should receive this shopping list:'**
+  String get assignDraftDesc;
+
+  /// No description provided for @draftSentSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'List sent to {name}!'**
+  String draftSentSuccess(String name);
+
+  /// No description provided for @editItemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Item'**
+  String get editItemTitle;
+
+  /// No description provided for @itemNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Item Name'**
+  String get itemNameLabel;
+
+  /// No description provided for @removePhotoBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Photo'**
+  String get removePhotoBtn;
+
+  /// No description provided for @itemUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Item updated'**
+  String get itemUpdated;
+
+  /// No description provided for @editItemTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String editItemTooltip(String name);
+
+  /// No description provided for @keepKeyboardOpenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep keyboard open'**
+  String get keepKeyboardOpenTitle;
+
+  /// No description provided for @keepKeyboardOpenSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay ready to type the next item after adding one'**
+  String get keepKeyboardOpenSubtitle;
 }
 
 class _AppLocalizationsDelegate

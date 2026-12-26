@@ -25,10 +25,37 @@ class ShoppingListRepository {
         .where('householdId', isEqualTo: householdId)
         .where('status', isEqualTo: 'active')
         .orderBy('createdAt', descending: true)
-        .snapshots()
+        .snapshots(includeMetadataChanges: true)
         .map((snapshot) {
       return snapshot.docs
-          .map((doc) => ShoppingListModel.fromMap(doc.data(), doc.id))
+          .map(
+            (doc) => ShoppingListModel.fromMap(
+              doc.data(),
+              doc.id,
+              hasPendingWrites: doc.metadata.hasPendingWrites,
+            ),
+          )
+          .toList();
+    });
+  }
+
+  /// Watch draft shopping lists for a specific household in real-time (admin-only).
+  Stream<List<ShoppingListModel>> watchDraftHouseholdLists(String householdId) {
+    return firestore
+        .collection('shopping_lists')
+        .where('householdId', isEqualTo: householdId)
+        .where('status', isEqualTo: 'draft')
+        .orderBy('createdAt', descending: true)
+        .snapshots(includeMetadataChanges: true)
+        .map((snapshot) {
+      return snapshot.docs
+          .map(
+            (doc) => ShoppingListModel.fromMap(
+              doc.data(),
+              doc.id,
+              hasPendingWrites: doc.metadata.hasPendingWrites,
+            ),
+          )
           .toList();
     });
   }
@@ -54,42 +81,83 @@ class ShoppingListRepository {
     return firestore
         .collection('shopping_lists')
         .doc(listId)
-        .snapshots()
+        .snapshots(includeMetadataChanges: true)
         .map((doc) {
       if (doc.exists && doc.data() != null) {
-        return ShoppingListModel.fromMap(doc.data()!, doc.id);
+        return ShoppingListModel.fromMap(
+          doc.data()!,
+          doc.id,
+          hasPendingWrites: doc.metadata.hasPendingWrites,
+        );
       }
       return null;
     });
   }
 
-  /// Real-time update of an individual item status (pending / bought / outOfStock) and note using atomic transaction.
+  /// Offline-safe update of an item's status and optional note using per-item FieldPath.
+  /// Writes to local cache immediately and never conflicts with concurrent admin item edits.
   Future<void> updateItemStatus({
     required String listId,
     required String itemId,
     required String status,
     String? note,
   }) async {
+    final trimmedNote = note?.trim();
+    final statusPayload = <String, dynamic>{
+      'status': status,
+      if (status == 'outOfStock' && trimmedNote != null && trimmedNote.isNotEmpty)
+        'note': trimmedNote,
+    };
+    await firestore.collection('shopping_lists').doc(listId).update({
+      FieldPath(['itemStatuses', itemId]): statusPayload,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Admin-only edit of an item's name, category, and photo inside an atomic transaction.
+  /// Leaves itemStatuses untouched so offline shopper toggles are preserved.
+  Future<void> updateItemInList({
+    required String listId,
+    required ShoppingItemModel updatedItem,
+  }) async {
     final docRef = firestore.collection('shopping_lists').doc(listId);
     await firestore.runTransaction((transaction) async {
       final snapshot = await transaction.get(docRef);
       if (!snapshot.exists || snapshot.data() == null) return;
 
-      final list = ShoppingListModel.fromMap(snapshot.data()!, snapshot.id);
-      final updatedItems = list.items.map((item) {
-        if (item.id == itemId) {
-          return item.copyWith(
-            status: status,
-            note: note ?? item.note,
+      final rawItems = snapshot.data()!['items'] as List? ?? [];
+      final updatedItems = rawItems.map((e) {
+        final existing =
+            ShoppingItemModel.fromMap(Map<String, dynamic>.from(e as Map));
+        if (existing.id == updatedItem.id) {
+          return existing.copyWith(
+            name: updatedItem.name,
+            category: updatedItem.category,
+            imageUrl: updatedItem.imageUrl,
+            clearImageUrl: updatedItem.imageUrl == null,
           );
         }
-        return item;
+        return existing;
       }).toList();
 
       transaction.update(docRef, {
         'items': updatedItems.map((i) => i.toMap()).toList(),
         'updatedAt': FieldValue.serverTimestamp(),
       });
+    });
+  }
+
+  /// Publish a draft list as active and assign it to a recipient or subgroup.
+  Future<void> publishDraftList({
+    required String listId,
+    required String assignedTo,
+    required String assignedToName,
+  }) async {
+    await firestore.collection('shopping_lists').doc(listId).update({
+      'status': 'active',
+      'assignedTo': assignedTo,
+      'assignedToName': assignedToName,
+      'updatedAt': FieldValue.serverTimestamp(),
     });
   }
 

@@ -881,4 +881,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateDownloadFailed => 'Download failed. Please try again.';
+
+  @override
+  String get syncingChanges => 'Syncing…';
+
+  @override
+  String get draftListsUpper => 'DRAFTS';
+
+  @override
+  String get draftUnassigned => 'Draft (unassigned)';
+
+  @override
+  String get saveAsDraft => 'Save as Draft';
+
+  @override
+  String get draftSavedSuccess => 'Saved to Drafts!';
+
+  @override
+  String get assignAndSend => 'Assign & Send';
+
+  @override
+  String assignDraftTitle(String title) {
+    return 'Send Draft: $title';
+  }
+
+  @override
+  String get assignDraftDesc => 'Choose who should receive this shopping list:';
+
+  @override
+  String draftSentSuccess(String name) {
+    return 'List sent to $name!';
+  }
+
+  @override
+  String get editItemTitle => 'Edit Item';
+
+  @override
+  String get itemNameLabel => 'Item Name';
+
+  @override
+  String get removePhotoBtn => 'Remove Photo';
+
+  @override
+  String get itemUpdated => 'Item updated';
+
+  @override
+  String editItemTooltip(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String get keepKeyboardOpenTitle => 'Keep keyboard open';
+
+  @override
+  String get keepKeyboardOpenSubtitle =>
+      'Stay ready to type the next item after adding one';
 }

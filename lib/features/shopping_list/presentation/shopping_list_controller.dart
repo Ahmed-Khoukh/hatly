@@ -41,6 +41,33 @@ final activeListsProvider = StreamProvider<List<ShoppingListModel>>((ref) async*
   }
 });
 
+/// StreamProvider fetching draft lists in the active household (admin-only).
+final draftListsProvider = StreamProvider<List<ShoppingListModel>>((ref) async* {
+  final authUser = ref.watch(authStateProvider).value;
+  final household = ref.watch(currentHouseholdProvider).value;
+
+  if (authUser == null ||
+      household == null ||
+      authUser.uid != household.adminId) {
+    yield [];
+    return;
+  }
+
+  try {
+    await for (final lists in ref
+        .watch(shoppingListRepositoryProvider)
+        .watchDraftHouseholdLists(household.id)) {
+      if (ref.read(authStateProvider).value == null) {
+        yield [];
+        return;
+      }
+      yield lists;
+    }
+  } catch (e) {
+    yield [];
+  }
+});
+
 /// StreamProvider fetching the 30 most recent completed lists in the active household.
 final completedListsProvider = StreamProvider<List<ShoppingListModel>>((ref) async* {
   final authUser = ref.watch(authStateProvider).value;
@@ -87,13 +114,14 @@ class ShoppingListController extends StateNotifier<AsyncValue<void>> {
     required this.ref,
   }) : super(const AsyncValue.data(null));
 
-  /// Create a new shopping list with optional attached item images
+  /// Create a new shopping list (or save as an unassigned draft) with optional attached item images
   Future<void> createList({
     required String title,
     required String assignedTo,
     required String assignedToName,
     required List<ShoppingItemModel> items,
     Map<String, File>? itemImageFiles,
+    bool isDraft = false,
   }) async {
     final user = ref.read(authStateProvider).value;
     final household = ref.read(currentHouseholdProvider).value;
@@ -121,9 +149,9 @@ class ShoppingListController extends StateNotifier<AsyncValue<void>> {
       householdId: household.id,
       title: title.trim(),
       createdBy: user.uid,
-      assignedTo: assignedTo,
-      assignedToName: assignedToName,
-      status: 'active',
+      assignedTo: isDraft ? '' : assignedTo,
+      assignedToName: isDraft ? '' : assignedToName,
+      status: isDraft ? 'draft' : 'active',
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
       items: updatedItems,
@@ -133,7 +161,7 @@ class ShoppingListController extends StateNotifier<AsyncValue<void>> {
         await AsyncValue.guard(() => repository.createList(newList));
     state = result;
 
-    if (!result.hasError) {
+    if (!result.hasError && !isDraft) {
       ref.read(notificationServiceProvider).sendListCreatedNotification(
             listTitle: title.trim(),
             recipientUidOrSubgroup: assignedTo,
@@ -144,20 +172,75 @@ class ShoppingListController extends StateNotifier<AsyncValue<void>> {
     }
   }
 
-  /// Update item status (pending, bought, outOfStock)
+  /// Offline-safe update of item status (pending, bought, outOfStock).
+  /// Intentionally skips setting global loading state so quick toggles never block UI.
   Future<void> updateItemStatus({
     required String listId,
     required String itemId,
     required String status,
     String? note,
+    String? listTitle,
+    String? itemName,
   }) async {
-    state = const AsyncValue.loading();
-    state = await AsyncValue.guard(
-      () => repository.updateItemStatus(
+    try {
+      await repository.updateItemStatus(
         listId: listId,
         itemId: itemId,
         status: status,
         note: note,
+      );
+      if (status == 'outOfStock' && listTitle != null && itemName != null) {
+        final household = ref.read(currentHouseholdProvider).value;
+        final currentUser = ref.read(userProfileProvider).value;
+        if (household != null &&
+            currentUser != null &&
+            household.adminId != currentUser.uid) {
+          final shopperName =
+              currentUser.name.isNotEmpty ? currentUser.name : currentUser.email;
+          // Fire-and-forget so offline/slow network never stalls the shopper toggle
+          ref.read(notificationServiceProvider).sendItemOutOfStockNotification(
+                listId: listId,
+                listTitle: listTitle,
+                itemName: itemName,
+                note: note,
+                shopperName: shopperName,
+                adminUid: household.adminId,
+                householdId: household.id,
+                senderUid: currentUser.uid,
+              );
+        }
+      }
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
+  /// Admin-only edit of an existing item's name, category, and optional photo.
+  Future<void> updateItemInList({
+    required String listId,
+    required ShoppingItemModel item,
+    File? newImageFile,
+    bool removeImage = false,
+  }) async {
+    state = const AsyncValue.loading();
+    String? resolvedImageUrl = item.imageUrl;
+    if (removeImage) {
+      resolvedImageUrl = null;
+    } else if (newImageFile != null) {
+      final encoded =
+          await ref.read(imageServiceProvider).processAndEncodeImage(newImageFile);
+      resolvedImageUrl = encoded ?? item.imageUrl;
+    }
+
+    final updatedItem = item.copyWith(
+      imageUrl: resolvedImageUrl,
+      clearImageUrl: removeImage,
+    );
+
+    state = await AsyncValue.guard(
+      () => repository.updateItemInList(
+        listId: listId,
+        updatedItem: updatedItem,
       ),
     );
   }
@@ -234,10 +317,69 @@ class ShoppingListController extends StateNotifier<AsyncValue<void>> {
     );
   }
 
-  /// Mark list as completed
-  Future<void> completeList(String listId) async {
+  /// Mark list as completed offline-safely and notify the household admin.
+  /// Intentionally skips global loading state so offline writes never block other screens.
+  Future<void> completeList(ShoppingListModel list) async {
+    final household = ref.read(currentHouseholdProvider).value;
+    final currentUser = ref.read(userProfileProvider).value;
+
+    try {
+      await repository.completeList(list.id);
+
+      if (household != null &&
+          currentUser != null &&
+          household.adminId != currentUser.uid) {
+        final boughtCount = list.items.where((i) => i.status == 'bought').length;
+        final outOfStockCount =
+            list.items.where((i) => i.status == 'outOfStock').length;
+        final shopperName =
+            currentUser.name.isNotEmpty ? currentUser.name : currentUser.email;
+        ref.read(notificationServiceProvider).sendListCompletedNotification(
+              listId: list.id,
+              listTitle: list.title,
+              shopperName: shopperName,
+              boughtCount: boughtCount,
+              totalCount: list.items.length,
+              outOfStockCount: outOfStockCount,
+              adminUid: household.adminId,
+              householdId: household.id,
+              senderUid: currentUser.uid,
+            );
+      }
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
+  /// Publish a draft list as active and notify the assigned recipient/subgroup.
+  Future<void> publishDraftList({
+    required String listId,
+    required String listTitle,
+    required String assignedTo,
+    required String assignedToName,
+  }) async {
+    final user = ref.read(authStateProvider).value;
+    final household = ref.read(currentHouseholdProvider).value;
+
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() => repository.completeList(listId));
+    final result = await AsyncValue.guard(
+      () => repository.publishDraftList(
+        listId: listId,
+        assignedTo: assignedTo,
+        assignedToName: assignedToName,
+      ),
+    );
+    state = result;
+
+    if (!result.hasError && household != null && user != null) {
+      ref.read(notificationServiceProvider).sendListCreatedNotification(
+            listTitle: listTitle,
+            recipientUidOrSubgroup: assignedTo,
+            recipientName: assignedToName,
+            householdId: household.id,
+            senderUid: user.uid,
+          );
+    }
   }
 
   /// Delete a shopping list from Firestore

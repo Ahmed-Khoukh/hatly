@@ -608,5 +608,42 @@
   },
   "downloadingUpdateIndeterminate": "Downloading update...",
   "updateInstallPermissionHint": "Allow Hatly to install updates in Android settings, then tap Update Now again.",
-  "updateDownloadFailed": "Download failed. Please try again."
+  "updateDownloadFailed": "Download failed. Please try again.",
+  "syncingChanges": "Syncing…",
+  "draftListsUpper": "DRAFTS",
+  "draftUnassigned": "Draft (unassigned)",
+  "saveAsDraft": "Save as Draft",
+  "draftSavedSuccess": "Saved to Drafts!",
+  "assignAndSend": "Assign & Send",
+  "assignDraftTitle": "Send Draft: {title}",
+  "@assignDraftTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "assignDraftDesc": "Choose who should receive this shopping list:",
+  "draftSentSuccess": "List sent to {name}!",
+  "@draftSentSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editItemTitle": "Edit Item",
+  "itemNameLabel": "Item Name",
+  "removePhotoBtn": "Remove Photo",
+  "itemUpdated": "Item updated",
+  "editItemTooltip": "Edit {name}",
+  "@editItemTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keepKeyboardOpenTitle": "Keep keyboard open",
+  "keepKeyboardOpenSubtitle": "Stay ready to type the next item after adding one"
 }
