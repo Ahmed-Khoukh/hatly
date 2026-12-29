@@ -62,7 +62,7 @@ let cachedAccessTokenExpiresAt = 0;
 function corsHeaders() {
   return {
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   };
 }
@@ -307,6 +307,23 @@ export default {
     }
 
     const projectId = env.FIREBASE_PROJECT_ID || 'hatly-app-2026';
+
+    if (request.method === 'DELETE' && url.pathname.startsWith('/images/')) {
+      const key = url.pathname.slice('/images/'.length);
+      if (!IMAGE_KEY_REGEX.test(key) || key.includes('..')) {
+        return jsonResponse({ error: 'Invalid image key' }, 400);
+      }
+      const authResult = await authenticateRequest(request, projectId);
+      if (authResult.errorResponse) return authResult.errorResponse;
+      if (!key.startsWith(`${authResult.decoded.sub}/`)) {
+        return jsonResponse({ error: 'Forbidden' }, 403);
+      }
+      if (!env.HATLY_IMAGES) {
+        return jsonResponse({ error: 'R2 binding HATLY_IMAGES is not configured' }, 500);
+      }
+      await env.HATLY_IMAGES.delete(key);
+      return jsonResponse({ deleted: true, key }, 200);
+    }
 
     if (request.method === 'POST' && url.pathname === '/upload') {
       const authResult = await authenticateRequest(request, projectId);

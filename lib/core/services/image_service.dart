@@ -125,6 +125,73 @@ class ImageService {
     }
   }
 
+  /// Extracts the R2 object key from a managed Worker image URL, or null otherwise.
+  static String? extractManagedImageKey(String imageUrl, String workerBaseUrl) {
+    final base = workerBaseUrl.replaceAll(RegExp(r'/+$'), '');
+    final prefix = '$base/images/';
+    if (!imageUrl.startsWith(prefix)) return null;
+    final key = imageUrl.substring(prefix.length);
+    return key.isEmpty ? null : key;
+  }
+
+  /// Deletes a managed R2 image via the authenticated Cloudflare Worker.
+  /// Returns true on 2xx, or false if unmanaged, unauthenticated, or failed.
+  Future<bool> deleteImage(String? imageUrl) async {
+    if (imageUrl == null || imageUrl.isEmpty) return false;
+    final key = extractManagedImageKey(imageUrl, workerBaseUrl);
+    if (key == null) return false;
+
+    try {
+      final idToken = await auth?.currentUser?.getIdToken();
+      if (idToken == null || idToken.isEmpty) {
+        debugPrint('ImageService Delete skipped: user not signed in.');
+        return false;
+      }
+
+      final endpoint = Uri.parse('$workerBaseUrl/images/$key');
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 15);
+      try {
+        final request = await client
+            .deleteUrl(endpoint)
+            .timeout(const Duration(seconds: 15));
+        request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $idToken');
+        final response =
+            await request.close().timeout(const Duration(seconds: 15));
+        await response.drain<void>();
+        return response.statusCode >= 200 && response.statusCode < 300;
+      } finally {
+        client.close(force: true);
+      }
+    } catch (e) {
+      debugPrint('ImageService Error deleting image: $e');
+      return false;
+    }
+  }
+
+  /// Deletes multiple managed R2 images in bounded parallel chunks.
+  Future<void> deleteImages(
+    Iterable<String?> imageUrls, {
+    int concurrency = 4,
+  }) async {
+    final uniqueUrls = imageUrls
+        .whereType<String>()
+        .where((u) => extractManagedImageKey(u, workerBaseUrl) != null)
+        .toSet()
+        .toList();
+    if (uniqueUrls.isEmpty) return;
+
+    final chunkSize = concurrency < 1 ? 1 : concurrency;
+    for (var i = 0; i < uniqueUrls.length; i += chunkSize) {
+      final end = (i + chunkSize < uniqueUrls.length)
+          ? i + chunkSize
+          : uniqueUrls.length;
+      await Future.wait(
+        List.generate(end - i, (offset) => deleteImage(uniqueUrls[i + offset])),
+      );
+    }
+  }
+
   /// Uploads multiple image files in bounded parallel chunks to protect mobile sockets.
   Future<List<String?>> uploadImagesBatch(
     List<File> files, {

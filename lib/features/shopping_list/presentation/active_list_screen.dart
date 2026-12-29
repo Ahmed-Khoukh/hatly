@@ -16,6 +16,7 @@ import '../../auth/presentation/auth_controller.dart';
 import '../../household/domain/category_model.dart';
 import '../../household/presentation/household_controller.dart';
 import '../domain/shopping_item_model.dart';
+import '../domain/shopping_list_model.dart';
 import 'shopping_list_controller.dart';
 
 class ActiveListScreen extends ConsumerStatefulWidget {
@@ -247,12 +248,12 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
     }
   }
 
-  void _confirmDeleteList(String listTitle) async {
+  void _confirmDeleteList(ShoppingListModel list) async {
     final l10n = context.l10n;
     final confirmed = await showGlassConfirmationDialog(
       context: context,
       title: l10n.deleteList,
-      content: l10n.deleteListConfirm(listTitle),
+      content: l10n.deleteListConfirm(list.title),
       confirmLabel: l10n.deleteList,
       confirmColor: AppTheme.errorRed,
     );
@@ -260,12 +261,15 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
     if (confirmed == true) {
       await ref
           .read(shoppingListControllerProvider.notifier)
-          .deleteList(widget.listId);
+          .deleteList(
+            widget.listId,
+            imageUrlsToDelete: list.items.map((i) => i.imageUrl),
+          );
       if (mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(context.l10n.listDeleted(listTitle)),
+            content: Text(context.l10n.listDeleted(list.title)),
             backgroundColor: Colors.red.shade900,
           ),
         );
@@ -413,7 +417,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                                   size: 22,
                                 ),
                                 tooltip: l10n.deleteList,
-                                onPressed: () => _confirmDeleteList(list.title),
+                                onPressed: () => _confirmDeleteList(list),
                               ),
                               const SizedBox(width: 4),
                               ElevatedButton.icon(
@@ -1175,13 +1179,13 @@ class _CategorySection extends ConsumerWidget {
                       final removedLabel = displayName;
                       final notifier =
                           ref.read(shoppingListControllerProvider.notifier);
-                      notifier.removeItemFromList(
+                      final removedFuture = notifier.removeItemFromList(
                         listId: listId,
                         itemId: removedItem.id,
                       );
                       final messenger = ScaffoldMessenger.of(context);
                       messenger.hideCurrentSnackBar();
-                      messenger.showSnackBar(
+                      final snackController = messenger.showSnackBar(
                         SnackBar(
                           content: Text(l10n.itemRemoved(removedLabel)),
                           duration: const Duration(seconds: 5),
@@ -1197,6 +1201,15 @@ class _CategorySection extends ConsumerWidget {
                           ),
                         ),
                       );
+                      if (removedItem.imageUrl != null &&
+                          removedItem.imageUrl!.isNotEmpty) {
+                        snackController.closed.then((reason) async {
+                          if (reason != SnackBarClosedReason.action &&
+                              await removedFuture) {
+                            notifier.deleteImageUrl(removedItem.imageUrl);
+                          }
+                        });
+                      }
                     },
                   ),
                 ]

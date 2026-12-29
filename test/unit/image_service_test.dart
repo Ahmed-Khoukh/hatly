@@ -65,5 +65,24 @@ void main() {
         equals('image/webp'),
       );
     });
+
+    test('extractManagedImageKey matches Worker URLs and ignores others', () {
+      const base = 'https://hatly-fcm-worker.ahmedkhoukh.workers.dev';
+      expect(
+        ImageService.extractManagedImageKey(
+          '$base/images/uid123/1234_abc.jpg',
+          base,
+        ),
+        equals('uid123/1234_abc.jpg'),
+      );
+      expect(
+        ImageService.extractManagedImageKey('data:image/jpeg;base64,AAAA', base),
+        isNull,
+      );
+      expect(
+        ImageService.extractManagedImageKey('https://other.example/images/a.jpg', base),
+        isNull,
+      );
+    });
   });
 }

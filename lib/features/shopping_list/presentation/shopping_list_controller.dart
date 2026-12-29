@@ -275,12 +275,24 @@ class ShoppingListController extends StateNotifier<AsyncValue<void>> {
       clearImageUrl: removeImage,
     );
 
-    state = await AsyncValue.guard(
+    final result = await AsyncValue.guard(
       () => repository.updateItemInList(
         listId: listId,
         updatedItem: updatedItem,
       ),
     );
+    state = result;
+
+    if (!result.hasError &&
+        item.imageUrl != null &&
+        item.imageUrl != resolvedImageUrl) {
+      ref.read(imageServiceProvider).deleteImage(item.imageUrl);
+    }
+  }
+
+  /// Deletes a single managed R2 image (fire-and-forget safe).
+  Future<void> deleteImageUrl(String? imageUrl) async {
+    await ref.read(imageServiceProvider).deleteImage(imageUrl);
   }
 
   /// Add a new item to an active list in real-time with optional photo attachment
@@ -361,15 +373,17 @@ class ShoppingListController extends StateNotifier<AsyncValue<void>> {
     );
   }
 
-  /// Remove an item from an active list in real-time
-  Future<void> removeItemFromList({
+  /// Remove an item from an active list in real-time. Returns true on success.
+  Future<bool> removeItemFromList({
     required String listId,
     required String itemId,
   }) async {
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(
+    final result = await AsyncValue.guard(
       () => repository.removeItemFromList(listId: listId, itemId: itemId),
     );
+    state = result;
+    return !result.hasError;
   }
 
   /// Send update notification to assigned family user(s)
@@ -459,10 +473,18 @@ class ShoppingListController extends StateNotifier<AsyncValue<void>> {
     }
   }
 
-  /// Delete a shopping list from Firestore
-  Future<void> deleteList(String listId) async {
+  /// Delete a shopping list from Firestore and optionally clean up its R2 images.
+  Future<void> deleteList(
+    String listId, {
+    Iterable<String?>? imageUrlsToDelete,
+  }) async {
     state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() => repository.deleteList(listId));
+    final result = await AsyncValue.guard(() => repository.deleteList(listId));
+    state = result;
+
+    if (!result.hasError && imageUrlsToDelete != null) {
+      ref.read(imageServiceProvider).deleteImages(imageUrlsToDelete);
+    }
   }
 
   /// Reassign a shopping list to a new recipient or subgroup

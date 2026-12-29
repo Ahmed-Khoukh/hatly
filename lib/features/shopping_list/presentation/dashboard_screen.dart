@@ -287,7 +287,10 @@ void _confirmDeleteList(
   if (confirmed == true) {
     await ref
         .read(shoppingListControllerProvider.notifier)
-        .deleteList(list.id);
+        .deleteList(
+          list.id,
+          imageUrlsToDelete: list.items.map((i) => i.imageUrl),
+        );
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
