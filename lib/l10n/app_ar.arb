@@ -267,5 +267,14 @@
   "itemUpdated": "تم تحديث الصنف",
   "editItemTooltip": "تعديل {name}",
   "keepKeyboardOpenTitle": "إبقاء لوحة المفاتيح مفتوحة",
-  "keepKeyboardOpenSubtitle": "الاستعداد لكتابة الصنف التالي مباشرة بعد الإضافة"
+  "keepKeyboardOpenSubtitle": "الاستعداد لكتابة الصنف التالي مباشرة بعد الإضافة",
+  "addMultiplePhotos": "إضافة صور",
+  "addMultiplePhotosTile": "إضافة عدة صور",
+  "addMultiplePhotosSubtitle": "اختر حتى 15 صورة — كل صورة تصبح صنفاً",
+  "photoItemLabel": "صورة #{number}",
+  "photoItemFallback": "صنف بصورة",
+  "optionalItemNameHint": "اسم الصنف (اختياري)",
+  "photosAddedCount": "تمت إضافة {count} أصناف بالصور",
+  "photosPartialUpload": "تمت إضافة {added} صور (فشل {failed})",
+  "photosUploadFailed": "تعذر رفع الصور. تحقق من الاتصال بالإنترنت."
 }

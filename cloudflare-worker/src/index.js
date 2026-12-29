@@ -3,6 +3,55 @@ const GOOGLE_JWK_URL =
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const FCM_SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
 const MAX_TOKENS_PER_REQUEST = 50;
+const MAX_IMAGE_BYTES = 1024 * 1024;
+const IMAGE_KEY_REGEX = /^[a-zA-Z0-9/_-]+\.(jpg|jpeg|png|webp)$/;
+
+function detectImageType(bytes) {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return { contentType: 'image/jpeg', ext: 'jpg' };
+  }
+  if (
+    bytes.length >= 8 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0d &&
+    bytes[5] === 0x0a &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0x0a
+  ) {
+    return { contentType: 'image/png', ext: 'png' };
+  }
+  if (
+    bytes.length >= 12 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return { contentType: 'image/webp', ext: 'webp' };
+  }
+  return null;
+}
+
+async function authenticateRequest(request, projectId) {
+  const authHeader = request.headers.get('Authorization') || '';
+  if (!authHeader.startsWith('Bearer ')) {
+    return { errorResponse: jsonResponse({ error: 'Missing Authorization Bearer token' }, 401) };
+  }
+  const idToken = authHeader.slice(7).trim();
+  try {
+    const decoded = await verifyFirebaseIdToken(idToken, projectId);
+    return { decoded };
+  } catch (err) {
+    return { errorResponse: jsonResponse({ error: `Unauthorized: ${err.message}` }, 401) };
+  }
+}
 
 let cachedJwks = null;
 let cachedJwksExpiresAt = 0;
@@ -13,7 +62,7 @@ let cachedAccessTokenExpiresAt = 0;
 function corsHeaders() {
   return {
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   };
 }
@@ -233,25 +282,75 @@ export default {
       return jsonResponse({ ok: true, projectId: env.FIREBASE_PROJECT_ID || 'hatly-app-2026' });
     }
 
-    if (request.method !== 'POST' || url.pathname !== '/send') {
-      return jsonResponse({ error: 'Not found' }, 404);
+    if (request.method === 'GET' && url.pathname.startsWith('/images/')) {
+      const key = url.pathname.slice('/images/'.length);
+      if (!IMAGE_KEY_REGEX.test(key) || key.includes('..')) {
+        return jsonResponse({ error: 'Invalid image key' }, 400);
+      }
+      if (!env.HATLY_IMAGES) {
+        return jsonResponse({ error: 'R2 binding HATLY_IMAGES is not configured' }, 500);
+      }
+      const obj = await env.HATLY_IMAGES.get(key);
+      if (!obj) {
+        return jsonResponse({ error: 'Image not found' }, 404);
+      }
+      return new Response(obj.body, {
+        status: 200,
+        headers: {
+          'Content-Type': obj.httpMetadata?.contentType || 'image/jpeg',
+          'Cache-Control': 'public, max-age=31536000, immutable',
+          'X-Content-Type-Options': 'nosniff',
+          'Content-Security-Policy': "default-src 'none'; sandbox",
+          ...corsHeaders(),
+        },
+      });
     }
 
     const projectId = env.FIREBASE_PROJECT_ID || 'hatly-app-2026';
 
-    // 1. Verify caller's Firebase Auth ID token
-    const authHeader = request.headers.get('Authorization') || '';
-    if (!authHeader.startsWith('Bearer ')) {
-      return jsonResponse({ error: 'Missing Authorization Bearer token' }, 401);
-    }
-    const idToken = authHeader.slice(7).trim();
+    if (request.method === 'POST' && url.pathname === '/upload') {
+      const authResult = await authenticateRequest(request, projectId);
+      if (authResult.errorResponse) return authResult.errorResponse;
+      const { decoded } = authResult;
 
-    let decoded;
-    try {
-      decoded = await verifyFirebaseIdToken(idToken, projectId);
-    } catch (err) {
-      return jsonResponse({ error: `Unauthorized: ${err.message}` }, 401);
+      if (!env.HATLY_IMAGES) {
+        return jsonResponse({ error: 'R2 binding HATLY_IMAGES is not configured' }, 500);
+      }
+
+      const contentLength = Number(request.headers.get('Content-Length') || 0);
+      if (Number.isFinite(contentLength) && contentLength > MAX_IMAGE_BYTES) {
+        return jsonResponse({ error: `Image exceeds max size of ${MAX_IMAGE_BYTES} bytes` }, 413);
+      }
+
+      const bytes = await request.arrayBuffer();
+      if (bytes.byteLength === 0) {
+        return jsonResponse({ error: 'Empty image body' }, 400);
+      }
+      if (bytes.byteLength > MAX_IMAGE_BYTES) {
+        return jsonResponse({ error: `Image exceeds max size of ${MAX_IMAGE_BYTES} bytes` }, 413);
+      }
+
+      const detected = detectImageType(new Uint8Array(bytes));
+      if (!detected) {
+        return jsonResponse({ error: 'Unsupported or invalid image bytes' }, 415);
+      }
+
+      const key = `${decoded.sub}/${Date.now()}_${crypto.randomUUID()}.${detected.ext}`;
+      await env.HATLY_IMAGES.put(key, bytes, {
+        httpMetadata: { contentType: detected.contentType },
+      });
+
+      return jsonResponse({ url: `${url.origin}/images/${key}`, key }, 201);
     }
+
+    if (request.method !== 'POST' || url.pathname !== '/send') {
+      return jsonResponse({ error: 'Not found' }, 404);
+    }
+
+    // 1. Verify caller's Firebase Auth ID token
+    const authResult = await authenticateRequest(request, projectId);
+    if (authResult.errorResponse) return authResult.errorResponse;
+    const { decoded } = authResult;
 
     // 2. Validate payload
     let payload;

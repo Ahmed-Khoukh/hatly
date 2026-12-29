@@ -30,5 +30,40 @@ void main() {
 
       await tempDir.delete(recursive: true);
     });
+
+    test('parseUploadResponseUrl accepts HTTPS url and rejects invalid payloads', () {
+      expect(
+        ImageService.parseUploadResponseUrl(
+          '{"url":"https://hatly-fcm-worker.ahmedkhoukh.workers.dev/images/u/1.jpg"}',
+        ),
+        equals('https://hatly-fcm-worker.ahmedkhoukh.workers.dev/images/u/1.jpg'),
+      );
+      expect(
+        ImageService.parseUploadResponseUrl('{"url":"http://insecure/1.jpg"}'),
+        isNull,
+      );
+      expect(ImageService.parseUploadResponseUrl('{"url":""}'), isNull);
+      expect(ImageService.parseUploadResponseUrl('not json'), isNull);
+      expect(ImageService.maxUploadByteSize, equals(1024 * 1024));
+    });
+
+    test('detectContentType detects JPEG, PNG, and WebP from magic bytes', () {
+      expect(
+        ImageService.detectContentType([0xFF, 0xD8, 0xFF, 0xE0]),
+        equals('image/jpeg'),
+      );
+      expect(
+        ImageService.detectContentType(
+          [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A],
+        ),
+        equals('image/png'),
+      );
+      expect(
+        ImageService.detectContentType(
+          [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50],
+        ),
+        equals('image/webp'),
+      );
+    });
   });
 }

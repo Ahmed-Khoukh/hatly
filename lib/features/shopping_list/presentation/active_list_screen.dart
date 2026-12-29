@@ -35,6 +35,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
   final _quickAddFocusNode = FocusNode();
   String _selectedCategory = 'Supermarket';
   File? _pendingLiveItemImage;
+  bool _isUploadingBulkPhotos = false;
 
   @override
   void dispose() {
@@ -58,6 +59,55 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
         });
       }
     } catch (_) {}
+  }
+
+  Future<void> _pickAndUploadMultiplePhotos() async {
+    if (_isUploadingBulkPhotos) return;
+    try {
+      final picker = ImagePicker();
+      final pickedFiles = await picker.pickMultiImage(
+        maxWidth: 800,
+        maxHeight: 800,
+        imageQuality: 75,
+        limit: 15,
+      );
+      if (pickedFiles.isEmpty || !mounted) return;
+      final selected = pickedFiles.take(15).map((f) => File(f.path)).toList();
+      setState(() => _isUploadingBulkPhotos = true);
+
+      final result = await ref
+          .read(shoppingListControllerProvider.notifier)
+          .addPhotoItemsToList(
+            listId: widget.listId,
+            category: _selectedCategory,
+            imageFiles: selected,
+          );
+      if (!mounted) return;
+      final l10n = context.l10n;
+      if (result.added == 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.photosUploadFailed),
+            backgroundColor: Colors.red.shade900,
+          ),
+        );
+      } else if (result.failed > 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.photosPartialUpload(result.added, result.failed)),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.photosAddedCount(result.added)),
+          ),
+        );
+      }
+    } catch (_) {
+    } finally {
+      if (mounted) setState(() => _isUploadingBulkPhotos = false);
+    }
   }
 
   void _showImageSourcePicker() {
@@ -133,6 +183,24 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickImage(ImageSource.gallery);
+                  },
+                ),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: primaryColor.withValues(alpha: 0.15),
+                    ),
+                    child: Icon(Icons.add_photo_alternate_rounded, color: primaryColor),
+                  ),
+                  title: Text(l10n.addMultiplePhotosTile,
+                      style: TextStyle(color: AppTheme.textPrimaryOf(context), fontWeight: FontWeight.w600)),
+                  subtitle: Text(l10n.addMultiplePhotosSubtitle,
+                      style: TextStyle(fontSize: 12, color: AppTheme.textSecondaryOf(context))),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickAndUploadMultiplePhotos();
                   },
                 ),
               ],
@@ -226,11 +294,13 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
     BuildContext context,
     String listTitle,
     ShoppingItemModel item,
+    String displayName,
   ) async {
     await showDialog(
       context: context,
       builder: (context) => _OutOfStockDialog(
         item: item,
+        displayName: displayName,
         onSave: (note) {
           ref
               .read(shoppingListControllerProvider.notifier)
@@ -240,7 +310,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                 status: 'outOfStock',
                 note: note,
                 listTitle: listTitle,
-                itemName: item.name,
+                itemName: displayName,
               );
         },
       ),
@@ -604,8 +674,9 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                             categories: categories,
                             listId: widget.listId,
                             isOwner: isOwner,
-                            onOutOfStockTap: (item) =>
-                                _showOutOfStockDialog(context, list.title, item),
+                            onOutOfStockTap: (item, displayName) =>
+                                _showOutOfStockDialog(
+                                    context, list.title, item, displayName),
                           );
                         }),
                         const SizedBox(height: 140),
@@ -714,16 +785,27 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
                       Row(
                         children: [
                           IconButton(
-                            icon: Icon(
-                              _pendingLiveItemImage != null
-                                  ? Icons.camera_alt_rounded
-                                  : Icons.camera_alt_outlined,
-                              color: _pendingLiveItemImage != null
-                                  ? primaryColor
-                                  : AppTheme.textSecondaryOf(context),
-                            ),
+                            icon: _isUploadingBulkPhotos
+                                ? SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: primaryColor,
+                                    ),
+                                  )
+                                : Icon(
+                                    _pendingLiveItemImage != null
+                                        ? Icons.camera_alt_rounded
+                                        : Icons.camera_alt_outlined,
+                                    color: _pendingLiveItemImage != null
+                                        ? primaryColor
+                                        : AppTheme.textSecondaryOf(context),
+                                  ),
                             tooltip: l10n.attachReferencePhoto,
-                            onPressed: _showImageSourcePicker,
+                            onPressed: _isUploadingBulkPhotos
+                                ? null
+                                : _showImageSourcePicker,
                           ),
                           Expanded(
                             child: TextField(
@@ -835,7 +917,7 @@ class _CategorySection extends ConsumerWidget {
   final List<CategoryModel> categories;
   final String listId;
   final bool isOwner;
-  final Function(ShoppingItemModel) onOutOfStockTap;
+  final void Function(ShoppingItemModel item, String displayName) onOutOfStockTap;
 
   const _CategorySection({
     required this.title,
@@ -868,7 +950,16 @@ class _CategorySection extends ConsumerWidget {
             ),
           ),
         ),
-        ...items.map((item) {
+        ...items.asMap().entries.map((entry) {
+          final itemIdx = entry.key;
+          final item = entry.value;
+          final isPhotoOnly = item.name.trim().isEmpty &&
+              item.imageUrl != null &&
+              item.imageUrl!.isNotEmpty;
+          final displayName = item.name.trim().isEmpty
+              ? l10n.photoItemLabel(itemIdx + 1)
+              : item.name;
+          final thumbSize = isPhotoOnly ? 72.0 : 40.0;
           final isBought = item.status == 'bought';
           final isOutOfStock = item.status == 'outOfStock';
           void toggleBought() {
@@ -913,6 +1004,70 @@ class _CategorySection extends ConsumerWidget {
             }
           }
 
+          Widget buildThumb() {
+            return Semantics(
+              button: true,
+              label: l10n.viewPhotoOf(displayName),
+              child: InkWell(
+                onTap: () => showGlassImageViewerDialog(
+                  context: context,
+                  imageUrl: item.imageUrl!,
+                  itemName: displayName,
+                  category: title,
+                ),
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  width: thumbSize,
+                  height: thumbSize,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: primaryColor.withValues(alpha: 0.4),
+                      width: 1,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.3),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(9),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        AppImageView(
+                          imageUrl: item.imageUrl!,
+                          width: thumbSize,
+                          height: thumbSize,
+                          fit: BoxFit.cover,
+                        ),
+                        Positioned(
+                          bottom: 2,
+                          right: 2,
+                          child: Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: BoxDecoration(
+                              color: Colors.black54,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Icon(
+                              Icons.zoom_in_rounded,
+                              color: Colors.white,
+                              size: isPhotoOnly ? 14 : 10,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
+
           return GlassCard(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(12),
@@ -923,8 +1078,8 @@ class _CategorySection extends ConsumerWidget {
                 Semantics(
                   checked: isBought,
                   label: isBought
-                      ? l10n.markAsPending(item.name)
-                      : l10n.markAsBought(item.name),
+                      ? l10n.markAsPending(displayName)
+                      : l10n.markAsBought(displayName),
                   button: true,
                   child: Container(
                     width: 48,
@@ -960,18 +1115,24 @@ class _CategorySection extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
+                if (isPhotoOnly) ...[
+                  buildThumb(),
+                  const SizedBox(width: 10),
+                ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        item.name,
+                        displayName,
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: isPhotoOnly ? 13 : 15,
                           fontWeight: FontWeight.w600,
                           color: isBought
                               ? AppTheme.textSecondaryOf(context)
-                              : AppTheme.textPrimaryOf(context),
+                              : (isPhotoOnly
+                                  ? AppTheme.textSecondaryOf(context)
+                                  : AppTheme.textPrimaryOf(context)),
                           decoration:
                               isBought ? TextDecoration.lineThrough : null,
                         ),
@@ -990,85 +1151,28 @@ class _CategorySection extends ConsumerWidget {
                     ],
                   ),
                 ),
-                if (item.imageUrl != null && item.imageUrl!.isNotEmpty) ...[
+                if (!isPhotoOnly &&
+                    item.imageUrl != null &&
+                    item.imageUrl!.isNotEmpty) ...[
                   const SizedBox(width: 8),
-                  Semantics(
-                    button: true,
-                    label: l10n.viewPhotoOf(item.name),
-                    child: InkWell(
-                      onTap: () => showGlassImageViewerDialog(
-                        context: context,
-                        imageUrl: item.imageUrl!,
-                        itemName: item.name,
-                        category: title,
-                      ),
-                      borderRadius: BorderRadius.circular(10),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: primaryColor.withValues(alpha: 0.4),
-                            width: 1,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.3),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(9),
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              AppImageView(
-                                imageUrl: item.imageUrl!,
-                                width: 40,
-                                height: 40,
-                                fit: BoxFit.cover,
-                              ),
-                              Positioned(
-                                bottom: 2,
-                                right: 2,
-                                child: Container(
-                                  padding: const EdgeInsets.all(2),
-                                  decoration: BoxDecoration(
-                                    color: Colors.black54,
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: const Icon(
-                                    Icons.zoom_in_rounded,
-                                    color: Colors.white,
-                                    size: 10,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  buildThumb(),
                 ],
                 if (isOwner) ...[
                   IconButton(
                     icon: Icon(Icons.edit_outlined,
                         color: AppTheme.textSecondaryOf(context), size: 19),
                     visualDensity: VisualDensity.compact,
-                    tooltip: l10n.editItemTooltip(item.name),
+                    tooltip: l10n.editItemTooltip(displayName),
                     onPressed: editItem,
                   ),
                   IconButton(
                     icon: Icon(Icons.delete_outline_rounded,
                         color: AppTheme.errorRedOf(context), size: 20),
                     visualDensity: VisualDensity.compact,
-                    tooltip: l10n.removeItemTooltip(item.name),
+                    tooltip: l10n.removeItemTooltip(displayName),
                     onPressed: () {
                       final removedItem = item;
+                      final removedLabel = displayName;
                       final notifier =
                           ref.read(shoppingListControllerProvider.notifier);
                       notifier.removeItemFromList(
@@ -1079,7 +1183,7 @@ class _CategorySection extends ConsumerWidget {
                       messenger.hideCurrentSnackBar();
                       messenger.showSnackBar(
                         SnackBar(
-                          content: Text(l10n.itemRemoved(removedItem.name)),
+                          content: Text(l10n.itemRemoved(removedLabel)),
                           duration: const Duration(seconds: 5),
                           action: SnackBarAction(
                             label: l10n.undo,
@@ -1106,7 +1210,7 @@ class _CategorySection extends ConsumerWidget {
                           : AppTheme.textSecondaryOf(context),
                       size: 22,
                     ),
-                    onPressed: () => onOutOfStockTap(item),
+                    onPressed: () => onOutOfStockTap(item, displayName),
                   ),
               ],
             ),
@@ -1119,9 +1223,14 @@ class _CategorySection extends ConsumerWidget {
 
 class _OutOfStockDialog extends StatefulWidget {
   final ShoppingItemModel item;
+  final String displayName;
   final ValueChanged<String> onSave;
 
-  const _OutOfStockDialog({required this.item, required this.onSave});
+  const _OutOfStockDialog({
+    required this.item,
+    required this.displayName,
+    required this.onSave,
+  });
 
   @override
   State<_OutOfStockDialog> createState() => _OutOfStockDialogState();
@@ -1152,7 +1261,7 @@ class _OutOfStockDialogState extends State<_OutOfStockDialog> {
         side: BorderSide(color: AppTheme.glassBorderOf(context)),
       ),
       title: Text(
-        l10n.outOfStockTitle(widget.item.name),
+        l10n.outOfStockTitle(widget.displayName),
         style: TextStyle(color: AppTheme.textPrimaryOf(context)),
       ),
       content: Column(

@@ -85,6 +85,9 @@ class HistoryScreen extends ConsumerWidget {
                     );
 
                     final isBought = item.status == 'bought';
+                    final displayName = item.name.trim().isEmpty
+                        ? l10n.photoItemFallback
+                        : item.name;
 
                     return Container(
                       margin: const EdgeInsets.only(bottom: 8),
@@ -111,7 +114,7 @@ class HistoryScreen extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  item.name,
+                                  displayName,
                                   style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 14,
@@ -142,12 +145,12 @@ class HistoryScreen extends ConsumerWidget {
                             const SizedBox(width: 8),
                             Semantics(
                               button: true,
-                              label: l10n.viewPhotoOf(item.name),
+                              label: l10n.viewPhotoOf(displayName),
                               child: InkWell(
                                 onTap: () => showGlassImageViewerDialog(
                                   context: context,
                                   imageUrl: item.imageUrl!,
-                                  itemName: item.name,
+                                  itemName: displayName,
                                   category: localizedCategoryName(l10n, match),
                                 ),
                                 borderRadius: BorderRadius.circular(8),

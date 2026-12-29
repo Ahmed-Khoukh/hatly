@@ -131,14 +131,45 @@ class ShoppingListController extends StateNotifier<AsyncValue<void>> {
     state = const AsyncValue.loading();
 
     final updatedItems = <ShoppingItemModel>[];
+    final imageService = ref.read(imageServiceProvider);
 
-    // Encode any local item reference photos to Base64 for Firestore storage
+    // Upload all attached item photos in bounded parallel batches to R2
+    final itemsWithFiles = <ShoppingItemModel>[];
+    final filesToUpload = <File>[];
+    if (itemImageFiles != null) {
+      for (final item in items) {
+        final file = itemImageFiles[item.id];
+        if (file != null) {
+          itemsWithFiles.add(item);
+          filesToUpload.add(file);
+        }
+      }
+    }
+
+    final uploadedUrls = filesToUpload.isEmpty
+        ? const <String?>[]
+        : await imageService.uploadImagesBatch(filesToUpload);
+    final uploadedByItemId = <String, String?>{};
+    var failedUploads = 0;
+    for (var i = 0; i < itemsWithFiles.length; i++) {
+      final url = uploadedUrls[i];
+      if (url == null) failedUploads++;
+      uploadedByItemId[itemsWithFiles[i].id] = url;
+    }
+
+    if (failedUploads > 0) {
+      state = AsyncValue.error(
+        Exception(
+          'Failed to upload $failedUploads photo(s). Check your connection.',
+        ),
+        StackTrace.current,
+      );
+      return;
+    }
+
     for (final item in items) {
-      if (itemImageFiles != null && itemImageFiles.containsKey(item.id)) {
-        final file = itemImageFiles[item.id]!;
-        final dataUrl =
-            await ref.read(imageServiceProvider).processAndEncodeImage(file);
-        updatedItems.add(item.copyWith(imageUrl: dataUrl ?? item.imageUrl));
+      if (uploadedByItemId.containsKey(item.id)) {
+        updatedItems.add(item.copyWith(imageUrl: uploadedByItemId[item.id]));
       } else {
         updatedItems.add(item);
       }
@@ -227,9 +258,16 @@ class ShoppingListController extends StateNotifier<AsyncValue<void>> {
     if (removeImage) {
       resolvedImageUrl = null;
     } else if (newImageFile != null) {
-      final encoded =
-          await ref.read(imageServiceProvider).processAndEncodeImage(newImageFile);
-      resolvedImageUrl = encoded ?? item.imageUrl;
+      final uploaded =
+          await ref.read(imageServiceProvider).uploadImage(newImageFile);
+      if (uploaded == null) {
+        state = AsyncValue.error(
+          Exception('Failed to upload photo. Check your connection.'),
+          StackTrace.current,
+        );
+        return;
+      }
+      resolvedImageUrl = uploaded;
     }
 
     final updatedItem = item.copyWith(
@@ -256,8 +294,7 @@ class ShoppingListController extends StateNotifier<AsyncValue<void>> {
     String? imageUrl;
 
     if (imageFile != null) {
-      imageUrl =
-          await ref.read(imageServiceProvider).processAndEncodeImage(imageFile);
+      imageUrl = await ref.read(imageServiceProvider).uploadImage(imageFile);
     }
 
     final newItem = ShoppingItemModel(
@@ -271,6 +308,46 @@ class ShoppingListController extends StateNotifier<AsyncValue<void>> {
     state = await AsyncValue.guard(
       () => repository.addItemToList(listId: listId, item: newItem),
     );
+  }
+
+  /// Upload multiple photos to R2 and append each as a photo-only item in one atomic transaction.
+  Future<({int added, int failed})> addPhotoItemsToList({
+    required String listId,
+    required String category,
+    required List<File> imageFiles,
+  }) async {
+    if (imageFiles.isEmpty) return (added: 0, failed: 0);
+
+    final urls =
+        await ref.read(imageServiceProvider).uploadImagesBatch(imageFiles);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final newItems = <ShoppingItemModel>[];
+    for (var i = 0; i < urls.length; i++) {
+      final url = urls[i];
+      if (url != null) {
+        newItems.add(
+          ShoppingItemModel(
+            id: '${now}_$i',
+            name: '',
+            category: category,
+            imageUrl: url,
+          ),
+        );
+      }
+    }
+
+    if (newItems.isNotEmpty) {
+      state = const AsyncValue.loading();
+      final result = await AsyncValue.guard(
+        () => repository.addItemsToList(listId: listId, items: newItems),
+      );
+      state = result;
+      if (result.hasError) {
+        return (added: 0, failed: imageFiles.length);
+      }
+    }
+
+    return (added: newItems.length, failed: imageFiles.length - newItems.length);
   }
 
   /// Restore a previously removed item (preserving ID, photo, note, and status).

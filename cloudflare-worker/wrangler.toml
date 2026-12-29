@@ -4,3 +4,7 @@ compatibility_date = "2026-01-01"
 
 [vars]
 FIREBASE_PROJECT_ID = "hatly-app-2026"
+
+[[r2_buckets]]
+binding = "HATLY_IMAGES"
+bucket_name = "hatly-images"

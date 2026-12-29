@@ -165,15 +165,27 @@ class ShoppingListRepository {
   Future<void> addItemToList({
     required String listId,
     required ShoppingItemModel item,
+  }) {
+    return addItemsToList(listId: listId, items: [item]);
+  }
+
+  /// Append multiple items to a shopping list in one atomic transaction.
+  /// Leaves itemStatuses untouched so offline shopper toggles are preserved.
+  Future<void> addItemsToList({
+    required String listId,
+    required List<ShoppingItemModel> items,
   }) async {
+    if (items.isEmpty) return;
     final docRef = firestore.collection('shopping_lists').doc(listId);
     await firestore.runTransaction((transaction) async {
       final snapshot = await transaction.get(docRef);
       if (!snapshot.exists || snapshot.data() == null) return;
 
       final list = ShoppingListModel.fromMap(snapshot.data()!, snapshot.id);
-      if (list.items.any((i) => i.id == item.id)) return;
-      final updatedItems = List<ShoppingItemModel>.from(list.items)..add(item);
+      final existingIds = list.items.map((i) => i.id).toSet();
+      final toAdd = items.where((i) => existingIds.add(i.id)).toList();
+      if (toAdd.isEmpty) return;
+      final updatedItems = List<ShoppingItemModel>.from(list.items)..addAll(toAdd);
 
       transaction.update(docRef, {
         'items': updatedItems.map((i) => i.toMap()).toList(),

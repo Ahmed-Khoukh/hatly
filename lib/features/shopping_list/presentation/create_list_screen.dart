@@ -63,6 +63,39 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
     } catch (_) {}
   }
 
+  Future<void> _pickMultiplePhotos() async {
+    try {
+      final pickedFiles = await _imagePicker.pickMultiImage(
+        maxWidth: 800,
+        maxHeight: 800,
+        imageQuality: 75,
+        limit: 15,
+      );
+      if (pickedFiles.isEmpty || !mounted) return;
+      final selected = pickedFiles.take(15).toList();
+      final now = DateTime.now().millisecondsSinceEpoch;
+      setState(() {
+        for (var i = 0; i < selected.length; i++) {
+          final itemId = '${now}_${_items.length + i}';
+          _items.add(
+            ShoppingItemModel(
+              id: itemId,
+              name: '',
+              category: _selectedCategory,
+            ),
+          );
+          _itemImageFiles[itemId] = File(selected[i].path);
+        }
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.photosAddedCount(selected.length)),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    } catch (_) {}
+  }
+
   void _showImageSourcePicker() {
     final primaryColor = Theme.of(context).colorScheme.primary;
     final l10n = context.l10n;
@@ -649,24 +682,48 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                               ],
                               const SizedBox(height: 14),
 
-                              // Parse Bulk Text / WhatsApp Button
+                              // Add Multiple Photos & Parse Bulk Text / WhatsApp Buttons
                               Center(
-                                child: TextButton.icon(
-                                  onPressed: _openWhatsAppImportDialog,
-                                  icon: Icon(
-                                    Icons.content_paste_rounded,
-                                    size: 16,
-                                    color: primaryColor,
-                                  ),
-                                  label: Text(
-                                    l10n.pasteFromWhatsApp,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: primaryColor,
-                                      letterSpacing: 0.4,
+                                child: Wrap(
+                                  spacing: 8,
+                                  runSpacing: 4,
+                                  alignment: WrapAlignment.center,
+                                  children: [
+                                    TextButton.icon(
+                                      onPressed: _pickMultiplePhotos,
+                                      icon: Icon(
+                                        Icons.add_photo_alternate_rounded,
+                                        size: 16,
+                                        color: primaryColor,
+                                      ),
+                                      label: Text(
+                                        l10n.addMultiplePhotos,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                          color: primaryColor,
+                                          letterSpacing: 0.4,
+                                        ),
+                                      ),
                                     ),
-                                  ),
+                                    TextButton.icon(
+                                      onPressed: _openWhatsAppImportDialog,
+                                      icon: Icon(
+                                        Icons.content_paste_rounded,
+                                        size: 16,
+                                        color: primaryColor,
+                                      ),
+                                      label: Text(
+                                        l10n.pasteFromWhatsApp,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                          color: primaryColor,
+                                          letterSpacing: 0.4,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
@@ -718,6 +775,9 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                 const SizedBox(height: 10),
                             itemBuilder: (context, index) {
                               final item = _items[index];
+                              final displayName = item.name.trim().isEmpty
+                                  ? l10n.photoItemLabel(index + 1)
+                                  : item.name;
                               final hasLocalImage = _itemImageFiles.containsKey(item.id);
                               final localFile = _itemImageFiles[item.id];
 
@@ -745,6 +805,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                           localFile,
                                           width: 44,
                                           height: 44,
+                                          cacheWidth: 160,
                                           fit: BoxFit.cover,
                                         ),
                                       )
@@ -768,7 +829,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            item.name,
+                                            displayName,
                                             style: TextStyle(
                                               fontWeight: FontWeight.bold,
                                               fontSize: 15,
@@ -836,7 +897,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                       ),
                                     ),
                                     IconButton(
-                                      tooltip: l10n.editItemTooltip(_items[index].name),
+                                      tooltip: l10n.editItemTooltip(displayName),
                                       visualDensity: VisualDensity.compact,
                                       icon: Icon(
                                         Icons.edit_outlined,
@@ -847,7 +908,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                           _editDraftItem(index, categories),
                                     ),
                                     IconButton(
-                                      tooltip: l10n.deleteItemTooltip(_items[index].name),
+                                      tooltip: l10n.deleteItemTooltip(displayName),
                                       visualDensity: VisualDensity.compact,
                                       icon: Icon(
                                           Icons.delete_outline_rounded,
@@ -856,6 +917,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                       onPressed: () {
                                         final removedIndex = index;
                                         final removedItem = _items[removedIndex];
+                                        final removedLabel = displayName;
                                         final removedImageFile =
                                             _itemImageFiles[removedItem.id];
                                         setState(() {
@@ -868,7 +930,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                         messenger.showSnackBar(
                                           SnackBar(
                                             content: Text(
-                                              l10n.itemRemoved(removedItem.name),
+                                              l10n.itemRemoved(removedLabel),
                                             ),
                                             duration:
                                                 const Duration(seconds: 5),

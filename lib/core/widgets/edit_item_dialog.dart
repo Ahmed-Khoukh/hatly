@@ -94,13 +94,12 @@ class _EditItemDialogState extends State<_EditItemDialog> {
     final l10n = context.l10n;
     final primaryColor = Theme.of(context).colorScheme.primary;
     final onPrimary = Theme.of(context).colorScheme.onPrimary;
-    final canSave = _nameController.text.trim().isNotEmpty;
-
     final hasRemotePhoto =
         !_removeImage && widget.item.imageUrl != null && widget.item.imageUrl!.isNotEmpty;
     final File? activeLocalFile =
         _removeImage ? null : (_newImageFile ?? widget.initialLocalImage);
     final hasAnyPhoto = activeLocalFile != null || hasRemotePhoto;
+    final canSave = _nameController.text.trim().isNotEmpty || hasAnyPhoto;
 
     return AlertDialog(
       backgroundColor: AppTheme.surfaceContainerOf(context),
@@ -122,6 +121,7 @@ class _EditItemDialogState extends State<_EditItemDialog> {
               style: TextStyle(color: AppTheme.textPrimaryOf(context)),
               decoration: InputDecoration(
                 labelText: l10n.itemNameLabel,
+                hintText: hasAnyPhoto ? l10n.optionalItemNameHint : null,
               ),
               onChanged: (_) => setState(() {}),
             ),

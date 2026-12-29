@@ -1705,6 +1705,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stay ready to type the next item after adding one'**
   String get keepKeyboardOpenSubtitle;
+
+  /// No description provided for @addMultiplePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Photos'**
+  String get addMultiplePhotos;
+
+  /// No description provided for @addMultiplePhotosTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Multiple Photos'**
+  String get addMultiplePhotosTile;
+
+  /// No description provided for @addMultiplePhotosSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select up to 15 photos — each becomes an item'**
+  String get addMultiplePhotosSubtitle;
+
+  /// No description provided for @photoItemLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo #{number}'**
+  String photoItemLabel(int number);
+
+  /// No description provided for @photoItemFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo item'**
+  String get photoItemFallback;
+
+  /// No description provided for @optionalItemNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional item name'**
+  String get optionalItemNameHint;
+
+  /// No description provided for @photosAddedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} photo items added'**
+  String photosAddedCount(int count);
+
+  /// No description provided for @photosPartialUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {added} photos ({failed} failed)'**
+  String photosPartialUpload(int added, int failed);
+
+  /// No description provided for @photosUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload photos. Check your connection.'**
+  String get photosUploadFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -936,4 +936,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get keepKeyboardOpenSubtitle =>
       'Stay ready to type the next item after adding one';
+
+  @override
+  String get addMultiplePhotos => 'Add Photos';
+
+  @override
+  String get addMultiplePhotosTile => 'Add Multiple Photos';
+
+  @override
+  String get addMultiplePhotosSubtitle =>
+      'Select up to 15 photos — each becomes an item';
+
+  @override
+  String photoItemLabel(int number) {
+    return 'Photo #$number';
+  }
+
+  @override
+  String get photoItemFallback => 'Photo item';
+
+  @override
+  String get optionalItemNameHint => 'Optional item name';
+
+  @override
+  String photosAddedCount(int count) {
+    return '$count photo items added';
+  }
+
+  @override
+  String photosPartialUpload(int added, int failed) {
+    return 'Added $added photos ($failed failed)';
+  }
+
+  @override
+  String get photosUploadFailed =>
+      'Could not upload photos. Check your connection.';
 }

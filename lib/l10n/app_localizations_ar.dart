@@ -932,4 +932,38 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get keepKeyboardOpenSubtitle =>
       'الاستعداد لكتابة الصنف التالي مباشرة بعد الإضافة';
+
+  @override
+  String get addMultiplePhotos => 'إضافة صور';
+
+  @override
+  String get addMultiplePhotosTile => 'إضافة عدة صور';
+
+  @override
+  String get addMultiplePhotosSubtitle =>
+      'اختر حتى 15 صورة — كل صورة تصبح صنفاً';
+
+  @override
+  String photoItemLabel(int number) {
+    return 'صورة #$number';
+  }
+
+  @override
+  String get photoItemFallback => 'صنف بصورة';
+
+  @override
+  String get optionalItemNameHint => 'اسم الصنف (اختياري)';
+
+  @override
+  String photosAddedCount(int count) {
+    return 'تمت إضافة $count أصناف بالصور';
+  }
+
+  @override
+  String photosPartialUpload(int added, int failed) {
+    return 'تمت إضافة $added صور (فشل $failed)';
+  }
+
+  @override
+  String get photosUploadFailed => 'تعذر رفع الصور. تحقق من الاتصال بالإنترنت.';
 }

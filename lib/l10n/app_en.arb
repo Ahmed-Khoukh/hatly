@@ -645,5 +645,38 @@
     }
   },
   "keepKeyboardOpenTitle": "Keep keyboard open",
-  "keepKeyboardOpenSubtitle": "Stay ready to type the next item after adding one"
+  "keepKeyboardOpenSubtitle": "Stay ready to type the next item after adding one",
+  "addMultiplePhotos": "Add Photos",
+  "addMultiplePhotosTile": "Add Multiple Photos",
+  "addMultiplePhotosSubtitle": "Select up to 15 photos — each becomes an item",
+  "photoItemLabel": "Photo #{number}",
+  "@photoItemLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "photoItemFallback": "Photo item",
+  "optionalItemNameHint": "Optional item name",
+  "photosAddedCount": "{count} photo items added",
+  "@photosAddedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photosPartialUpload": "Added {added} photos ({failed} failed)",
+  "@photosPartialUpload": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "photosUploadFailed": "Could not upload photos. Check your connection."
 }
