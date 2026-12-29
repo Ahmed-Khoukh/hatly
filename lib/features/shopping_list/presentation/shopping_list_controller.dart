@@ -307,6 +307,13 @@ class ShoppingListController extends StateNotifier<AsyncValue<void>> {
 
     if (imageFile != null) {
       imageUrl = await ref.read(imageServiceProvider).uploadImage(imageFile);
+      if (imageUrl == null) {
+        state = AsyncValue.error(
+          Exception('Failed to upload photo. Check your connection.'),
+          StackTrace.current,
+        );
+        return;
+      }
     }
 
     final newItem = ShoppingItemModel(

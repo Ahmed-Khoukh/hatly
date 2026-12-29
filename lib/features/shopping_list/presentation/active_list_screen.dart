@@ -214,7 +214,7 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
 
   void _addItem() async {
     final text = _quickAddController.text.trim();
-    if (text.isEmpty) {
+    if (text.isEmpty && _pendingLiveItemImage == null) {
       if (!ref.read(keepKeyboardOpenProvider)) _quickAddFocusNode.unfocus();
       return;
     }
@@ -239,9 +239,18 @@ class _ActiveListScreenState extends ConsumerState<ActiveListScreen> {
         );
 
     if (mounted) {
+      final hasError = ref.read(shoppingListControllerProvider).hasError;
+      final label = text.isEmpty ? context.l10n.photoItemFallback : text;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(context.l10n.itemAddedToList(text)),
+          content: Text(
+            hasError
+                ? (image != null
+                    ? context.l10n.photosUploadFailed
+                    : context.l10n.error)
+                : context.l10n.itemAddedToList(label),
+          ),
+          backgroundColor: hasError ? Colors.red.shade900 : null,
           duration: const Duration(seconds: 2),
         ),
       );
@@ -1210,6 +1219,13 @@ class _CategorySection extends ConsumerWidget {
                           }
                         });
                       }
+                      // Ensures Undo SnackBar dismisses after 5s even when
+                      // Android reports accessibleNavigation = true.
+                      Future.delayed(const Duration(seconds: 5), () {
+                        try {
+                          snackController.close();
+                        } catch (_) {}
+                      });
                     },
                   ),
                 ]

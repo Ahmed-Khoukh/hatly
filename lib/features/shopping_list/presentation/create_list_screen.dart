@@ -181,7 +181,7 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
 
   void _addItem() {
     final text = _itemInputController.text.trim();
-    if (text.isEmpty) {
+    if (text.isEmpty && _pendingItemImage == null) {
       if (!ref.read(keepKeyboardOpenProvider)) _itemFocusNode.unfocus();
       return;
     }
@@ -927,7 +927,8 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                         final messenger =
                                             ScaffoldMessenger.of(context);
                                         messenger.hideCurrentSnackBar();
-                                        messenger.showSnackBar(
+                                        final snackController =
+                                            messenger.showSnackBar(
                                           SnackBar(
                                             content: Text(
                                               l10n.itemRemoved(removedLabel),
@@ -954,6 +955,14 @@ class _CreateListScreenState extends ConsumerState<CreateListScreen> {
                                               },
                                             ),
                                           ),
+                                        );
+                                        Future.delayed(
+                                          const Duration(seconds: 5),
+                                          () {
+                                            try {
+                                              snackController.close();
+                                            } catch (_) {}
+                                          },
                                         );
                                       },
                                     ),
